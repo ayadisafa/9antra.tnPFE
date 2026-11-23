@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% import "_ui_macros.html" as ui %}
 {% import "_tabs.html" as tabs %}
+{% import "_professor_answers.html" as qa %}
 
 {% block title %}Professors · 9antra{% endblock %}
 {% block page_title %}Professors{% endblock %}
@@ -8,6 +9,7 @@
 
 {% block extra_head %}
 {% include "_ui.html" %}
+{{ qa.style() }}
 <style>
   /* The toolbar of the cards: a search and a few filters. */
   .pf-tools { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px; }
@@ -169,7 +171,15 @@
 </div>
 
 {{ tabs.tabs("pf", [("people", "bi-person-video3", "Professors"), ("absences", "bi-calendar-x", "Absences"),
-                    ("coverage", "bi-diagram-3", "Who teaches what"), ("resources", "bi-journal-richtext", "Resources")]) }}
+                    ("answers", "bi-patch-question", "Questions & answers"), ("coverage", "bi-diagram-3", "Who teaches what"),
+                    ("resources", "bi-journal-richtext", "Resources")]) }}
+
+{# ================= What candidates asked the professors, and their answers ================= #}
+<section class="ui-card mb-3" id="answers" data-tab-of="pf" data-tab-panel="answers">
+  <div class="ui-card-head"><div><div class="ui-card-title"><i class="bi bi-patch-question"></i>Questions &amp; answers</div>
+    <div class="ui-card-sub">Every question about the course that went to a professor, and every answer that went to the candidate, the latest first. Warn a professor about an answer; correct it, or stop it from being given by itself.</div></div></div>
+  {{ qa.list(answers, names=True, back='/professors') }}
+</section>
 
 {# ================= The professors ================= #}
 <section id="people" data-tab-of="pf" data-tab-panel="people">

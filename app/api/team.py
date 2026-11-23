@@ -21,7 +21,8 @@ templates.env.filters["local"] = lambda value: utc_to_local(value) if value else
 
 def _back(path: str, **params) -> RedirectResponse:
     query = urlencode({key: value for key, value in params.items() if value})
-    return RedirectResponse(path + ("?" + query if query else ""), status_code=303)
+    path, _, anchor = path.partition("#")          # the notice goes before the place on the page
+    return RedirectResponse(path + ("?" + query if query else "") + (f"#{anchor}" if anchor else ""), status_code=303)
 
 
 def _me(request: Request):
@@ -128,9 +129,12 @@ def my_messages(request: Request, db: Session = Depends(get_db)):
     mine = team_messages.for_member(db, me)
     from app.services import course_questions
 
+    waiting = course_questions.waiting_for(db, mine["key"])
     return templates.TemplateResponse(request, "my_messages.html", {
         "active_page": "messages", "messages": mine["messages"], "person_key": mine["key"],
-        "questions": {row.batch or row.id: row.id for row in course_questions.waiting_for(db, mine["key"])},
+        "questions": {row.batch or row.id: row.id for row in waiting},
+        # For each question: who asks, earlier answers to send in one tap, whether it is about their own work, the ways.
+        "helps": course_questions.help_for(db, waiting),
         "notice": request.query_params.get("notice"), "error": request.query_params.get("error"),
     })
 
@@ -147,25 +151,56 @@ def my_messages_write(request: Request, body: str = Form(""), db: Session = Depe
 
 
 @router.post("/account/messages/question/{row_id}/answer")
-def answer_candidate(row_id: str, request: Request, body: str = Form(""), reword: str = Form(""), db: Session = Depends(get_db)):
-    """A professor answers a candidate's question the centre sent them: the answer goes to the candidate."""
+def answer_candidate(row_id: str, request: Request, body: str = Form(""), reword: str = Form(""), keep: str = Form(""),
+                     keep_shown: str = Form(""), reuse: str = Form(""), ways: str = Form("asked"), back: str = Form(""),
+                     db: Session = Depends(get_db)):
+    """A professor answers a candidate's question the centre sent them: the answer goes to the candidate (the way they
+    asked, or by email, WhatsApp or both), and is learnt when they keep it for the next candidates."""
     from app.models.team_message import TeamMessage
     from app.services import course_questions
 
     me = _me(request)
+    back = back if back in ("/account/messages", "/teacher/space") else "/account/messages"
     row = db.get(TeamMessage, row_id)
     if row is None or row.person != team_messages.key_of_user(me) or row.question_message_id is None:
         raise HTTPException(status_code=404, detail="Question not found")
     if row.answered_at is not None:
-        return _back("/account/messages", error="This question was already answered.")
+        return _back(back, error="This question was already answered.")
     if not body.strip():
-        return _back("/account/messages", error="Write your answer first.")
+        return _back(back, error="Write your answer first.")
     try:
-        course_questions.answer(db, row, body, professor_name=me.name, reword=reword == "1")
+        course_questions.answer(db, row, body, professor_name=me.name, reword=reword == "1",
+                                keep=(keep == "1") if keep_shown else None, reuse_id=reuse or None, ways=ways)
     except ValueError as error:
         db.rollback()
-        return _back("/account/messages", error=str(error))
-    return _back("/account/messages", notice="Your answer was sent to the candidate.")
+        return _back(back, error=str(error))
+    return _back(back, notice="Your answer was sent to the candidate.")
+
+
+@router.post("/teacher/answers/{answer_id}")
+def change_what_was_learnt(answer_id: str, request: Request, action: str = Form(""), question: str = Form(""), answer: str = Form(""),
+                           db: Session = Depends(get_db)):
+    """What was learnt from one answer, changed by the professor who wrote it or by the admin: corrected, no longer
+    given by itself, given again, or kept for the next candidates."""
+    from app.models.professor_answer import ProfessorAnswer
+    from app.services import course_questions
+
+    me = _me(request)
+    row = db.get(ProfessorAnswer, answer_id)
+    mine = bool(me.professor_id) and row is not None and row.professor_id == me.professor_id
+    if row is None or not (mine or me.is_admin):
+        raise HTTPException(status_code=404, detail="Answer not found")
+    back = f"/professors/{row.professor_id}#answers" if me.is_admin and not mine else "/teacher/space#answers"
+    try:
+        done = course_questions.change_learnt(db, row, action=action, question=question.strip(), answer_text=answer.strip())
+    except ValueError as error:
+        db.rollback()
+        return _back(back, error=str(error))
+    return _back(back, notice={"save": "Changed: the next candidates who ask it get this answer.",
+                               "stop": "It is no longer given by itself: the question goes to the professor again.",
+                               "again": "It is given by itself again to the candidates who ask the same.",
+                               "keep": "Kept: the next candidates of the program who ask the same get it by itself.",
+                               "kept": "It was already kept."}.get(done, "Done."))
 
 
 @router.get("/account/messages/count")

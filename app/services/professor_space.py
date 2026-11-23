@@ -217,7 +217,9 @@ def space(db: Session, professor: Professor, *, own: bool = False) -> dict:
             "feedback": said, "problems": problems(db, professor, own=own), "messages": messages(db, professor),
             "figures": figures(db, professor, groups, said),
             "specialties": [item.strip() for item in (professor.specialties or "").split(",") if item.strip()],
-            "absences": _absences_of(db, professor), "today_iso": _today().isoformat()}
+            "absences": _absences_of(db, professor), "today_iso": _today().isoformat(),
+            # The candidates' questions and their answers (services/course_questions.py), for them and for the admin.
+            "answers": __import__("app.services.course_questions", fromlist=["conversations"]).conversations(db, professor_id=professor.id)}
 
 
 def _absences_of(db: Session, professor: Professor) -> list[dict]:
@@ -315,6 +317,7 @@ def page(db: Session) -> dict:
             "teach_allowed": __import__("app.services.teach_requests", fromlist=["allowed"]).allowed(db),
             "resource_plan": resource_reminders.settings_of(db), "resource_due": resource_reminders.due(db),
             "resource_recent": resource_reminders.recent(db), "today": _today(),
+            "answers": __import__("app.services.course_questions", fromlist=["conversations"]).conversations(db),
             "totals": {"professors": len(rows), "teaching": sum(1 for row in rows if row["teaching"]),
                        "problems": sum(len(row["problems"]) for row in rows), "urgent": sum(row["bad"] for row in rows),
                        "waiting": len(waiting) + len(__import__("app.services.teach_requests", fromlist=["waiting"]).waiting(db)),

@@ -227,6 +227,13 @@ def _store(db: Session, *, filename: str, content_type: str, data: bytes, is_ima
     return file
 
 
+def save_generated(db: Session, *, filename: str, content_type: str, data: bytes, is_image: bool = False,
+                   width: int | None = None, height: int | None = None) -> EmailFile:
+    """Keep a file the application made itself (a QR code, a certificate) to go with an email."""
+    return _store(db, filename=safe_name(filename), content_type=content_type, data=data, is_image=is_image, origin="system",
+                  width=width, height=height)
+
+
 def save_upload(db: Session, *, filename: str | None, data: bytes, purpose: str = "attachment") -> EmailFile:
     """Keep a file the admin chose. `purpose` is "image" for the photo shown in
     the email itself, "attachment" for a file the candidate opens separately."""

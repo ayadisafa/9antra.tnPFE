@@ -1102,7 +1102,8 @@ def taught_by_meaning(db: Session, question: str, asked_programs: set[str]) -> d
 
     entries = {entry.id: entry for entry in db.query(KnowledgeEntry).filter(KnowledgeEntry.is_active.is_(True),
                                                                             KnowledgeEntry.origin != "system").all()
-               if faq.fits(entry, question)}              # an event's answer only when the question names the event
+               # An event's answer only when the question names the event; a professor's only for its program's candidates.
+               if faq.fits(entry, question) and knowledge_service.for_programs(entry, asked_programs)}
     bank = {key: [item["q"] for item in knowledge_service.wordings_of(entry) if item["q"]] for key, entry in entries.items()}
     found = meaning.closest(question, bank, floor=0.55, margin=0.05)
     if found is None:
@@ -1651,7 +1652,12 @@ def _process_inbound(db: Session, message: CandidateEmail) -> str:
                 + "it goes to them by itself as soon as its files are added on the course page.")
         return "replied"
     material_ready = wanted is not None
-    if read is None and not material_ready and (cloud_route == "course_question" or course_questions.is_learning_question(f"{subject}\n{asked_text}")):
+    # A reply to an earlier answer given again by itself ("that's not quite it"): it goes to the professor, as promised.
+    follow_up = not material_ready and course_questions.follows_given_again(db, thread)
+    if follow_up or (read is None and not material_ready and (
+            cloud_route == "course_question" or course_questions.is_learning_question(f"{subject}\n{asked_text}")
+            # A notion of the subject ("la différence entre une liste et un tuple ?") from a candidate who follows a class.
+            or (course_questions.is_technical(f"{subject}\n{asked_text}") and course_questions.class_of(db, candidate, asked_text)[0] is not None))):
         # About the learning itself: only for a candidate who paid that program, and their professor answers.
         registration, class_group = course_questions.class_of(db, candidate, asked_text)
         if registration is None:
@@ -1668,6 +1674,27 @@ def _process_inbound(db: Session, message: CandidateEmail) -> str:
             message.status, message.requires_admin, message.replied_at = "replied", False, utcnow()
             _notify(db, thread, "EMAIL_ANSWERED", "Told to pay before asking about the course", f"{name}: {message.question or ''}")
             return "replied"
+        # Asked before in this program: the answer a professor gave goes by itself, and they are told.
+        earlier = None if follow_up else course_questions.answered_before(db, registration.program_id, course_questions.question_of(message), asked_text)
+        if earlier is not None:
+            author = course_questions.author_of(db, earlier)
+            author_name = author.name if author is not None else "a professor"
+            told = f"{greeting_for(candidate, reply_language)}\n\n{course_questions.answered_before_text(db, earlier, registration, reply_language)}"
+            if is_test(message):
+                return _ask_admin(db, thread, message, candidate, f"Test: {author_name}'s answer to the same question would go by itself.", told)
+            if mode == "auto":
+                text, html_body = compose_reply(db, candidate, told, language=reply_language, quote=message.body)
+                sent = email_threads.deliver(db, candidate, f"Re: {thread.subject}", text, html_body, kind="reply", author="system", thread=thread,
+                                             language=reply_language, note=f"Asked before: the answer {author_name} gave to the same question.")
+                if sent is not None and sent.status != "failed":
+                    course_questions.given_again(db, earlier, candidate=candidate, message=message, thread=thread, registration=registration,
+                                                 class_group=class_group, ways=getattr(thread, "channel", None) or "email")
+                    message.status, message.requires_admin, message.replied_at = "replied", False, utcnow()
+                    message.analysis = f"Asked before: {author_name}'s answer to the same question went by itself ({author_name} is told)."
+                    thread.status, thread.needs_admin, thread.last_status = "replied", False, "replied"
+                    _notify(db, thread, "EMAIL_ANSWERED", f"{name} got {author_name}'s answer to the same question", message.question or "")
+                    return "replied"
+            # Not in automatic mode, or not delivered: the professor gets it, with that answer ready in one tap.
         professor = course_questions.professor_of(db, class_group)
         if professor is None:
             return _ask_admin(db, thread, message, candidate,

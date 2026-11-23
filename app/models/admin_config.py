@@ -139,6 +139,11 @@ class SystemSettings(Base):
     resource_reminder_before = Column(String, nullable=True)
     question_remind_after = Column(String, nullable=True)
     question_admin_after = Column(String, nullable=True)
+    # After the sessions (services/after_sessions.py): when each message goes, after the moment it follows.
+    session_qr_after = Column(String, nullable=True)
+    review_qr_after = Column(String, nullable=True)
+    certificate_after = Column(String, nullable=True)
+    sessions_done_after = Column(String, nullable=True)
     rules_applied_at = Column(DateTime, nullable=True)   # the monthly and next-month rules applied to what existed (once)
     # Prices are for one month (services/monthly.py): one reminder this many days before a month starts; a month not
     # paid this many days after it started pauses the candidate's access (links, files, questions) until they pay.

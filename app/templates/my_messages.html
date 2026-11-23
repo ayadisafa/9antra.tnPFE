@@ -23,6 +23,18 @@
   .mm-answer { margin-top:8px; display:flex; flex-direction:column; gap:6px; background:var(--gold-subtle); border-radius:14px; padding:10px; }
   .mm-answer textarea { border:1px solid var(--border-color); border-radius:12px; padding:8px 11px; font-size:.86rem; min-height:70px; }
   .mm-answer > button { align-self:flex-end; border:0; background:var(--primary-berry); color:#fff; border-radius:999px; padding:6px 14px; font-weight:800; font-size:.8rem; }
+  .mm-who { font-size:.76rem; font-weight:700; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .mm-earlier { display:flex; flex-direction:column; gap:6px; }
+  .mm-earlier > small { font-size:.72rem; font-weight:800; color:var(--muted); }
+  .mm-earlier button { text-align:left; border:1px solid var(--border-color); background:#fff; border-radius:12px; padding:7px 10px; font-size:.8rem; line-height:1.4; }
+  .mm-earlier button:hover, .mm-earlier button.is-on { border-color:var(--primary-berry); box-shadow:0 0 0 3px rgba(164,44,103,.1); }
+  .mm-earlier button b { display:block; font-size:.74rem; }
+  .mm-earlier button span { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; color:var(--muted); }
+  .mm-earlier .same { color:#15803d; }
+  .mm-answer label { font-size:.78rem; display:flex; gap:6px; align-items:flex-start; }
+  .mm-ways { display:flex; flex-wrap:wrap; gap:6px 12px; font-size:.78rem; align-items:center; }
+  .mm-ways > b { font-size:.74rem; color:var(--muted); }
+  .mm-ways label { align-items:center; }
   .mm-empty i { font-size:2rem; color:var(--primary-berry); display:block; margin-bottom:8px; }
   .mm-write { border-top:1px solid var(--border-color); padding:12px 16px; display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; position:sticky; bottom:0; background:#fff; border-radius:0 0 20px 20px; }
   @media (max-width: 991px) { .mm-write { bottom:calc(76px + env(safe-area-inset-bottom, 0px)); } }
@@ -45,11 +57,29 @@
       <div class="mm-bubble" data-no-i18n>{{ item.body }}</div>
       {% set question_id = questions.get(item.batch) or questions.get(item.id) %}
       {% if question_id %}
-      <form class="mm-answer" method="post" action="/account/messages/question/{{ question_id }}/answer">
+      {% set help = helps.get(question_id) %}
+      <form class="mm-answer" method="post" action="/account/messages/question/{{ question_id }}/answer" id="q-{{ question_id }}">
+        {% if help %}<div class="mm-who"><i class="bi bi-person"></i><span data-no-i18n>{{ help.candidate.full_name or help.candidate.email }}</span>{% if help.class %} · <span data-no-i18n>{{ help.class.name }}</span>{% endif %}{% if help.program %} · <span data-no-i18n>{{ help.program }}</span>{% endif %}</div>{% endif %}
+        {% if help and help.alike %}
+        <div class="mm-earlier" data-earlier>
+          <small><i class="bi bi-lightbulb"></i> Answered before: tap one to send it again (change it if you want)</small>
+          {% for item in help.alike %}
+          <button type="button" data-reuse="{{ item.entry.id }}"><b class="{{ 'same' if item.same }}">{% if item.same %}The same question{% else %}A question like it{% endif %}{% if item.by %} · <span data-no-i18n>{{ item.by }}</span>{% endif %}</b><span data-no-i18n>« {{ item.wording }} » — {{ item.entry.content }}</span><template data-no-i18n>{{ item.entry.content }}</template></button>
+          {% endfor %}
+        </div>
+        {% endif %}
+        <input type="hidden" name="reuse" value="">
         <textarea name="body" required placeholder="Your answer to the candidate… (a few words are enough)" aria-label="Your answer to the candidate" data-reword="message"></textarea>
         <label class="mm-reword"><input type="checkbox" name="reword" value="1" checked> Turn my words into a full answer (figures and links are kept)</label>
+        <input type="hidden" name="keep_shown" value="1">
+        <label><input type="checkbox" name="keep" value="1" {{ '' if help and help.own_work else 'checked' }}> <span><i class="bi bi-mortarboard"></i> Keep it for the next candidates: the same question from your program is answered by itself{% if help and help.own_work %} <em>(left unticked: the question is about their own work)</em>{% endif %}</span></label>
+        {% if help and help.ways | length > 1 %}
+        <div class="mm-ways"><b>It goes</b>
+          {% for way in help.ways %}<label><input type="radio" name="ways" value="{{ way }}" {{ 'checked' if loop.first }}> {% if way == 'asked' %}the way they asked ({{ 'WhatsApp' if help.asked == 'whatsapp' else 'SMS' if help.asked == 'sms' else 'email' }}){% elif way == 'email' %}by email{% elif way == 'whatsapp' %}on WhatsApp{% else %}by email and on WhatsApp{% endif %}</label>{% endfor %}
+        </div>
+        {% endif %}
         <button class="ui-btn primary sm"><i class="bi bi-reply-fill"></i>Answer the candidate</button>
-        <span class="mm-learnt"><i class="bi bi-mortarboard"></i>Your answer is learnt: the same question will be answered by itself next time.</span>
+        <span class="mm-learnt"><i class="bi bi-eye"></i>The centre sees your answers to candidates.</span>
       </form>
       {% endif %}
     </div>
@@ -65,6 +95,15 @@
 <script>
 (() => {
   const list = document.getElementById("live-my-messages");
+  // An earlier answer, sent again in one tap: it fills the answer as it was (no rewording); changed, it is a new one.
+  document.querySelectorAll("[data-reuse]").forEach(button => button.addEventListener("click", () => {
+    const form = button.closest("form"), box = form.querySelector("textarea[name=body]");
+    box.value = button.querySelector("template").content.textContent;
+    form.querySelector("input[name=reuse]").value = button.dataset.reuse;
+    form.querySelector("input[name=reword]").checked = false;
+    form.querySelectorAll("[data-reuse]").forEach(other => other.classList.toggle("is-on", other === button));
+    box.focus();
+  }));
   if (list && list.lastElementChild) list.lastElementChild.scrollIntoView({ block: "nearest" });
   // Kept up to date: a new message from the centre shows by itself (unless you are typing).
   let known = null;

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Votre avis sur la séance · {{ app_name or '9antra' }}</title>
+  <style>
+    :root { --berry:#a42c67; --berry-dark:#8b2355; --berry-soft:#fdf2f7; --ink:#241a38; --muted:#77718c; --line:#ebe5f3; --gold:#f5b301; --mint-soft:#e9f9ef; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif; background:#f6f3fb; color:var(--ink); line-height:1.5; }
+    .wrap { max-width:540px; margin:0 auto; padding:22px 16px 48px; }
+    .brand { font-weight:800; font-size:1.05rem; color:var(--berry); margin-bottom:18px; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:24px; padding:28px clamp(18px, 5vw, 32px); box-shadow:0 22px 44px -30px rgba(36,26,56,.35); animation:rise .35s ease both; }
+    @keyframes rise { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+    @media (prefers-reduced-motion: reduce) { .card, .stars label { animation:none !important; transition:none !important; } }
+    .center { text-align:center; }
+    .eyebrow { display:inline-block; font-size:.74rem; font-weight:700; color:var(--berry); background:var(--berry-soft); padding:4px 11px; border-radius:999px; }
+    h1 { font-size:1.35rem; line-height:1.25; margin:14px 0 6px; }
+    .lead { color:var(--muted); font-size:.95rem; margin:0; }
+    .stars { display:flex; flex-direction:row-reverse; justify-content:center; gap:6px; margin:22px 0 6px; }
+    .stars input { position:absolute; opacity:0; pointer-events:none; }
+    .stars label { font-size:2.6rem; line-height:1; cursor:pointer; color:#e4dfee; transition:transform .15s ease, color .15s ease; }
+    .stars label:hover, .stars label:hover ~ label, .stars input:checked ~ label { color:var(--gold); }
+    .stars label:hover { transform:scale(1.15); }
+    .stars input:focus-visible + label { outline:3px solid var(--berry-soft); border-radius:8px; }
+    .scale { display:flex; justify-content:space-between; font-size:.75rem; color:var(--muted); max-width:290px; margin:0 auto; }
+    textarea { width:100%; margin-top:18px; border:1.5px solid var(--line); border-radius:14px; padding:12px 14px; font:inherit; font-size:.95rem; min-height:90px; resize:vertical; }
+    textarea:focus { outline:none; border-color:var(--berry); }
+    button { width:100%; margin-top:14px; border:0; border-radius:14px; padding:14px 16px; font:inherit; font-weight:700; font-size:1rem; cursor:pointer; background:var(--berry); color:#fff; }
+    button:hover { background:var(--berry-dark); }
+    .error { margin-top:12px; background:#fdecec; color:#991b1b; border-radius:12px; padding:9px 12px; font-size:.9rem; }
+    .said { margin-top:14px; background:var(--mint-soft); color:#14532d; border-radius:12px; padding:10px 12px; font-size:.9rem; }
+    .foot { text-align:center; color:var(--muted); font-size:.8rem; margin-top:22px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">{{ app_name or '9antra' }}</div>
+  {% if row and done %}
+  <div class="card center">
+    <span class="eyebrow">Merci !</span>
+    <h1>Merci {{ first }} pour votre avis</h1>
+    <p class="lead">Votre formateur le lit : il garde ce qui a plu et revoit ce qui n'était pas clair. Vous pouvez revenir sur ce lien pour changer votre note.</p>
+  </div>
+  {% elif row %}
+  <div class="card">
+    <span class="eyebrow">{{ class_name }} · {{ day }}</span>
+    <h1>Bonjour {{ first }}, comment s'est passée la séance « {{ topic }} » ?</h1>
+    <p class="lead">Dix secondes : touchez une étoile, ajoutez un mot si vous voulez.</p>
+    <form method="post">
+      <div class="stars" role="radiogroup" aria-label="Votre note">
+        {% for value in [5, 4, 3, 2, 1] %}
+        <input type="radio" id="star-{{ value }}" name="stars" value="{{ value }}" {{ 'checked' if row.stars == value }} required>
+        <label for="star-{{ value }}" title="{{ value }} étoile{{ 's' if value > 1 }}">★</label>
+        {% endfor %}
+      </div>
+      <div class="scale" aria-hidden="true"><span>Pas clair</span><span>Excellent</span></div>
+      <textarea name="words" maxlength="1000" placeholder="Ce qui vous a plu, ce qui reste à revoir… (facultatif)">{{ row.words or '' }}</textarea>
+      {% if error %}<div class="error">{{ error }}</div>{% endif %}
+      {% if row.answered_at and not error %}<div class="said">Vous avez déjà donné {{ row.stars }} étoile{{ 's' if row.stars > 1 }} : vous pouvez changer votre note.</div>{% endif %}
+      <button>Envoyer mon avis</button>
+    </form>
+  </div>
+  {% else %}
+  <div class="card center">
+    <span class="eyebrow">Lien introuvable</span>
+    <h1>Ce lien n'est plus valable</h1>
+    <p class="lead">Une question ? Répondez à notre dernier message, nous vous aidons.</p>
+  </div>
+  {% endif %}
+  <p class="foot">{{ app_name or '9antra' }} · ce lien est à vous seul(e).</p>
+</div>
+</body>
+</html>

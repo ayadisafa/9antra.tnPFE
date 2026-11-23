@@ -39,6 +39,16 @@ logger = logging.getLogger(__name__)
 
 SEMANTIC_WEIGHT = 0.55
 FRESH_SECONDS = 300
+# The source_key of an answer learnt from a professor (services/course_questions.py): "from-professor:<id>:<question id>".
+PROFESSOR_ANSWER = "from-professor:"
+
+
+def for_programs(entry: KnowledgeEntry, program_ids) -> bool:
+    """A professor's answer is for the candidates of its program only: a Python answer never answers a Java question.
+    `program_ids` None: no candidate in view (the admin's own assistant), every answer fits."""
+    if not (entry.source_key or "").startswith(PROFESSOR_ANSWER) or not entry.program_id or program_ids is None:
+        return True
+    return entry.program_id in set(program_ids)
 
 _sync_lock = threading.Lock()
 _last_sync = 0.0
@@ -247,6 +257,8 @@ def same_question(db: Session, question: str | None, *, skip_id: str | None = No
     if not key:
         return None
     for entry in db.query(KnowledgeEntry).filter(KnowledgeEntry.origin != "system").all():
+        if (entry.source_key or "").startswith(PROFESSOR_ANSWER):
+            continue                    # a professor's answer belongs to its program (course_questions.learn keeps it)
         if entry.id != skip_id and any(question_key(item["q"]) == key for item in wordings_of(entry) if item["sure"]):
             return entry
     return None
@@ -740,8 +752,9 @@ def search(db: Session, query: str, *, extra_queries: list[str] | None = None,
     from app.services import faq
 
     # An answer of an event (the Summer Camp's schedule) only for a question that names the event (services/faq.py).
+    # A professor's answer only for a candidate of its program.
     entries = [entry for entry in db.query(KnowledgeEntry).filter(KnowledgeEntry.is_active.is_(True)).all()
-               if entry.kind not in skip_kinds and faq.fits(entry, *queries, *(questions or []))]
+               if entry.kind not in skip_kinds and faq.fits(entry, *queries, *(questions or [])) and for_programs(entry, program_ids)]
     if not queries or not entries:
         return []
 
@@ -845,7 +858,8 @@ def tidy_taught(db: Session) -> int:
         .order_by(KnowledgeEntry.updated_at.desc(), KnowledgeEntry.created_at.desc()).all()
     )
     for entry in entries:
-        key = question_key(entry.title)
+        # The same question in two programs' professors' answers stays two answers.
+        key = (entry.program_id if (entry.source_key or "").startswith(PROFESSOR_ANSWER) else "", question_key(entry.title))
         latest = kept.get(key)
         if latest is None:
             kept[key] = entry

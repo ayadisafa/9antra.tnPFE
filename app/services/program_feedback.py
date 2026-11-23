@@ -126,6 +126,19 @@ def _row_for(db: Session, registration: Registration, class_group: ClassGroup | 
     return row
 
 
+def review_row(db: Session, registration: Registration, class_group: ClassGroup | None) -> CandidateFeedback:
+    """This candidate's review of their program (made once, waiting until they answer)."""
+    return _row_for(db, registration, class_group)
+
+
+def asked_by_qr(db: Session, row: CandidateFeedback) -> None:
+    """Asked with the QR code sent after the last session: the usual request does not go a second time."""
+    if row.status in ("to_ask", "off"):
+        row.status = "asked"
+        _keep(row, asked_at=datetime.now(timezone.utc).isoformat(), channel="qr-sent", asks=(_payload(row).get("asks") or 0) + 1)
+        db.commit()
+
+
 def queue_class(db: Session, class_group: ClassGroup, registrations: list[Registration]) -> int:
     """A class has just finished: its candidates will be asked. Returns how many are waiting."""
     waiting = 0

@@ -730,8 +730,19 @@
                 data-confirm="Send the “what did you think?” email to the candidates of {{ cls.name }} who have not answered yet?">
             <button class="btn btn-sm btn-light border fw-semibold text-nowrap"><i class="bi bi-send me-1"></i>{{ 'Ask again' if opinions.asked else 'Ask them now' }}</button>
           </form>
+          <form method="post" action="/classes/{{ cls.id }}/review-qr" class="m-0"
+                data-confirm="Send the review QR code now to the candidates of {{ cls.name }} who have not given their review (and the class's link to its professor)?">
+            <button class="btn btn-sm btn-light border fw-semibold text-nowrap"><i class="bi bi-qr-code-scan me-1"></i>Send the review QR code</button>
+          </form>
+          <form method="post" action="/classes/{{ cls.id }}/certificates" class="m-0"
+                data-confirm="Send the certificates (PDF with a QR code) to the candidates of {{ cls.name }} who completed it and paid in full? Each one gets theirs once.">
+            <button class="btn btn-sm btn-light border fw-semibold text-nowrap"><i class="bi bi-award me-1"></i>Send the certificates</button>
+          </form>
         </div>
       </div>
+      {% if after.certificates or after.owing %}
+      <div class="cd-card-sub mt-2"><i class="bi bi-award me-1" style="color:#d4a017;"></i>{{ after.certificates }} certificate(s) given{% if after.owing %} · {{ after.owing }} waiting for the payment (theirs goes when they pay){% endif %}.</div>
+      {% endif %}
       {% if opinions.answered %}
       <div class="d-flex flex-wrap gap-4 mt-3 align-items-end">
         <div><div class="cd-fact-label">Stars</div><div class="cd-fact-value">{% if opinions.stars %}{{ opinions.stars }} <span style="color:#f5b301;">{% for n in range(5) %}<i class="bi {{ 'bi-star-fill' if n < opinions.stars | round(0, 'floor') else 'bi-star-half' if n < opinions.stars else 'bi-star' }}"></i>{% endfor %}</span>{% else %}<span class="cd-card-sub">No stars given</span>{% endif %}</div></div>
@@ -760,6 +771,28 @@
         </div>
       </div>
       {% endfor %}
+      {# Each session's stars, from the QR code sent after it (Reminders › After each session). #}
+      <div class="cd-sess-rates mt-3" id="session-ratings">
+        <div class="cd-fact-label mb-1"><i class="bi bi-qr-code me-1"></i>How each session went</div>
+        {% for item in after.sessions %}
+        <div class="cd-sess-rate" style="--i:{{ loop.index0 }};">
+          <div><b>{{ item.session.session_date.strftime('%d/%m') if item.session else '' }}</b> <span data-no-i18n>{{ (item.session.topic or '') if item.session else '' }}</span></div>
+          <div class="cd-sess-stars">{% if item.stars %}<span style="color:#f5b301;">{% for n in range(5) %}<i class="bi {{ 'bi-star-fill' if n < item.stars | round(0, 'floor') else 'bi-star-half' if n < item.stars else 'bi-star' }}"></i>{% endfor %}</span> {{ item.stars }}{% endif %}
+            <span class="cd-card-sub">{{ item.answered }} of {{ item.asked }} answered</span></div>
+          {% for words in item.words %}<div class="cd-card-sub" style="font-style:italic;" data-no-i18n>“{{ words }}”</div>{% endfor %}
+        </div>
+        {% else %}
+        <div class="cd-card-sub">{% if after.on.session_qr %}After each session, its candidates get a QR code to rate it: their stars show here.{% else %}Switch on “After each session: rate it (QR code)” in Reminders: each session's stars show here.{% endif %}
+          <a href="/reminders#auto-session_qr">Reminders</a></div>
+        {% endfor %}
+      </div>
+      <style>
+        .cd-sess-rates { display:grid; gap:8px; }
+        .cd-sess-rate { border:1px solid var(--border-color); border-radius:14px; padding:8px 12px; font-size:.84rem; display:grid; gap:2px; }
+        .cd-sess-stars { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+        @media (prefers-reduced-motion: no-preference) { .cd-sess-rate { animation:cdRateIn .4s ease both; animation-delay:calc(var(--i, 0) * 50ms); } }
+        @keyframes cdRateIn { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:none; } }
+      </style>
     </section>
 
     <section class="cd-card" id="plan" data-tab-of="class" data-tab-panel="course">

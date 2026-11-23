@@ -268,6 +268,17 @@ def inbox_page(request: Request, db: Session = Depends(get_db)):
             logging.getLogger(__name__).exception("The help for the discussion with %s could not be worked out", selected.candidate_id)
             help_for = None
 
+    # The candidate's professor, to send them a message waiting for the admin; the professors who answered here.
+    ask_professor, professor_ids = None, {}
+    if selected is not None and selected.candidate is not None:
+        from app.models import Professor
+        from app.services import course_questions
+
+        ask_professor = course_questions.professor_of(db, course_questions.class_of(db, selected.candidate)[1])
+        names = {(message.author or "")[len("professor:"):] for message in selected.messages if (message.author or "").startswith("professor:")}
+        if names:
+            professor_ids = {row.name: row.id for row in db.query(Professor).filter(Professor.name.in_(names)).all()}
+
     counts = {
         "todo": waiting,
         "conversations": db.query(EmailThread).filter(EmailThread.inbound_count > 0).count(),
@@ -324,6 +335,8 @@ def inbox_page(request: Request, db: Session = Depends(get_db)):
             "learn_default": bool(pending and pending.intent not in email_assistant.PERSONAL_INTENTS),
             "registrations": registrations,
             "help": help_for,
+            "ask_professor": ask_professor,
+            "professor_ids": professor_ids,
             "kpis": email_assistant.inbox_kpis(db),
             "knowledge": knowledge_service.stats(db),
             "mode": email_assistant.mode_of(settings),
@@ -614,6 +627,26 @@ def no_reply(thread_id: str, db: Session = Depends(get_db)):
     email_assistant.mark_no_reply(db, thread)
     db.commit()
     return _redirect("/inbox", notice="Marked as not needing an answer.", thread=thread_id)
+
+
+@router.post("/message/{message_id}/to-professor")
+def to_professor(message_id: str, request: Request, db: Session = Depends(get_db)):
+    """The admin sends a message waiting for them to the candidate's professor: the professor answers it in the
+    application (and the system learns from it), the candidate is told."""
+    from app.services import auth, course_questions
+
+    message = db.get(CandidateEmail, message_id)
+    if message is None or message.direction != "inbound":
+        raise HTTPException(status_code=404, detail="Message not found")
+    if message.status != "needs_admin":
+        return _redirect("/inbox", error=_t("This message does not wait for you any more."), thread=message.thread_id)
+    try:
+        professor = course_questions.send_on(db, message, by=getattr(auth.current(request), "name", None) or "the admin")
+    except ValueError as error:
+        db.rollback()
+        return _redirect("/inbox", error=_t(str(error)), thread=message.thread_id)
+    return _redirect("/inbox", notice=_t("Sent to {0}: they answer it in the application, and the candidate was told.", professor.name),
+                     thread=message.thread_id)
 
 
 @router.post("/message/{message_id}/needs-answer")
@@ -1418,6 +1451,16 @@ def _knowledge(request: Request, db: Session, slides: list[dict] | None = None):
     from app.models import Program
 
     programs = {program.id: program for program in db.query(Program).order_by(Program.name).all()}
+    # Learnt from a professor's answer: whose, and for which program (it answers only that program's candidates).
+    from app.services import course_questions
+
+    by_professor = {}
+    for entry in written:
+        if (entry.source_key or "").startswith(knowledge_service.PROFESSOR_ANSWER):
+            author = course_questions.author_of(db, entry)
+            program = programs.get(entry.program_id)
+            by_professor[entry.id] = {"name": author.name if author is not None else "", "program": program.name if program is not None else "",
+                                      "id": author.id if author is not None else None}
     edit_id = request.query_params.get("edit")
     return templates.TemplateResponse(
         request=request,
@@ -1435,6 +1478,7 @@ def _knowledge(request: Request, db: Session, slides: list[dict] | None = None):
             "slides": slides,
             "can_read_pictures": __import__("app.services.proof_reader", fromlist=["ocr_available"]).ocr_available(),
             "programs": programs,
+            "by_professor": by_professor,
             "prefill_question": request.query_params.get("question", ""),
             "notice": request.query_params.get("notice"),
             "error": request.query_params.get("error"),

@@ -74,6 +74,8 @@
 <section class="rb" id="auto">
   <h3 class="rm-h"><i class="bi bi-bell-fill rb-bell"></i>Every reminder the application sends by itself</h3>
   <p class="rm-p">Switch each one on or off, change when it goes, rewrite its words and its design (a banner, photos, your colours), or put the original back: its words, its design and its timing.</p>
+  <form method="post" action="/reminders/auto/reset-all" class="rb-reset-all" data-confirm="Put every reminder back as it was at first (their words, their design and their timing)? Each one stays on or off as you chose.">
+    <button class="ui-btn sm ghost"><i class="bi bi-arrow-counterclockwise"></i>Put every reminder back as at first</button></form>
   <div class="rb-grid">
     {% for item in automatic %}
     <article class="rb-card {{ 'is-on' if item.on else 'is-off' }}" id="auto-{{ item.key }}" style="--i:{{ loop.index0 }};">
@@ -132,7 +134,10 @@
         {% else %}
         <a class="ui-btn sm" href="{{ item.edit }}"><i class="bi bi-brush"></i>{{ 'Its words and its design' if item.key not in ('resources', 'course_questions') else 'Change it' }}</a>
         {% endif %}
-        {% if item.key != 'course_questions' and not item.rule %}
+        {% if item.rule %}
+        <form method="post" action="/reminders/auto/{{ item.key }}/reset" data-confirm="Put this reminder back as it was at first (the words and the timer of its kind) and start it again from now?">
+          <button class="ui-btn ghost sm"><i class="bi bi-arrow-counterclockwise"></i>Reset</button></form>
+        {% else %}
         <form method="post" action="/reminders/auto/{{ item.key }}/reset" data-confirm="Put this reminder back as it was at first (its words, its design and its timing)?">
           <button class="ui-btn ghost sm"><i class="bi bi-arrow-counterclockwise"></i>The original</button></form>
         {% endif %}
@@ -168,6 +173,7 @@
   .rb-time { flex-wrap:nowrap; min-width:0; flex:1; } .rb-time span { font-weight:600; color:#5b5670; min-width:0; font-size:.76rem; line-height:1.3; } .rb-save { flex:none; }
   .rb-save { width:28px; height:28px; border-radius:50%; border:0; background:var(--primary-berry); color:#fff; display:grid; place-items:center; cursor:pointer; }
   .rb-chips { display:flex; gap:5px; flex-wrap:wrap; } .rb-chips:empty { display:none; }
+  .rb-reset-all { margin:-4px 0 12px; }
   .rb-foot { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-top:auto; } .rb-foot form { margin:0; }
   .rb-switch-form { margin:0; flex:none; }
   .rb-switch { width:46px; height:26px; border-radius:999px; border:0; padding:3px; background:#d9d4e5; cursor:pointer; transition:background .2s ease; display:flex; }
@@ -218,11 +224,17 @@
       <span class="rk-tag {{ 'is-seen' if item.seen }}"><i class="bi {{ 'bi-graph-up-arrow' if item.seen else 'bi-building' }}"></i>{{ 'From how your candidates behave' if item.seen else 'What training centres do' }}</span>
       <p class="rk-why">{{ item.why }}</p>
       <div class="rk-do">
+        {% if kind.builtin %}
+        <form method="post" action="/reminders/auto/{{ kind.builtin }}/switch" class="m-0"><input type="hidden" name="on" value="1">
+          <button class="ui-btn sm primary"><i class="bi bi-lightning-charge"></i>Turn it on</button></form>
+        <a class="ui-btn sm" href="#auto-{{ kind.builtin }}"><i class="bi bi-sliders"></i>Its timer and its words</a>
+        {% else %}
         {% if kind.trigger != 'once' %}
         <form method="post" action="/reminders/kinds/{{ kind.key }}/setup" class="m-0"><input type="hidden" name="channel" value="{{ item.channel }}">
           <button class="ui-btn sm primary"><i class="bi bi-lightning-charge"></i>Set it up</button></form>
         {% endif %}
         <a class="ui-btn sm" href="/reminders?kind={{ kind.key }}#new"><i class="bi bi-sliders"></i>Adjust first</a>
+        {% endif %}
       </div>
     </article>
     {% endfor %}

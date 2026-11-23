@@ -211,7 +211,11 @@
         <div class="kb-also is-waiting"><i class="bi bi-hourglass-split"></i><span>The system is thinking of other ways this could be asked (a few minutes).</span></div>
         {% endif %}
         <div class="kb-meta">
-          <span class="kb-chip {{ entry.origin }}">{{ "Saved from an answer you sent" if entry.origin == "learned" else "Learnt by itself from your answer: a draft until you send it once" if entry.origin == "auto" else "Written here" }}</span>
+          {% set taught_by = by_professor.get(entry.id) %}
+          {% if taught_by %}<span class="kb-chip learned"><i class="bi bi-mortarboard"></i> From a professor's answer: <span data-no-i18n>{{ taught_by.name }}</span>{% if taught_by.program %} · only for <span data-no-i18n>{{ taught_by.program }}</span>{% endif %}</span>
+          {% if not entry.is_active %}<span class="kb-chip">No longer given by itself</span>{% endif %}
+          {% if taught_by.id %}<a class="kb-linkbtn" href="/professors/{{ taught_by.id }}#answers">The conversation</a>{% endif %}
+          {% else %}<span class="kb-chip {{ entry.origin }}">{{ "Saved from an answer you sent" if entry.origin == "learned" else "Learnt by itself from your answer: a draft until you send it once" if entry.origin == "auto" else "Written here" }}</span>{% endif %}
           <span>Used {{ entry.use_count or 0 }} time(s)</span>
           <a class="kb-linkbtn" href="/inbox/knowledge?edit={{ entry.id }}#write">Edit</a>
           <form method="post" action="/inbox/knowledge/{{ entry.id }}/delete">

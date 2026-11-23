@@ -251,6 +251,12 @@ def time_automatic(key: str, value: list[str] = Form(default=[]), unit: list[str
         return _back(error=str(problem), anchor="#auto")
 
 
+@router.post("/reminders/auto/reset-all")
+def reset_every_automatic(db: Session = Depends(get_db)):
+    """Every reminder on the board back as at first; on or off stays as the admin chose."""
+    return _back(notice=reminder_board.reset_all(db), anchor="#auto")
+
+
 @router.post("/reminders/auto/{key}/reset")
 def reset_automatic(key: str, db: Session = Depends(get_db)):
     try:

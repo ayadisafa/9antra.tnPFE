@@ -1024,6 +1024,8 @@ def class_detail(class_id: str, request: Request, db: Session = Depends(get_db))
             "needs": needs,
             "levels": level_check.class_overview(db, class_group),
             "opinions": program_feedback.of_class(db, class_group.id),
+            # After the sessions: each session's stars (from its QR code), the certificates (services/after_sessions.py).
+            "after": __import__("app.services.after_sessions", fromlist=["class_view"]).class_view(db, class_group),
             "follow": {"mode": __import__("app.services.meetings", fromlist=["mode_of"]).mode_of(db, class_group),
                        "modes": __import__("app.services.meetings", fromlist=["MODES"]).MODES,
                        "replacements": __import__("app.services.replacements", fromlist=["of_class"]).of_class(db, class_group.id)},

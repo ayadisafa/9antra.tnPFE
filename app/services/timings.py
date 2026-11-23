@@ -21,6 +21,11 @@ SPECS = {
                   "legacy": ("resource_reminder_days", "days"), "after": "before the week"},
     "question_remind": {"column": "question_remind_after", "default": "24h", "least": "10min", "most": "2w", "after": "without an answer"},
     "question_admin": {"column": "question_admin_after", "default": "48h", "least": "10min", "most": "1mo", "after": "without an answer"},
+    # After the sessions (services/after_sessions.py).
+    "session_qr": {"column": "session_qr_after", "default": "15min", "least": "1min", "most": "2d", "after": "after each session"},
+    "review_qr": {"column": "review_qr_after", "default": "30min", "least": "1min", "most": "1w", "after": "after the last session"},
+    "certificate": {"column": "certificate_after", "default": "2h", "least": "1min", "most": "1mo", "after": "after the last session, once paid"},
+    "sessions_done": {"column": "sessions_done_after", "default": "2h", "least": "1min", "most": "1w", "after": "after their last paid session"},
 }
 
 

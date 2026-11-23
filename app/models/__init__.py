@@ -33,6 +33,8 @@ from .admin_reminder import AdminReminder
 from .ui_translation import TextTranslation, UiTranslation
 from .edit_log import EditLog
 from .team_message import TeamMessage
+from .professor_answer import ProfessorAnswer
+from .after_session import Certificate, FollowupSend, SessionRating
 from .payment_proof import PaymentProof
 from .news_item import NewsItem
 from .market_signal import MarketSignal
@@ -53,6 +55,10 @@ __all__ = [
     "UiTranslation",
     "EditLog",
     "TeamMessage",
+    "ProfessorAnswer",
+    "Certificate",
+    "FollowupSend",
+    "SessionRating",
     "PaymentProof",
     "MarketSignal",
     "ResourceReminder",

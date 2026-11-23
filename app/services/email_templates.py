@@ -296,6 +296,7 @@ class AutoEmail:
     extra: tuple = ()           # (variable, what it shows, sample) known only to this email
     signed: bool = True         # False: the text carries its own sign-off, the usual signature is not added
     stars: bool = False         # five stars under the text, each a link: one tap gives the rating
+    starts_off: bool = False    # off until the admin switches it on (the QR codes after the sessions: the admin chooses)
 
 
 _CLASS_CLOSING = (
@@ -773,6 +774,96 @@ AUTO_EMAILS: dict[str, AutoEmail] = {item.key: item for item in [
             ("feedback_link", "The candidate's private link to give their opinion", "https://9antra.tn/feedback"),
         ),
     ),
+    AutoEmail(
+        key="session_qr", group="Registration and class",
+        name="After each session: rate it (QR code)",
+        when="Sent to each candidate who was there, some time after each session ends (Reminders, its timer): a QR code "
+             "and a link to give the session's stars and a few words in ten seconds. The class's page shows each session's stars. "
+             "Off until you switch it on.",
+        subject="{first_name}, comment s'est passée la séance ?",
+        title="Votre avis sur la séance du {session_date}",
+        body=(
+            "Bonjour {candidate_name},\n\n"
+            "Merci pour votre présence à la séance « {session_topic} » de **{program_name}**.\n\n"
+            "Dix secondes : scannez le QR code ci-dessous ou touchez le bouton, donnez vos étoiles et, si vous voulez, un mot. "
+            "Votre formateur voit ce qui a plu et ce qui est à revoir."
+        ),
+        closing="",
+        style="letter", starts_off=True,
+        cta_label="Noter la séance", cta_url="{rating_link}",
+        extra=(
+            ("rating_link", "The candidate's private link to rate the session", "https://9antra.tn/rate/…"),
+            ("session_date", "The day of the session", "samedi 21 novembre"),
+            ("session_topic", "What the session was about", "Les boucles"),
+        ),
+    ),
+    AutoEmail(
+        key="review_qr", group="Registration and class",
+        name="After the last session: the review QR code",
+        when="Sent some time after the class's last session ends (Reminders, its timer) to each candidate who has not given "
+             "their review yet: the QR code of their own review page. Their professor gets the class's QR link to share. "
+             "Off until you switch it on.",
+        subject="{first_name}, votre avis en un scan",
+        title="Votre formation est terminée : votre avis ?",
+        body=(
+            "Bonjour {candidate_name},\n\n"
+            "Votre formation « {program_name} » vient de se terminer : bravo pour le chemin parcouru !\n\n"
+            "Scannez le QR code ci-dessous ou touchez le bouton : vos étoiles d'abord, un mot ensuite si vous le voulez."
+        ),
+        closing="",
+        style="letter", starts_off=True,
+        cta_label="Donner mon avis", cta_url="{feedback_link}",
+        extra=(
+            ("feedback_link", "The candidate's private link to give their opinion", "https://9antra.tn/opinion/…"),
+        ),
+    ),
+    AutoEmail(
+        key="certificate", group="Registration and class",
+        name="The certificate, with its QR code",
+        when="Sent some time after the class's last session (Reminders, its timer), once the program is paid in full: the "
+             "certificate in PDF, with a QR code anyone can scan to check it is genuine. Someone who still owes gets it when "
+             "they pay. Off until you switch it on.",
+        subject="Votre certificat {program_name}",
+        title="Félicitations {first_name} !",
+        body=(
+            "Bonjour {candidate_name},\n\n"
+            "Vous avez terminé la formation « {program_name} » : toute l'équipe vous félicite !\n\n"
+            "[box gold]\nVotre certificat est joint à ce message (PDF). Son QR code permet à un employeur ou à une école de vérifier "
+            "en un scan qu'il est authentique.\n\n"
+            "Partagez-le sur LinkedIn : c'est votre réussite."
+        ),
+        closing="Vérification : {certificate_link}",
+        style="letter", starts_off=True,
+        cta_label="Voir mon certificat", cta_url="{certificate_link}",
+        extra=(
+            ("certificate_link", "Where anyone checks the certificate", "https://9antra.tn/certificate/9A-…"),
+            ("certificate_code", "The certificate's code", "9A-K7PQ-M2XD-R8WN"),
+        ),
+    ),
+    AutoEmail(
+        key="sessions_done", group="Payment",
+        name="Sessions done: complete the payment and keep going",
+        when="Sent once, some time after a candidate's last paid session (the end of their month, or of the program) when "
+             "what comes next is not paid: bravo for the sessions done, what is left to pay, and the next sessions waiting. "
+             "Not sent when they already said they continue or stop, or have paid.",
+        subject="Bravo {first_name}, vos séances sont terminées !",
+        title="Bravo, on continue ?",
+        body=(
+            "Bonjour {candidate_name},\n\n"
+            "Vous avez suivi vos séances de **{program_name}** ({sessions_done}) : bravo pour votre régularité !\n\n"
+            "[box]\nIl reste **{amount_due}** à régler. {next_step}\n\n"
+            "Chaque séance vous rapproche de votre objectif : nous vous attendons pour la suite ! Envoyez-nous la photo du reçu par "
+            "email ou sur WhatsApp, ou passez au centre."
+        ),
+        closing="Une question sur le paiement ? Répondez à ce message, nous vous aidons.",
+        cta_label="Je continue", cta_url="{continue_link}",
+        extra=(
+            ("sessions_done", "How many sessions they followed", "8 séances"),
+            ("amount_due", "What is left to pay to continue", "390 DT"),
+            ("next_step", "What comes next (the next month and its first session, or the certificate)", "Le mois 2 commence le samedi 5 décembre."),
+            ("continue_link", "Their link to say they continue (when a next month comes)", "https://…/month/…"),
+        ),
+    ),
 ]}
 
 
@@ -818,7 +909,7 @@ def _from_row(spec: AutoEmail, row: EmailTemplate | None) -> Template:
     if row is None:
         return Template(
             spec=spec, subject=spec.subject, title=spec.title, body=spec.body, closing=spec.closing,
-            style=spec.style, cta_label=spec.cta_label, cta_url=spec.cta_url,
+            style=spec.style, cta_label=spec.cta_label, cta_url=spec.cta_url, is_active=not spec.starts_off,
         )
     return Template(
         spec=spec, subject=row.subject, title=row.title or "", body=row.body, closing=row.closing or "",
@@ -871,6 +962,12 @@ def save(db: Session, key: str, *, subject: str, body: str, title: str = "", clo
     )
 
     row = db.query(EmailTemplate).filter(EmailTemplate.key == key).first()
+    was_on = (row.is_active is not False) if row is not None else not spec.starts_off
+    if is_active and not was_on:
+        from app.services import after_sessions
+
+        if key in after_sessions.KINDS:
+            after_sessions.mark_since(db, key, again=True)      # on from now: what ended while it was off is not sent
     if row is None:
         row = EmailTemplate(key=key)
         db.add(row)
@@ -899,8 +996,14 @@ def set_active(db: Session, key: str, on: bool) -> None:
     """Switch an automatic email on or off without touching its words (the original stays the original)."""
     spec = AUTO_EMAILS[key]
     row = db.query(EmailTemplate).filter(EmailTemplate.key == key).first()
+    was_on = (row.is_active is not False) if row is not None else not spec.starts_off
+    if on and not was_on:
+        from app.services import after_sessions
+
+        if key in after_sessions.KINDS:
+            after_sessions.mark_since(db, key, again=True)      # on from now: what ended while it was off is not sent
     if row is None:
-        if on:
+        if on and not spec.starts_off:
             return
         row = EmailTemplate(key=key, name=spec.name, subject=spec.subject, title=spec.title or None, body=spec.body,
                             closing=spec.closing or None, style=spec.style, show_details=True,
@@ -1089,7 +1192,7 @@ _PROFESSOR_KEYS = {"enrollment", "class_scheduled", "class_rescheduled", "class_
 def render_auto(db: Session, key: str, *, candidate: Candidate | None = None,
                 registration: Registration | None = None, values: dict | None = None,
                 template: Template | None = None, overrides: dict | None = None,
-                browser: bool = False, preview: bool | None = None) -> dict | None:
+                browser: bool = False, preview: bool | None = None, picture=None, extra_files=None) -> dict | None:
     """One automatic email, for a candidate or (without one) with sample details.
 
     `values` gives the details the caller knows (the quiz link), `overrides`
@@ -1155,15 +1258,17 @@ def render_auto(db: Session, key: str, *, candidate: Candidate | None = None,
         db, context=context, closing=closing, style=template.style,
         rows=rows if show_details else None,
         topics=topics if show_details and spec.topics else None,
-        image=find_image(db, template.image_id), image_position=template.image_position,
-        attachments=email_files.load(db, template.attachment_ids),
+        # `picture`: what this one email shows under its text (a QR code), `extra_files` what it carries (a certificate).
+        image=picture or find_image(db, template.image_id), image_position="bottom" if picture is not None else template.image_position,
+        attachments=email_files.load(db, template.attachment_ids) + list(extra_files or []),
         browser=browser, signed=spec.signed, design=template.design, stars=stars, **fields,
     )
 
 
 def send(db: Session, key: str, *, registration: Registration | None = None,
          candidate: Candidate | None = None, values: dict | None = None,
-         overrides: dict | None = None, manual: bool = False, first: str | None = None) -> CandidateEmail | None:
+         overrides: dict | None = None, manual: bool = False, first: str | None = None,
+         picture=None, extra_files=None) -> CandidateEmail | None:
     """Send an automatic email and record it in the candidate's discussions.
 
     Returns the stored message (its status says whether it was delivered), or
@@ -1180,7 +1285,7 @@ def send(db: Session, key: str, *, registration: Registration | None = None,
         return None
     rendered = render_auto(
         db, key, candidate=candidate, registration=registration, values=values,
-        template=template, overrides=overrides,
+        template=template, overrides=overrides, picture=picture, extra_files=extra_files,
     )
     if rendered is None:
         return None

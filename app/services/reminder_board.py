@@ -13,8 +13,11 @@ from sqlalchemy.orm import Session
 
 from app.services import durations
 
-ORDER = ["payment_reminder", "training_reminder", "session_reminder", "session_link", "level_reminder", "month_due", "month_paused",
-         "resources", "course_questions"]
+ORDER = ["payment_reminder", "training_reminder", "session_reminder", "session_link", "session_qr", "review_qr", "certificate",
+         "level_reminder", "month_due", "sessions_done", "month_paused", "resources", "course_questions"]
+# After the sessions (services/after_sessions.py): the three QR codes start off, the admin chooses which ones go.
+AFTER = {"session_qr": "after each session", "review_qr": "after the last session", "certificate": "after the last session, once paid",
+         "sessions_done": "after their last paid session"}
 DATE_UNITS = list(durations.DATE_UNITS)
 
 
@@ -64,6 +67,7 @@ def items(db: Session) -> list[dict]:
     resources = resource_reminders.settings_of(db)
     res_timer, res_before = timer("resources", "before the week")
     ask_after, ask_admin = timings.get(db, "question_remind"), timings.get(db, "question_admin")
+    after = {key: timer(key, words) for key, words in AFTER.items()}
     found = [
         automatic("payment_reminder", icon="bi-cash-coin", motion="pulse", who="Candidates", timing=payment,
                   when=f"{pay_after.label()} after registering, once"),
@@ -75,11 +79,19 @@ def items(db: Session) -> list[dict]:
                   when=f"{before_after.label()} before each session"),
         automatic("session_link", icon="bi-link-45deg", motion="swing", who="Candidates", timing=link,
                   when=f"{link_before.label()} before each session"),
+        automatic("session_qr", icon="bi-qr-code", motion="pulse", who="Candidates", timing=after["session_qr"][0],
+                  when=f"{after['session_qr'][1].label()} after each session"),
+        automatic("review_qr", icon="bi-qr-code-scan", motion="bounce", who="Candidates", timing=after["review_qr"][0],
+                  when=f"{after['review_qr'][1].label()} after the last session"),
+        automatic("certificate", icon="bi-award", motion="flip", who="Candidates", timing=after["certificate"][0],
+                  when=f"{after['certificate'][1].label()} after the last session, once paid"),
         automatic("level_reminder", icon="bi-signpost-split", motion="bounce", who="Candidates", timing=level,
                   when=f"Once, {level_after.label()} without an answer"),
         automatic("month_due", icon="bi-calendar2-month", motion="flip", who="Candidates",
                   timing={"rows": [_row(_in_date_units(remind_days))], "after": "before the next month", "units": DATE_UNITS},
                   when=f"{_in_date_units(remind_days).label()} before the next month"),
+        automatic("sessions_done", icon="bi-trophy", motion="swing", who="Candidates", timing=after["sessions_done"][0],
+                  when=f"{after['sessions_done'][1].label()} after their last paid session"),
         automatic("month_paused", icon="bi-pause-circle", motion="pulse", who="Candidates",
                   timing={"rows": [_row(_in_date_units(grace_days))], "after": "after a month starts, not paid", "units": DATE_UNITS},
                   when=f"{_in_date_units(grace_days).label()} after a month starts, not paid"),
@@ -196,7 +208,7 @@ def set_timing(db: Session, key: str, values: list[str], units: list[str], field
         reminders.set_offset(db, reminder, duration)
         return f"“{reminder.subject}”: {duration.label()}."
     simple = {"payment_reminder": "after registering", "session_reminder": "before each session", "session_link": "before each session",
-              "level_reminder": "without an answer", "resources": "before the week"}
+              "level_reminder": "without an answer", "resources": "before the week", **AFTER}
     if key in simple:
         duration = timings.save(db, key, _durations_of(values, units)[0])
         return f"It now goes {duration.label()} {simple[key]}."
@@ -240,9 +252,12 @@ def set_timing(db: Session, key: str, values: list[str], units: list[str], field
 
 
 def reset(db: Session, key: str) -> str:
-    """The original words and design, and the original timing."""
+    """The original words and design, and the original timing. An admin's own reminder: its kind's words and timer
+    again, and it starts again from now."""
     from app.services import email_templates, resource_reminders, timings
 
+    if key.startswith("rule-"):
+        return reset_rule(db, key[5:])
     if key == "resources":
         resource_reminders.save_settings(db, on=True, days=resource_reminders.DEFAULT_DAYS, text=resource_reminders.DEFAULT_TEXT)
         timings.reset(db, "resources")
@@ -253,8 +268,18 @@ def reset(db: Session, key: str) -> str:
         return "Back as at first: their professor after 24 hours, you after 48 hours."
     if key not in email_templates.AUTO_EMAILS:
         raise ValueError("Unknown reminder.")
+    was_on = email_templates.is_on(db, key)
     email_templates.reset(db, key)
-    if key in ("payment_reminder", "session_reminder", "session_link", "level_reminder"):
+    if key in AFTER:
+        from app.models.after_session import FollowupSend
+
+        mark = db.query(FollowupSend).filter(FollowupSend.key == f"since:{key}").first()
+        started = mark.at if mark is not None else None
+        email_templates.set_active(db, key, was_on)     # back as at first, but on or off as the admin chose
+        if mark is not None and started is not None:
+            mark.at = started                           # and on since the same moment as before
+        timings.reset(db, key)
+    elif key in ("payment_reminder", "session_reminder", "session_link", "level_reminder"):
         timings.reset(db, key)
     elif key == "training_reminder":
         set_timing(db, key, ["7", "3", "1"], ["days", "days", "days"])
@@ -268,3 +293,39 @@ def reset(db: Session, key: str) -> str:
             settings.month_grace_days = 3
     db.commit()
     return f"“{email_templates.AUTO_EMAILS[key].name}” is back as at first: its words, its design and its timing."
+
+
+def reset_rule(db: Session, reminder_id: str) -> str:
+    """An admin's own reminder back as at first: the words and the timer of its kind (when it came from one), and it
+    starts again from now (what it counted is cleared; nothing that came before is sent)."""
+    from app.models.admin_reminder import AdminReminder
+    from app.services import durations, reminder_kinds, reminders
+
+    reminder = db.get(AdminReminder, reminder_id)
+    if reminder is None:
+        raise ValueError("Unknown reminder.")
+    kind = reminder_kinds.get(reminder.kind)
+    if kind is not None:
+        reminder.subject, reminder.title, reminder.body = kind["subject"], kind.get("title"), kind["body"]
+        if kind["offset"] and (reminder.repeat == "every" or reminder.repeat in reminders.WATCHING):
+            reminders.set_offset(db, reminder, durations.parse(kind["offset"], "days"))
+    reminders.reset(db, reminder)
+    return (f"“{reminder.subject}” is back as at first: its words and its timer, and it starts again from now." if kind is not None
+            else f"“{reminder.subject}” starts again from now.")
+
+
+def reset_all(db: Session) -> str:
+    """Every reminder on the board back as at first (words, design, timing); on or off stays as chosen."""
+    done = 0
+    for item in items(db):
+        was_on = item["on"]
+        try:
+            reset(db, item["key"])
+        except ValueError:
+            continue
+        now_on = next((row["on"] for row in items(db) if row["key"] == item["key"]), was_on)
+        if now_on != was_on and item["switchable"]:
+            switch(db, item["key"], was_on)
+        done += 1
+    db.commit()
+    return f"{done} reminders are back as at first: their words, their design and their timing. Each one is still on or off as you chose."

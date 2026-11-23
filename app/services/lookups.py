@@ -961,10 +961,12 @@ def _rules(db: Session) -> dict:
     ]}
 
 
-def _taught_for(db: Session, question: str) -> dict:
+def _taught_for(db: Session, question: str, programs: list[str] | None = None) -> dict:
     from app.services import email_assistant, knowledge_service
 
-    hits = [hit for hit in knowledge_service.search(db, question, questions=[question], limit=4) if hit.get("quality", 0) >= email_assistant.KNOWS_FROM]
+    # `programs`: the candidate's, so a professor's answer reaches only the candidates of its program.
+    hits = [hit for hit in knowledge_service.search(db, question, questions=[question], program_ids=programs, limit=4)
+            if hit.get("quality", 0) >= email_assistant.KNOWS_FROM]
     return {"what_the_team_wrote": [{"title": hit["title"], "text": (hit["content"] or "")[:900]} for hit in hits[:3]]}
 
 
@@ -987,6 +989,6 @@ def for_candidate(db: Session, candidate) -> dict[str, Tool]:
         Tool("taught", "What the team wrote for the assistants and what 9antra.tn says, closest to the question (certificate, internship, "
                        "payment by instalments… only if written there).",
              _params(question=("The question rewritten in French (what is written there is in French and English)", "STRING", None)),
-             lambda question="": _taught_for(db, question)),
+             lambda question="": _taught_for(db, question, [item.program_id for item in candidate.registrations if item.program_id])),
     ]
     return {tool.name: tool for tool in found}

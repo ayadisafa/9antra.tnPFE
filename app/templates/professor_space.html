@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% import "_ui_macros.html" as ui %}
 {% import "_tabs.html" as tabs %}
+{% import "_professor_answers.html" as qa %}
 
 {% block title %}{{ professor.name }} · 9antra{% endblock %}
 {% block page_title %}{% if own %}My space{% else %}A professor's space{% endif %}{% endblock %}
@@ -8,6 +9,7 @@
 
 {% block extra_head %}
 {% include "_ui.html" %}
+{{ qa.style() }}
 <style>
   .ps-hero { display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
   .ps-face { width:64px; height:64px; flex:none; border-radius:20px; display:grid; place-items:center; font-weight:800; color:#fff; font-size:1.3rem;
@@ -90,7 +92,7 @@
 </section>
 
 {{ tabs.tabs("space", [("classes", "bi-easel2", "Classes"), ("sessions", "bi-calendar-event", "Next sessions"), ("feedback", "bi-star-half", "What candidates think"),
-                       ("messages", "bi-chat-dots", "Messages"), ("absences", "bi-calendar-x", "Absences")]) }}
+                       ("answers", "bi-patch-question", "Questions & answers"), ("messages", "bi-chat-dots", "Messages"), ("absences", "bi-calendar-x", "Absences")]) }}
 
 <section class="mb-3" id="classes" data-tab-of="space" data-tab-panel="classes">
   <div class="ps-classes">
@@ -176,6 +178,12 @@
   {% else %}
   <div class="ui-empty py-3"><i class="bi bi-star"></i><strong>No review yet</strong>Candidates are asked at the end of each program.</div>
   {% endif %}
+</section>
+
+<section class="ui-card mb-3" id="answers" data-tab-of="space" data-tab-panel="answers">
+  <div class="ui-card-head"><div><div class="ui-card-title"><i class="bi bi-patch-question"></i>Questions &amp; answers</div>
+    <div class="ui-card-sub">{% if own %}The candidates' questions about the course and your answers. An answer you keep is given by itself to the next candidate of the program who asks the same; you are told each time, and you can correct it or stop it.{% else %}What candidates asked them and what they answered, as it went. Warn them about an answer: they get your word with the question and their answer.{% endif %}</div></div></div>
+  {{ qa.list(answers, own=own, back=('/teacher/space' if own else '/professors/' ~ professor.id)) }}
 </section>
 
 <section class="ui-card mb-3" id="messages" data-tab-of="space" data-tab-panel="messages">

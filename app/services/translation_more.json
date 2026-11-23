@@ -279,6 +279,10 @@
 ": ses spécialités.",
 ": اختصاصاته."
 ],
+"(left unticked: the question is about their own work)": [
+"(non cochée : la question porte sur son propre travail)",
+"(غير محددة: السؤال عن عمله الخاص)"
+],
 ". A candidate who stops answering often stopped following.": [
 ". Un candidat qui arrête de répondre a souvent arrêté de suivre.",
 ". المترشح الذي يتوقف عن الإجابة غالبا ما توقف عن المتابعة."
@@ -1395,6 +1399,10 @@
 "Une question n'est pas un avis",
 "السؤال ليس رأيا"
 ],
+"A question like it": [
+"Une question proche",
+"سؤال مشابه"
+],
 "A question naming a program goes to its own agent.": [
 "Une question qui nomme un programme va à son propre agent.",
 "السؤال الذي يذكر برنامجًا يذهب إلى وكيله الخاص."
@@ -2231,6 +2239,14 @@
 "Après chaque séance, demander ce qui a été retenu.",
 "بعد كل حصة، اسأل عمّا تمّ تعلّمه."
 ],
+"After each session, its candidates get a QR code to rate it: their stars show here.": [
+"Après chaque séance, ses candidats reçoivent un QR code pour la noter : leurs étoiles s'affichent ici.",
+"بعد كل حصة يتلقى مترشحوها رمز QR لتقييمها: تظهر نجومهم هنا."
+],
+"After each session: rate it (QR code)": [
+"Après chaque séance : la noter (QR code)",
+"بعد كل حصة: تقييمها (رمز QR)"
+],
 "After each session: what was learnt": [
 "Après chaque séance : ce qui a été retenu",
 "بعد كل حصة: ما تمّ تعلّمه"
@@ -2250,6 +2266,10 @@
 "After that, call them, or send it again yourself: their file › Payment reminder.": [
 "Ensuite, appelez-le, ou renvoyez-le vous-même : sa fiche › Rappel de paiement.",
 "بعد ذلك، اتصل به، أو أعد إرساله بنفسك: ملفه › تذكير بالدفع."
+],
+"After the last session: the review QR code": [
+"Après la dernière séance : le QR code de l'avis",
+"بعد آخر حصة: رمز QR للرأي"
 ],
 "After the session": [
 "Après la séance",
@@ -2783,6 +2803,10 @@
 "Répondu seul",
 "أجاب وحده"
 ],
+"Answered before: tap one to send it again (change it if you want)": [
+"Déjà répondu : touchez-en une pour la renvoyer (changez-la si vous voulez)",
+"سبقت الإجابة: اضغط على واحدة لإعادة إرسالها (غيّرها إن شئت)"
+],
 "Answered by email": [
 "Répondu par email",
 "أجاب بالبريد"
@@ -3170,6 +3194,10 @@
 "Ask the others": [
 "Demander aux autres",
 "سؤال الآخرين"
+],
+"Ask their professor": [
+"Demander à son formateur",
+"اسأل مكوّنه"
 ],
 "Ask them now": [
 "Les solliciter maintenant",
@@ -3618,6 +3646,10 @@
 "Before it starts": [
 "Avant de démarrer",
 "قبل البدء"
+],
+"Before rewording": [
+"Avant reformulation",
+"قبل إعادة الصياغة"
 ],
 "Before the first session": [
 "Avant la première séance",
@@ -4390,6 +4422,10 @@
 "Changed from": [
 "Changé de",
 "تغيّر من"
+],
+"Changed: the next candidates who ask it get this answer.": [
+"Changée : les prochains candidats qui la posent reçoivent cette réponse.",
+"تم التغيير: يتلقى المترشحون القادمون الذين يسألونه هذه الإجابة."
 ],
 "Changes a setting when you ask, and undoes it.": [
 "Change un réglage quand vous le demandez, et l'annule.",
@@ -6279,6 +6315,10 @@
 "Fait",
 "تم"
 ],
+"Done.": [
+"C'est fait.",
+"تم."
+],
 "Done: you now follow “{program}” {way}.": [
 "C'est fait : vous suivez désormais « {program} » {way}.",
 "تمّ: أصبحت تتابع «{program}» {way}."
@@ -7375,6 +7415,10 @@
 "Chaque avis publié, lu et analysé.",
 "كل رأي منشور، مقروء ومحلَّل."
 ],
+"Every question about the course that went to a professor, and every answer that went to the candidate, the latest first. Warn a professor about an answer; correct it, or stop it from being given by itself.": [
+"Chaque question sur le cours partie à un formateur, et chaque réponse partie au candidat, les plus récentes d'abord. Prévenez un formateur à propos d'une réponse ; corrigez-la, ou empêchez-la d'être donnée toute seule.",
+"كل سؤال عن الدرس أُرسل إلى مكوّن، وكل إجابة أُرسلت إلى المترشح، الأحدث أولا. نبّه مكوّنا بشأن إجابة؛ صحّحها أو أوقف إعطاءها وحدها."
+],
 "Every question and message is read for its subject, then the agent of that subject answers, prepares, or brings it to you.": [
 "Chaque question et chaque message est lu pour son sujet, puis l'agent de ce sujet répond, prépare, ou vous l'apporte.",
 "يُقرأ كل سؤال وكل رسالة لمعرفة موضوعه، ثم يرد وكيل ذلك الموضوع أو يحضّر أو يأتيك به."
@@ -8447,6 +8491,10 @@
 "D'un post",
 "من منشور"
 ],
+"From a professor's answer": [
+"D'une réponse de formateur",
+"من إجابة مكوّن"
+],
 "From a question to a figure: clean, explore, chart, conclude. Practice: a short report on a real dataset.": [
 "D'une question à un chiffre : nettoyer, explorer, tracer, conclure. Pratique : un court rapport sur un vrai jeu de données.",
 "من سؤال إلى رقم: تنظيف، استكشاف، رسم، استنتاج. تطبيق: تقرير قصير على مجموعة بيانات حقيقية."
@@ -8671,6 +8719,10 @@
 "Tout donner",
 "منح كل شيء"
 ],
+"Give it by itself again": [
+"La redonner toute seule",
+"أعد إعطاءها وحدها"
+],
 "Give it to them yourself: no email is sent.": [
 "Donnez-le-lui vous-même : aucun email n'est envoyé.",
 "أعطه إياها بنفسك: لا يُرسل أي بريد."
@@ -8698,6 +8750,10 @@
 "Give this speciality to a professor": [
 "Donner cette spécialité à un formateur",
 "منح هذا الاختصاص لمكوّن"
+],
+"Given again by itself": [
+"Redonnée toute seule",
+"أُعيدت وحدها"
 ],
 "Given at the centre": [
 "Remis au centre",
@@ -9146,6 +9202,10 @@
 "How do I change my password?": [
 "Comment changer mon mot de passe ?",
 "كيف أغيّر كلمة السر؟"
+],
+"How each session went": [
+"Comment s'est passée chaque séance",
+"كيف مرت كل حصة"
 ],
 "How far along": [
 "Où elle en est",
@@ -9923,6 +9983,10 @@
 "Il se corrige : ce qui demande quelque chose vous revient, et un avis qui était une question quitte les avis. Il le fait aussi tout seul toutes les 30 minutes.",
 "يصحّح نفسه: ما يطلب شيئا يعود إليك، والرأي الذي كان سؤالا يخرج من الآراء. ويفعل ذلك أيضا وحده كل 30 دقيقة."
 ],
+"It could not be kept: the question or the answer is empty.": [
+"Impossible de la garder : la question ou la réponse est vide.",
+"تعذر حفظها: السؤال أو الإجابة فارغ."
+],
 "It could not be read last time.": [
 "Il n'a pas pu être lu la dernière fois.",
 "تعذّرت قراءته في المرة الأخيرة."
@@ -9987,9 +10051,17 @@
 "Elle est connectée",
 "متصل"
 ],
+"It is given by itself again to the candidates who ask the same.": [
+"Elle est de nouveau donnée toute seule aux candidats qui posent la même.",
+"تُعطى وحدها من جديد للمترشحين الذين يطرحون السؤال نفسه."
+],
 "It is licensed there; a file cannot carry it.": [
 "Il y est sous licence ; un fichier ne peut pas le porter.",
 "هو مرخّص هناك؛ ولا يمكن لملف أن يحمله."
+],
+"It is no longer given by itself: the question goes to the professor again.": [
+"Elle n'est plus donnée toute seule : la question va de nouveau au formateur.",
+"لم تعد تُعطى وحدها: يذهب السؤال إلى المكوّن من جديد."
 ],
 "It is not on a network right now, so a phone cannot reach it.": [
 "Il n'est pas sur un réseau en ce moment, donc un téléphone ne peut pas le joindre.",
@@ -10090,6 +10162,10 @@
 "It waits: a class does not start without a professor. Choose one in the class's parameters, or add a professor to its program.": [
 "Elle attend : une classe ne commence pas sans formateur. Choisissez-en un dans les paramètres de la classe, ou ajoutez un formateur à sa formation.",
 "ينتظر: لا يبدأ قسم دون مكوّن. اختر واحدا في إعدادات القسم، أو أضف مكوّنا إلى برنامجه."
+],
+"It was already kept.": [
+"Elle était déjà gardée.",
+"كانت محفوظة من قبل."
 ],
 "It was marked by hand as not needing an answer.": [
 "Il a été marqué à la main comme n'ayant pas besoin de réponse.",
@@ -10291,6 +10367,10 @@
 "Son texte n'a pas pu être lu.",
 "تعذّرت قراءة نصه."
 ],
+"Its timer and its words": [
+"Son minuteur et ses mots",
+"مؤقته وكلماته"
+],
 "Its timing": [
 "Son moment",
 "توقيتها"
@@ -10459,6 +10539,14 @@
 "Le garder",
 "الاحتفاظ به"
 ],
+"Keep it for the next candidates": [
+"La garder pour les prochains candidats",
+"احفظها للمترشحين القادمين"
+],
+"Keep it for the next candidates: the same question from your program is answered by itself": [
+"La garder pour les prochains candidats : la même question de votre formation reçoit cette réponse toute seule",
+"احفظها للمترشحين القادمين: يُجاب على السؤال نفسه من تكوينك وحده"
+],
 "Keep it here": [
 "Le garder ici",
 "إبقاؤه هنا"
@@ -10530,6 +10618,14 @@
 "Kept. It is in the ideas to post and in the “we listen” videos.": [
 "Gardé. C'est dans les idées à publier et dans les vidéos « nous écoutons ».",
 "حُفظ. إنه في الأفكار المقترحة للنشر وفي فيديوهات «نحن نسمع»."
+],
+"Kept: given by itself": [
+"Gardée : donnée toute seule",
+"محفوظة: تُعطى وحدها"
+],
+"Kept: the next candidates of the program who ask the same get it by itself.": [
+"Gardée : les prochains candidats de la formation qui posent la même la reçoivent toute seule.",
+"حُفظت: يتلقاها وحدها المترشحون القادمون في التكوين الذين يطرحون السؤال نفسه."
 ],
 "Keras models, training, saving and serving. Practice: the same network as in PyTorch, compared.": [
 "Modèles Keras, entraînement, sauvegarde et mise en service. Pratique : le même réseau qu'en PyTorch, comparé.",
@@ -12403,6 +12499,10 @@
 "Pas encore de lien envoyé",
 "لم يُرسل رابط بعد"
 ],
+"No longer given by itself": [
+"N'est plus donnée toute seule",
+"لم تعد تُعطى وحدها"
+],
 "No longer on the website": [
 "N'est plus sur le site",
 "لم يعد على الموقع"
@@ -13087,6 +13187,10 @@
 "Pas encore dans la semaine : aucun jour ni horaire fixé",
 "ليس في الأسبوع بعد: لم يُحدَّد يوم ولا توقيت"
 ],
+"Not kept: only for this candidate": [
+"Non gardée : pour ce candidat seulement",
+"غير محفوظة: لهذا المترشح فقط"
+],
 "Not marked yet": [
 "Pas encore noté",
 "لم يُسجّل بعد"
@@ -13498,6 +13602,10 @@
 "Nothing was changed.": [
 "Rien n'a été changé.",
 "لم يتغيّر شيء."
+],
+"Nothing was learnt from this answer.": [
+"Rien n'a été appris de cette réponse.",
+"لم يُحفظ شيء من هذه الإجابة."
 ],
 "Nothing yet": [
 "Rien pour l'instant",
@@ -16131,6 +16239,14 @@
 "Mettez une phrase dans un carré pour la faire ressortir.",
 "ضع جملة في مربّع لإبرازها."
 ],
+"Put every reminder back as at first": [
+"Remettre chaque rappel comme au début",
+"أرجع كل التذكيرات كما كانت في البداية"
+],
+"Put every reminder back as it was at first (their words, their design and their timing)? Each one stays on or off as you chose.": [
+"Remettre chaque rappel comme au début (ses mots, son design et son minuteur) ? Chacun reste allumé ou éteint comme vous l'avez choisi.",
+"إرجاع كل تذكير كما كان في البداية (كلماته وتصميمه وتوقيته)؟ يبقى كل واحد مشغلا أو متوقفا كما اخترت."
+],
 "Put forward what is already taught and most asked": [
 "Mettre en avant ce qui est déjà enseigné et le plus demandé",
 "إبراز ما يُدرّس ومطلوب أكثر"
@@ -16166,6 +16282,10 @@
 "Put this reminder back as it was at first (its words, its design and its timing)?": [
 "Remettre ce rappel comme au début (ses mots, son design et son moment) ?",
 "إرجاع هذا التذكير كما كان في البداية (كلماته وتصميمه وتوقيته)؟"
+],
+"Put this reminder back as it was at first (the words and the timer of its kind) and start it again from now?": [
+"Remettre ce rappel comme au début (les mots et le minuteur de son type) et le relancer à partir de maintenant ?",
+"إرجاع هذا التذكير كما كان في البداية (كلمات نوعه ومؤقته) وإعادة تشغيله من الآن؟"
 ],
 "Puts the pages into French and Arabic with the assistant, starting with what you open. Each translation is made once and kept.": [
 "Met les pages en français et en arabe avec l'assistant, en commençant par ce que vous ouvrez. Chaque traduction est faite une fois et gardée.",
@@ -16234,6 +16354,10 @@
 "Questions": [
 "Questions",
 "الأسئلة"
+],
+"Questions & answers": [
+"Questions et réponses",
+"أسئلة وأجوبة"
 ],
 "Questions Yasmine could not answer, kept for you": [
 "Les questions auxquelles Yasmine n'a pas su répondre, gardées pour vous",
@@ -17687,6 +17811,10 @@
 "Enregistrez : le dossier du candidat et la dynamique de la classe sont mis à jour.",
 "احفظ: يُحدَّث ملف المترشح وديناميكية القسم."
 ],
+"Save: the next candidates get this": [
+"Enregistrer : les prochains candidats reçoivent ceci",
+"احفظ: يتلقى المترشحون القادمون هذا"
+],
 "Save: the sessions follow, and enrolled candidates are emailed when the date or the hours change.": [
 "Enregistrez : les séances suivent, et les inscrits reçoivent un email quand la date ou les heures changent.",
 "احفظ: تتبعها الحصص، ويُراسَل المسجّلون عندما يتغيّر التاريخ أو الساعات."
@@ -18231,6 +18359,10 @@
 "L'envoyer par email…",
 "إرساله بالبريد…"
 ],
+"Send it to": [
+"L'envoyer à",
+"أرسلها إلى"
+],
 "Send it to someone": [
 "L'envoyer à quelqu'un",
 "إرساله إلى شخص"
@@ -18275,6 +18407,10 @@
 "Envoyer les",
 "أرسل"
 ],
+"Send the certificates": [
+"Envoyer les certificats",
+"أرسل الشهادات"
+],
 "Send the level check to": [
 "Envoyer le test de niveau à",
 "إرسال اختبار المستوى إلى"
@@ -18306,6 +18442,10 @@
 "Send the report now to": [
 "Envoyer le rapport maintenant à",
 "إرسال التقرير الآن إلى"
+],
+"Send the review QR code": [
+"Envoyer le QR code de l'avis",
+"أرسل رمز QR للرأي"
 ],
 "Send the summary by email…": [
 "Envoyer le résumé par email…",
@@ -18503,6 +18643,18 @@
 "Envoyé une fois, tout seul, à un candidat qui a reçu son test de niveau il y a deux jours et n'a pas répondu. Jamais une deuxième fois. Désactivez-le pour arrêter ces rappels.",
 "يُرسل مرة واحدة تلقائيا إلى مترشح استلم اختبار مستواه منذ يومين ولم يجب. لا يُرسل مرة ثانية أبدا. أوقفه لإيقاف هذه التذكيرات."
 ],
+"Sent once, some time after a candidate's last paid session (the end of their month, or of the program) when what comes next is not paid: bravo for the sessions done, what is left to pay, and the next sessions waiting. Not sent when they already said they continue or stop, or have paid.": [
+"Envoyé une fois, un moment après la dernière séance payée d'un candidat (la fin de son mois, ou de la formation) quand la suite n'est pas payée : bravo pour les séances faites, ce qui reste à payer, et les prochaines séances qui l'attendent. Pas envoyé s'il a déjà dit qu'il continue ou s'arrête, ou s'il a payé.",
+"يُرسل مرة واحدة، بعد مدة من آخر حصة مدفوعة للمترشح (نهاية شهره أو نهاية التكوين) إذا لم يُدفع ما بعدها: تهنئة على الحصص المنجزة، وما بقي للدفع، والحصص القادمة التي تنتظره. لا يُرسل إذا قال إنه يواصل أو يتوقف، أو إذا دفع."
+],
+"Sent some time after the class's last session (Reminders, its timer), once the program is paid in full: the certificate in PDF, with a QR code anyone can scan to check it is genuine. Someone who still owes gets it when they pay. Off until you switch it on.": [
+"Envoyé un moment après la dernière séance de la classe (Rappels, son minuteur), une fois la formation payée en entier : le certificat en PDF, avec un QR code que chacun peut scanner pour vérifier qu'il est authentique. Celui qui doit encore le reçoit quand il paie. Éteint tant que vous ne l'allumez pas.",
+"يُرسل بعد مدة من آخر حصة في القسم (التذكيرات، مؤقتها)، بعد دفع التكوين كاملا: الشهادة بصيغة PDF مع رمز QR يمكن لأي أحد مسحه للتحقق من صحتها. ومن بقي عليه دين يتلقاها عند الدفع. متوقف حتى تشغّله."
+],
+"Sent some time after the class's last session ends (Reminders, its timer) to each candidate who has not given their review yet: the QR code of their own review page. Their professor gets the class's QR link to share. Off until you switch it on.": [
+"Envoyé un moment après la dernière séance de la classe (Rappels, son minuteur) à chaque candidat qui n'a pas encore donné son avis : le QR code de sa propre page d'avis. Son formateur reçoit le lien de la classe à partager. Éteint tant que vous ne l'allumez pas.",
+"يُرسل بعد مدة من آخر حصة في القسم (التذكيرات، مؤقتها) إلى كل مترشح لم يعط رأيه بعد: رمز QR لصفحة رأيه الخاصة. ويتلقى مكوّنه رابط القسم لمشاركته. متوقف حتى تشغّله."
+],
 "Sent to": [
 "Envoyé à",
 "أُرسل إلى"
@@ -18534,6 +18686,10 @@
 "Sent to each candidate when their class is completed, or when you ask from the class's page: how many stars they give the program, and a few words. What they answer is read and shown on the class's page.": [
 "Envoyé à chaque candidat quand sa classe est terminée, ou quand vous le demandez depuis la page de la classe : combien d'étoiles il donne à la formation, et quelques mots. Sa réponse est lue et affichée sur la page de la classe.",
 "يُرسل إلى كل مترشح عندما ينتهي قسمه، أو عندما تطلبه من صفحة القسم: كم نجمة يعطي البرنامج، وبضع كلمات. تُقرأ إجابته وتُعرض في صفحة القسم."
+],
+"Sent to each candidate who was there, some time after each session ends (Reminders, its timer): a QR code and a link to give the session's stars and a few words in ten seconds. The class's page shows each session's stars. Off until you switch it on.": [
+"Envoyé à chaque candidat présent, un moment après la fin de chaque séance (Rappels, son minuteur) : un QR code et un lien pour donner les étoiles de la séance et un mot en dix secondes. La page de la classe montre les étoiles de chaque séance. Éteint tant que vous ne l'allumez pas.",
+"يُرسل إلى كل مترشح حضر، بعد مدة من نهاية كل حصة (التذكيرات، مؤقتها): رمز QR ورابط لإعطاء نجوم الحصة وكلمة في عشر ثوان. تعرض صفحة القسم نجوم كل حصة. متوقف حتى تشغّله."
 ],
 "Sent to the admin: you are told when they answer.": [
 "Envoyée à l'administration : vous êtes prévenu dès sa réponse.",
@@ -18702,6 +18858,10 @@
 "Sessions attended, out of the sessions marked.": [
 "Séances suivies, sur les séances notées.",
 "الحصص التي حضرها، من الحصص المسجّلة."
+],
+"Sessions done: complete the payment and keep going": [
+"Séances terminées : compléter le paiement et continuer",
+"انتهت الحصص: أكمل الدفع وواصل"
 ],
 "Sessions joined with their personal link, out of the links sent.": [
 "Séances rejointes avec son lien personnel, sur les liens envoyés.",
@@ -19539,6 +19699,14 @@
 "S'arrêtent après leurs mois",
 "يتوقفون بعد أشهرهم"
 ],
+"Stop giving it by itself": [
+"Ne plus la donner toute seule",
+"أوقف إعطاءها وحدها"
+],
+"Stop giving this answer by itself": [
+"Ne plus donner cette réponse toute seule",
+"أوقف إعطاء هذه الإجابة وحدها"
+],
 "Stop the application.": [
 "Arrêtez l'application.",
 "أوقف التطبيق."
@@ -19742,6 +19910,10 @@
 "Switch on Google Forms for the project": [
 "Activer Google Forms pour le projet",
 "تفعيل Google Forms للمشروع"
+],
+"Switch on “After each session: rate it (QR code)” in Reminders: each session's stars show here.": [
+"Allumez « Après chaque séance : la noter (QR code) » dans Rappels : les étoiles de chaque séance s'affichent ici.",
+"شغّل «بعد كل حصة: تقييمها (رمز QR)» في التذكيرات: تظهر نجوم كل حصة هنا."
 ],
 "Switch one on or off": [
 "En activer ou en désactiver un",
@@ -20343,6 +20515,10 @@
 "La réponse n'est pas arrivée. Réessayez dans un instant.",
 "لم يصل الرد. أعد المحاولة بعد لحظة."
 ],
+"The answer given by itself": [
+"La réponse donnée toute seule",
+"الإجابة التي تُعطى وحدها"
+],
 "The answer that was sent": [
 "La réponse qui a été envoyée",
 "الإجابة التي أُرسلت"
@@ -20699,6 +20875,10 @@
 "Les emails des candidats qui attendent votre réponse.",
 "رسائل المترشحين التي تنتظر إجابتك."
 ],
+"The candidates' questions about the course and your answers. An answer you keep is given by itself to the next candidate of the program who asks the same; you are told each time, and you can correct it or stop it.": [
+"Les questions des candidats sur le cours et vos réponses. Une réponse que vous gardez est donnée toute seule au prochain candidat de la formation qui pose la même ; vous êtes prévenu à chaque fois, et vous pouvez la corriger ou l'arrêter.",
+"أسئلة المترشحين عن الدرس وإجاباتك. الإجابة التي تحفظها تُعطى وحدها للمترشح القادم من نفس التكوين الذي يطرح السؤال نفسه؛ تُعلَم في كل مرة، ويمكنك تصحيحها أو إيقافها."
+],
 "The candidates, classes and programs": [
 "Les candidats, les classes et les formations",
 "المترشحون والأقسام والبرامج"
@@ -20718,6 +20898,10 @@
 "The centre": [
 "Le centre",
 "المركز"
+],
+"The centre sees your answers to candidates.": [
+"Le centre voit vos réponses aux candidats.",
+"يرى المركز إجاباتك للمترشحين."
 ],
 "The centre's RIB": [
 "Le RIB du centre",
@@ -20778,6 +20962,10 @@
 "The centre's website": [
 "Le site web du centre",
 "الموقع الإلكتروني للمركز"
+],
+"The certificate, with its QR code": [
+"Le certificat, avec son QR code",
+"الشهادة مع رمز QR الخاص بها"
 ],
 "The check questions": [
 "Les questions de test",
@@ -21002,6 +21190,10 @@
 "The draft could not be written.": [
 "Le brouillon n'a pas pu être écrit.",
 "تعذّرت كتابة المسودة."
+],
+"The earlier answer that went": [
+"La réponse donnée avant, envoyée",
+"الإجابة السابقة التي أُرسلت"
 ],
 "The email": [
 "L'email",
@@ -22067,6 +22259,10 @@
 "L'adresse publique ci-dessus.",
 "العنوان العام المذكور أعلاه."
 ],
+"The question": [
+"La question",
+"السؤال"
+],
 "The question could not be sent: check the email settings, or write to them from the inbox.": [
 "La question n'a pas pu être envoyée : vérifiez les réglages email, ou écrivez-lui depuis la boîte de réception.",
 "تعذّر إرسال السؤال: تحقّق من إعدادات البريد، أو راسله من البريد الوارد."
@@ -22282,6 +22478,10 @@
 "The same program in three looks. Everything written in it comes from the program's page: change it there and the PDF follows.": [
 "La même formation en trois styles. Tout ce qui y est écrit vient de la page de la formation : changez-le là et le PDF suit.",
 "البرنامج نفسه بثلاثة مظاهر. كل ما هو مكتوب فيه يأتي من صفحة البرنامج: غيّره هناك ويتبعه ملف PDF."
+],
+"The same question": [
+"La même question",
+"السؤال نفسه"
 ],
 "The same two lines above also connect the mailbox: the system then reads the emails candidates send to that address. For Gmail, IMAP must be enabled (Gmail → Settings → Forwarding and POP/IMAP).": [
 "Les deux mêmes lignes ci-dessus connectent aussi la boîte mail : le système lit alors les emails que les candidats envoient à cette adresse. Pour Gmail, IMAP doit être activé (Gmail → Paramètres → Transfert et POP/IMAP).",
@@ -22863,6 +23063,10 @@
 "Ses réponses, une par une",
 "إجاباته، واحدة واحدة"
 ],
+"Their answers, to warn them": [
+"Ses réponses, pour le prévenir",
+"إجاباته، لتنبيهه"
+],
 "Their candidates' attendance": [
 "La présence de leurs candidats",
 "حضور مترشحيهم"
@@ -23143,6 +23347,10 @@
 "Ils répondent à l'email : « 1-B, 2-A »",
 "يجيبون بالرد على الرسالة: «1-B، 2-A»"
 ],
+"They answer it in the application; the candidate is told; the answer is learnt for the next candidates of the program": [
+"Il y répond dans l'application ; le candidat est prévenu ; la réponse est apprise pour les prochains candidats de la formation",
+"يجيب عليه في التطبيق؛ يُعلَم المترشح؛ وتُحفظ الإجابة للمترشحين القادمين في التكوين"
+],
 "They appear here as soon as they register.": [
 "Ils apparaissent ici dès qu'ils s'inscrivent.",
 "يظهرون هنا بمجرد تسجيلهم."
@@ -23210,6 +23418,10 @@
 "They get congratulations (WhatsApp first once a Business number is connected), and, at this happy moment, the way to tell it on Google or Facebook.": [
 "Il ou elle reçoit des félicitations (WhatsApp d'abord une fois un numéro Business connecté) et, à ce moment heureux, le moyen de le dire sur Google ou Facebook.",
 "يتلقى تهنئة (عبر واتساب أولا بمجرد ربط رقم أعمال)، وفي هذه اللحظة السعيدة، طريقة قول ذلك على Google أو Facebook."
+],
+"They get it in the application, by email and on WhatsApp, with the question and their answer.": [
+"Il le reçoit dans l'application, par email et sur WhatsApp, avec la question et sa réponse.",
+"يتلقاها في التطبيق وعبر البريد وواتساب، مع السؤال وإجابته."
 ],
 "They go by themselves after each week's session.": [
 "Elles partent toutes seules après la séance de chaque semaine.",
@@ -24147,6 +24359,10 @@
 "Tunisien et français",
 "التونسية والفرنسية"
 ],
+"Turn it on": [
+"L'allumer",
+"شغّله"
+],
 "Turn my words into a full answer (figures and links are kept": [
 "Transformer mes mots en réponse complète (les chiffres et les liens sont gardés",
 "حوّل كلماتي إلى إجابة كاملة (تُحفظ الأرقام والروابط"
@@ -24310,6 +24526,10 @@
 "University": [
 "Université",
 "الجامعة"
+],
+"Unknown action.": [
+"Action inconnue.",
+"إجراء غير معروف."
 ],
 "Unknown detail": [
 "Détail inconnu",
@@ -24771,6 +24991,10 @@
 "Attends… ça peut changer ta vie.",
 "انتظر… هذا قد يغيّر حياتك."
 ],
+"Warn them": [
+"Le prévenir",
+"نبّهه"
+],
 "Was due": [
 "Devait",
 "كان مقررا"
@@ -25087,6 +25311,10 @@
 "Que puis-je faire pour vous aujourd'hui ?",
 "ماذا يمكنني أن أفعل لك اليوم؟"
 ],
+"What candidates asked them and what they answered, as it went. Warn them about an answer: they get your word with the question and their answer.": [
+"Ce que les candidats lui ont demandé et ce qu'il a répondu, tel que c'est parti. Prévenez-le à propos d'une réponse : il reçoit votre mot avec la question et sa réponse.",
+"ما سأله المترشحون وما أجاب به، كما أُرسل. نبّهه بشأن إجابة: تصله كلمتك مع السؤال وإجابته."
+],
 "What candidates say": [
 "Ce que disent les candidats",
 "ما يقوله المترشحون"
@@ -25350,6 +25578,10 @@
 "What is trendy in posts, when to post, this week's plan.": [
 "Ce qui est tendance dans les publications, quand publier, le plan de la semaine.",
 "الرائج في المنشورات، ومتى تنشر، وخطة الأسبوع."
+],
+"What is wrong in this answer, what to do next time…": [
+"Ce qui ne va pas dans cette réponse, quoi faire la prochaine fois…",
+"ما الخطأ في هذه الإجابة، وما العمل في المرة القادمة…"
 ],
 "What it answers by itself, what it leaves to you": [
 "Ce qu'il répond tout seul, ce qu'il vous laisse",
@@ -26031,6 +26263,10 @@
 "Quand j'appuie sur Envoyer",
 "عندما أضغط على إرسال"
 ],
+"When a candidate asks about the course, the question goes to their professor; each answer shows here.": [
+"Quand un candidat pose une question sur le cours, elle va à son formateur ; chaque réponse s'affiche ici.",
+"عندما يسأل مترشح عن الدرس، يذهب السؤال إلى مكوّنه؛ وتظهر كل إجابة هنا."
+],
 "When a candidate asks for a refund": [
 "Quand un candidat demande un remboursement",
 "عندما يطلب مترشح استرجاع المبلغ"
@@ -26046,6 +26282,10 @@
 "When a candidate is unhappy": [
 "Quand un candidat est mécontent",
 "عندما يكون مترشح غير راضٍ"
+],
+"When a candidate of your classes asks about the course, the question comes to you here and in Messages.": [
+"Quand un candidat de vos classes pose une question sur le cours, elle vous arrive ici et dans Messages.",
+"عندما يسأل مترشح من أقسامك عن الدرس، يصلك السؤال هنا وفي الرسائل."
 ],
 "When a candidate pays": [
 "Quand un candidat paie",
@@ -27119,6 +27359,10 @@
 "Leur écrire",
 "اكتب إليهم"
 ],
+"Write to them again": [
+"Leur écrire à nouveau",
+"اكتب له مجددا"
+],
 "Write to your professors and team, in the application, by email, WhatsApp or SMS.": [
 "Écrivez à vos formateurs et à l'équipe, dans l'application, par email, WhatsApp ou SMS.",
 "راسل مكوّنيك والفريق، في التطبيق أو بالبريد أو WhatsApp أو SMS."
@@ -27963,6 +28207,10 @@
 "Votre mot",
 "كلمتك"
 ],
+"Your word to the professor": [
+"Votre mot au formateur",
+"كلمتك للمكوّن"
+],
 "Your words are kept as information every assistant uses (email, WhatsApp, the assistant's window), in any language.": [
 "Vos mots sont gardés comme une information que chaque assistant utilise (email, WhatsApp, la fenêtre de l'assistant), dans toutes les langues.",
 "تُحفظ كلماتك كمعلومة يستعملها كل مساعد (البريد، WhatsApp، نافذة المساعد)، بكل اللغات."
@@ -28163,6 +28411,10 @@
 "après chaque absence",
 "بعد كل غياب"
 ],
+"after each session": [
+"après chaque séance",
+"بعد كل حصة"
+],
 "after it starts, until they pay": [
 "après son début, jusqu'au paiement",
 "بعد بدايته، إلى حين الدفع"
@@ -28191,6 +28443,14 @@
 "après cela.",
 "بعد ذلك."
 ],
+"after the last session": [
+"après la dernière séance",
+"بعد آخر حصة"
+],
+"after the last session, once paid": [
+"après la dernière séance, une fois payé",
+"بعد آخر حصة، بعد الدفع"
+],
 "after the session ends (Settings, Classes).": [
 "après la fin de la séance (Paramètres, Classes).",
 "بعد نهاية الحصة (الإعدادات، الأقسام)."
@@ -28206,6 +28466,10 @@
 "after their class started": [
 "après le début de leur classe",
 "بعد بداية قسمهم"
+],
+"after their last paid session": [
+"après leur dernière séance payée",
+"بعد آخر حصة مدفوعة"
 ],
 "after they registered": [
 "après leur inscription",
@@ -28811,6 +29075,10 @@
 "par email",
 "بالبريد"
 ],
+"by email and on WhatsApp": [
+"par email et sur WhatsApp",
+"عبر البريد وعلى واتساب"
+],
 "by email, attached": [
 "par email, en pièce jointe",
 "بالبريد، كمرفق"
@@ -28978,6 +29246,10 @@
 "cannot start": [
 "ne peut pas démarrer",
 "لا يمكنه البدء"
+],
+"certificate(s) given": [
+"certificat(s) donné(s)",
+"شهادة (شهادات) مُنحت"
 ],
 "change": [
 "changer",
@@ -29758,6 +30030,10 @@
 "getting worse": [
 "en baisse",
 "في تراجع"
+],
+"given again by itself": [
+"redonnées toutes seules",
+"أُعيدت وحدها"
 ],
 "goes a week later, to": [
 "passe une semaine plus tard, au",
@@ -31067,6 +31343,10 @@
 "le",
 "في"
 ],
+"on WhatsApp": [
+"sur WhatsApp",
+"على واتساب"
+],
 "on any page.": [
 "sur n'importe quelle page.",
 "في أي صفحة."
@@ -31178,6 +31458,10 @@
 "only digits). Write it above.": [
 "seulement des chiffres). Écrivez-le ci-dessus.",
 "أرقام فقط). اكتبه أعلاه."
+],
+"only for": [
+"seulement pour",
+"فقط لـ"
 ],
 "only what changed is touched": [
 "seul ce qui a changé est touché",
@@ -31686,6 +31970,10 @@
 "reminders and answers on WhatsApp go by themselves from your Business number": [
 "les rappels et les réponses sur WhatsApp partent tout seuls de votre numéro Business",
 "التذكيرات والإجابات على WhatsApp تُرسل تلقائيا من رقم Business"
+],
+"reminders are back as at first: their words, their design and their timing. Each one is still on or off as you chose.": [
+"rappels sont revenus comme au début : leurs mots, leur design et leur minuteur. Chacun reste allumé ou éteint comme vous l'avez choisi.",
+"تذكيرات عادت كما كانت في البداية: كلماتها وتصميمها وتوقيتها. يبقى كل واحد مشغلا أو متوقفا كما اخترت."
 ],
 "reminders so far, the last on": [
 "rappels jusqu'ici, le dernier le",
@@ -32259,6 +32547,18 @@
 "le moyen choisi en haut de la boîte de réception, puis le suivant s'il ne marche pas",
 "الطريقة المختارة أعلى البريد الوارد، ثم التالية إن لم تنجح"
 ],
+"the way they asked (SMS)": [
+"comme il a écrit (SMS)",
+"كما كتب (SMS)"
+],
+"the way they asked (WhatsApp)": [
+"comme il a écrit (WhatsApp)",
+"كما كتب (واتساب)"
+],
+"the way they asked (email)": [
+"comme il a écrit (email)",
+"كما كتب (البريد)"
+],
 "their access pauses (no session link, their questions and course files wait); they are told once, you get one notification. Paying starts it again at once, and they are told.": [
 "son accès est en pause (pas de lien de séance, ses questions et fichiers de cours attendent) ; il est prévenu une fois, vous recevez une notification. Payer le relance aussitôt, et il est prévenu.",
 "يُوقف وصوله (لا رابط حصة، وأسئلته وملفات الدروس تنتظر)؛ يُعلم مرة واحدة، وتصلك إشعار واحد. والدفع يعيده فورا ويُعلم بذلك."
@@ -32394,6 +32694,10 @@
 "through the Google Form": [
 "via le formulaire Google",
 "عبر استمارة Google"
+],
+"time": [
+"fois",
+"مرة"
 ],
 "time not set": [
 "heure non fixée",
@@ -32650,6 +32954,10 @@
 "waiting": [
 "en attente",
 "في الانتظار"
+],
+"waiting for the payment (theirs goes when they pay)": [
+"en attente du paiement (le leur part quand ils paient)",
+"في انتظار الدفع (تُرسل شهادتهم عند الدفع)"
 ],
 "waiting for your answer": [
 "en attente de votre réponse",
@@ -32914,6 +33222,10 @@
 "with a live preview": [
 "avec un aperçu en direct",
 "مع معاينة مباشرة"
+],
+"with a word from the admin": [
+"avec un mot de l'admin",
+"مع كلمة من المسؤول"
 ],
 "with no payment and no answer. Another email is unlikely to change that.": [
 "sans paiement ni réponse. Un autre email a peu de chances d'y changer quelque chose.",

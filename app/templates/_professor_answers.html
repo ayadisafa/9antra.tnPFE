@@ -1,0 +1,112 @@
+{# The candidates' questions and the professors' answers (services/course_questions.conversations): what waits, and
+   every answer that went, as a conversation. `own`: the professor's own space; otherwise the admin, who may warn the
+   professor about an answer. `names`: the professor's name on each answer (the admin's list of every professor). #}
+{% macro style() %}
+<style>
+  .pa-sum { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+  .pa-list { display:flex; flex-direction:column; gap:12px; }
+  .pa-item { border:1px solid var(--border-color); border-radius:16px; padding:12px 14px; background:var(--card-bg, #fff); animation:pa-in .35s ease both; animation-delay:calc(var(--i, 0) * 40ms); }
+  .pa-item.is-warned { border-color:#f2c27b; box-shadow:0 0 0 3px rgba(242,194,123,.18); }
+  .pa-item.is-waiting { border-style:dashed; }
+  @keyframes pa-in { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+  @media (prefers-reduced-motion: reduce) { .pa-item { animation:none; } }
+  .pa-top { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; font-size:.78rem; color:var(--muted); margin-bottom:8px; }
+  .pa-top b { color:var(--text-color, #222); font-size:.86rem; }
+  .pa-say { border-radius:14px; padding:9px 12px; font-size:.85rem; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; margin-bottom:6px; max-width:92%; }
+  .pa-say small { display:block; font-size:.68rem; font-weight:700; color:var(--muted); margin-bottom:2px; white-space:normal; }
+  .pa-say.asks { background:var(--surface-muted, #f5f5f7); border-top-left-radius:5px; }
+  .pa-say.answers { background:var(--berry-subtle); border:1px solid #f6d8e6; border-top-right-radius:5px; margin-left:auto; }
+  .pa-own { font-size:.76rem; color:var(--muted); margin:-2px 0 6px auto; max-width:92%; text-align:right; }
+  .pa-own summary { cursor:pointer; }
+  .pa-warning { display:flex; gap:8px; align-items:flex-start; background:var(--gold-subtle); border-radius:12px; padding:8px 11px; font-size:.8rem; margin:6px 0; }
+  .pa-foot { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:6px; }
+  .pa-foot form { margin:0; }
+  .pa-learnt { display:inline-flex; align-items:center; gap:5px; font-size:.76rem; font-weight:700; }
+  .pa-learnt.on { color:#15803d; } .pa-learnt.off { color:var(--muted); }
+  .pa-form { display:flex; flex-direction:column; gap:6px; margin-top:8px; background:var(--surface-muted, #f7f7f9); border-radius:12px; padding:10px; }
+  .pa-form textarea, .pa-form input[type=text] { border:1px solid var(--border-color); border-radius:10px; padding:7px 10px; font-size:.84rem; width:100%; }
+  .pa-form textarea { min-height:64px; }
+  .pa-form label.pa-check { font-size:.78rem; display:flex; gap:6px; align-items:center; }
+  .pa-form > button { align-self:flex-end; }
+  details.pa-act > summary { list-style:none; cursor:pointer; }
+  details.pa-act > summary::-webkit-details-marker { display:none; }
+  details.pa-act[open] { flex-basis:100%; }
+</style>
+{% endmacro %}
+
+{% macro list(data, own=False, names=False, back="") %}
+<div class="pa-sum">
+  <span class="ui-chip {{ 'warn' if data.waiting else 'muted' }}"><i class="bi bi-hourglass-split"></i>{{ data.waiting | length }} waiting</span>
+  <span class="ui-chip muted"><i class="bi bi-reply"></i>{{ data.answered | length }} answered</span>
+  <span class="ui-chip ok"><i class="bi bi-arrow-repeat"></i>{{ data.again }} given again by itself</span>
+  {% if data.warned %}<span class="ui-chip warn"><i class="bi bi-exclamation-triangle"></i>{{ data.warned }} with a word from the admin</span>{% endif %}
+</div>
+<div class="pa-list">
+  {% for item in data.waiting %}
+  <article class="pa-item is-waiting" style="--i:{{ loop.index0 }};">
+    <div class="pa-top"><span class="ui-chip warn"><i class="bi bi-hourglass-split"></i>Waiting{% if item.hours is not none %} · {{ item.hours }} h{% endif %}</span>
+      <b data-no-i18n>{{ item.candidate.full_name or item.candidate.email if item.candidate else '' }}</b>
+      {% if names and item.professor %}<span><i class="bi bi-mortarboard"></i> <span data-no-i18n>{{ item.professor.name }}</span></span>{% endif %}</div>
+    <div class="pa-say asks" data-no-i18n>{{ item.question }}</div>
+    <div class="pa-foot">
+      {% if own %}<a class="ui-btn sm primary" href="/account/messages"><i class="bi bi-reply-fill"></i>Answer</a>
+      {% else %}{% if item.thread_id %}<a class="ui-btn sm" href="/inbox?thread={{ item.thread_id }}"><i class="bi bi-envelope-open"></i>Open the discussion</a>{% endif %}
+      {% if item.professor %}<a class="ui-btn sm ghost" href="/inbox/team?person=professor:{{ item.professor.id }}"><i class="bi bi-chat-dots"></i>Write to them</a>{% endif %}{% endif %}
+    </div>
+  </article>
+  {% endfor %}
+  {% for item in data.answered %}
+  {% set row = item.row %}
+  <article class="pa-item {{ 'is-warned' if row.warned_at }}" id="answer-{{ row.id }}" style="--i:{{ loop.index0 + data.waiting | length }};">
+    <div class="pa-top">
+      <b data-no-i18n>{{ item.candidate.full_name or item.candidate.email if item.candidate else '' }}</b>
+      {% if row.class_name or row.program_name %}<span data-no-i18n>{{ row.class_name or '' }}{{ ' · ' if row.class_name and row.program_name }}{{ row.program_name or '' }}</span>{% endif %}
+      <span>{{ item.when.strftime('%d/%m %H:%M') if item.when }}</span>
+      {% if names and item.professor %}<span><i class="bi bi-mortarboard"></i> <span data-no-i18n>{{ item.professor.name }}</span></span>{% endif %}
+      {% if row.how == 'again' %}<span class="ui-chip ok"><i class="bi bi-arrow-repeat"></i>Given again by itself</span>
+      {% elif row.how == 'email' %}<span class="ui-chip muted"><i class="bi bi-envelope"></i>Answered by email</span>{% endif %}
+      {% for way in (row.ways or '').split(',') if way %}<span class="ui-chip muted"><i class="bi {{ 'bi-whatsapp' if way == 'whatsapp' else 'bi-phone' if way == 'sms' else 'bi-envelope' }}"></i>{{ 'WhatsApp' if way == 'whatsapp' else 'SMS' if way == 'sms' else 'Email' }}</span>{% endfor %}
+    </div>
+    <div class="pa-say asks"><small>Question</small><span data-no-i18n>{{ row.question }}</span></div>
+    <div class="pa-say answers"><small>{% if row.how == 'again' %}The earlier answer that went{% else %}Answer{% endif %}</small><span data-no-i18n>{{ row.answer }}</span></div>
+    {% if row.written %}<details class="pa-own"><summary>Before rewording</summary><span data-no-i18n>{{ row.written }}</span></details>{% endif %}
+    {% if row.warning %}<div class="pa-warning"><i class="bi bi-exclamation-triangle-fill"></i><div><b>{{ 'The admin' if own else 'Your word' }}{% if item.warned %} · {{ item.warned.strftime('%d/%m %H:%M') }}{% endif %}:</b> <span data-no-i18n>{{ row.warning }}</span></div></div>{% endif %}
+    <div class="pa-foot">
+      {% if item.still %}<span class="pa-learnt on"><i class="bi bi-mortarboard-fill"></i>Kept: given by itself {{ item.given }} time{{ 's' if item.given != 1 }}</span>
+      {% elif item.entry and row.learnt %}<span class="pa-learnt off"><i class="bi bi-pause-circle"></i>No longer given by itself</span>
+      {% elif row.how != 'again' %}<span class="pa-learnt off"><i class="bi bi-person"></i>Not kept: only for this candidate</span>{% endif %}
+      {% if not own and row.thread_id %}<a class="ui-btn sm ghost" href="/inbox?thread={{ row.thread_id }}"><i class="bi bi-envelope-open"></i>Open the discussion</a>{% endif %}
+      {% if row.how != 'again' %}
+      {% if item.still %}
+      <details class="pa-act"><summary class="ui-btn sm"><i class="bi bi-pencil"></i>Correct it</summary>
+        <form class="pa-form" method="post" action="/teacher/answers/{{ row.id }}">
+          <input type="hidden" name="action" value="save">
+          <input type="text" name="question" value="{{ item.entry.title }}" aria-label="The question" data-no-i18n>
+          <textarea name="answer" aria-label="The answer given by itself" data-reword="text" data-no-i18n>{{ item.entry.content }}</textarea>
+          <button class="ui-btn sm primary"><i class="bi bi-check2"></i>Save: the next candidates get this</button>
+        </form></details>
+      <form method="post" action="/teacher/answers/{{ row.id }}"><input type="hidden" name="action" value="stop"><button class="ui-btn sm ghost"><i class="bi bi-pause-circle"></i>Stop giving it by itself</button></form>
+      {% elif item.entry and row.learnt %}
+      <form method="post" action="/teacher/answers/{{ row.id }}"><input type="hidden" name="action" value="again"><button class="ui-btn sm"><i class="bi bi-play-circle"></i>Give it by itself again</button></form>
+      {% else %}
+      <form method="post" action="/teacher/answers/{{ row.id }}"><input type="hidden" name="action" value="keep"><button class="ui-btn sm"><i class="bi bi-mortarboard"></i>Keep it for the next candidates</button></form>
+      {% endif %}
+      {% endif %}
+      {% if not own and item.professor %}
+      <details class="pa-act"><summary class="ui-btn sm {{ 'ghost' if row.warned_at else '' }}"><i class="bi bi-exclamation-triangle"></i>{{ 'Write to them again' if row.warned_at else 'Warn them' }}</summary>
+        <form class="pa-form" method="post" action="/professors/answers/{{ row.id }}/warn">
+          <input type="hidden" name="back" value="{{ back }}#answer-{{ row.id }}">
+          <textarea name="text" required placeholder="What is wrong in this answer, what to do next time…" aria-label="Your word to the professor" data-reword="message" data-reword-name="{{ item.professor.name.split(' ')[0] }}"></textarea>
+          {% if item.still %}<label class="pa-check"><input type="checkbox" name="stop" value="1"> Stop giving this answer by itself</label>{% endif %}
+          <button class="ui-btn sm primary"><i class="bi bi-send"></i>Send it to <span data-no-i18n>{{ item.professor.name }}</span></button>
+          <small class="text-muted">They get it in the application, by email and on WhatsApp, with the question and their answer.</small>
+        </form></details>
+      {% endif %}
+    </div>
+  </article>
+  {% endfor %}
+  {% if not data.waiting and not data.answered %}
+  <div class="ui-empty py-3"><i class="bi bi-patch-question"></i><strong>No question yet</strong>{% if own %}When a candidate of your classes asks about the course, the question comes to you here and in Messages.{% else %}When a candidate asks about the course, the question goes to their professor; each answer shows here.{% endif %}</div>
+  {% endif %}
+</div>
+{% endmacro %}

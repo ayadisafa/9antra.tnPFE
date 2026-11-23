@@ -108,6 +108,26 @@ def refuse_teaching(request_id: str, request: Request, note: str = Form(""), db:
     return _back("/professors#teach-requests", error=problem, notice=None if problem else _t("Refused; they were told."))
 
 
+@router.post("/answers/{answer_id}/warn")
+def warn_about_an_answer(answer_id: str, request: Request, text: str = Form(""), stop: str = Form(""), back: str = Form(""),
+                         db: Session = Depends(get_db)):
+    """The admin's word to a professor about one answer they gave a candidate (application, email, WhatsApp)."""
+    from app.models.professor_answer import ProfessorAnswer
+    from app.services import course_questions
+
+    row = db.get(ProfessorAnswer, answer_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="Answer not found")
+    back = back if back.startswith("/professors") else "/professors#answers"
+    try:
+        course_questions.warn(db, row, text, by=_who(request), stop=stop == "1")
+    except ValueError as error:
+        db.rollback()
+        return _back(back, error=_t(str(error)))
+    return _back(back, notice=_t("Sent: they read your word with the question and their answer.")
+                 + (" " + _t("The answer is no longer given by itself.") if stop == "1" else ""))
+
+
 @router.get("/{professor_id}", response_class=HTMLResponse)
 def one_professor(professor_id: str, request: Request, db: Session = Depends(get_db)):
     professor = db.get(Professor, professor_id)

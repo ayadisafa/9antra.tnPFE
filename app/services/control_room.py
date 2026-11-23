@@ -38,6 +38,7 @@ EDGES = [
     ("classes", "learn", "questions sent"),
     ("learn", "knowledge", "answers back"),
     ("classes", "profs", "professors told"),
+    ("profs", "knowledge", "answers learnt"),
     ("inbox", "assistant", "messages read"),
     ("assistant", "inbox", "answered alone"),
     ("knowledge", "assistant", "emails read by the agents"),
@@ -90,6 +91,7 @@ def flows(db: Session) -> dict[str, int]:
     from app.models.agent_run import AgentRun
     from app.models.candidate_email import CandidateEmail
     from app.models.feedback import CandidateFeedback
+    from app.models.professor_answer import ProfessorAnswer
     from app.models.quiz import Quiz
     from app.models.team_message import TeamMessage
 
@@ -104,6 +106,8 @@ def flows(db: Session) -> dict[str, int]:
         "classes>learn": _safe(lambda: db.query(func.count(Quiz.id)).filter(Quiz.sent_at >= since).scalar() or 0),
         "learn>knowledge": _safe(lambda: db.query(func.count(Quiz.id)).filter(Quiz.completed_at >= since).scalar() or 0),
         "classes>profs": _safe(lambda: db.query(func.count(TeamMessage.id)).filter(TeamMessage.direction == "out", TeamMessage.created_at >= since).scalar() or 0),
+        # Professors' answers kept for the next candidates, and the ones given again by themselves (course_questions).
+        "profs>knowledge": _safe(lambda: db.query(func.count(ProfessorAnswer.id)).filter(ProfessorAnswer.learnt.is_(True), ProfessorAnswer.created_at >= since).scalar() or 0),
         "inbox>assistant": _safe(inbound),
         "assistant>inbox": _safe(lambda: db.query(func.count(CandidateEmail.id)).filter(CandidateEmail.direction == "outbound", CandidateEmail.author == "system",
                                                                                      CandidateEmail.intent == "reply", CandidateEmail.received_at >= since).scalar() or 0),

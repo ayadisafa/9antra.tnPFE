@@ -538,6 +538,15 @@ def reminders_tick():
         logger.exception("Following the monthly payments failed.")
         system_status.problem("reminders", exc)
     try:
+        # After the sessions: a QR code to rate each one, the review QR code, the certificate, "your sessions are done" (see after_sessions).
+        from app.services import after_sessions
+
+        after_sessions.tick(db)
+    except Exception as exc:
+        db.rollback()
+        logger.exception("Sending what goes after the sessions failed.")
+        system_status.problem("reminders", exc)
+    try:
         # Monday's letter: the week's sessions and what waits for an answer, in one message (see letters).
         from app.services import letters
 

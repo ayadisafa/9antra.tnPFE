@@ -213,8 +213,28 @@ def recommend(db: Session, limit: int = 6) -> list[dict]:
     # Always worth knowing, with less weight: the habits of training centres.
     for key in ("homework", "alumni", "news"):
         add(key, 0, "")
+    found.extend(built_in(db, channel))
     found.sort(key=lambda item: -item["score"])
     return found[:limit]
+
+
+# The ones the application sends by itself after the sessions (services/after_sessions.py): suggested while off,
+# switched on in one click (their card on the board then shows their timer and their words).
+BUILT_IN_LOOKS = {"session_qr": ("bi-qr-code", "pulse"), "review_qr": ("bi-qr-code-scan", "bounce"), "certificate": ("bi-award", "flip"),
+                  "sessions_done": ("bi-trophy", "swing")}
+
+
+def built_in(db: Session, channel: str = "email") -> list[dict]:
+    from app.services import after_sessions, email_templates, reminder_board, timings
+
+    found = []
+    for item in after_sessions.suggestions(db):
+        spec = email_templates.AUTO_EMAILS[item["key"]]
+        icon, motion = BUILT_IN_LOOKS[item["key"]]
+        kind = {"key": item["key"], "builtin": item["key"], "name": spec.name, "icon": icon, "motion": motion, "trigger": "built_in",
+                "when": f"{timings.get(db, item['key']).label()} {reminder_board.AFTER[item['key']]}", "purpose": spec.when}
+        found.append({"kind": kind, "why": item["why"], "score": item["score"], "channel": channel, "seen": item["seen"]})
+    return found
 
 
 def catalogue(db: Session) -> list[dict]:
