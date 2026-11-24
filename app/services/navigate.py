@@ -173,8 +173,11 @@ def may_open(db: Session, user, url: str) -> bool:
     path = url.split("?", 1)[0].split("#", 1)[0] or "/"
     if user is None or getattr(user, "is_admin", False):
         return True
-    if getattr(user, "is_professor", False):
-        return auth.professor_may_open(db, user, path)
+    if getattr(user, "is_professor", False) or getattr(user, "professor_id", None):
+        if auth.professor_may_open(db, user, path):
+            return True
+        if getattr(user, "permissions", None) is None:
+            return False                # only a professor: their own space
     return access.allows(access.clean(getattr(user, "permissions", None)), path, "GET")
 
 

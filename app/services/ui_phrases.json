@@ -4754,5 +4754,189 @@
 "{0} still owe a payment: theirs goes when they pay.": [
 "{0} doivent encore un paiement : le leur part quand ils paient.",
 "{0} ما زال عليهم دفع: تُرسل شهاداتهم عند الدفع."
+],
+"No session of this class has ended yet: the rating QR code goes after one.": [
+"Aucune séance de cette classe n'est encore terminée : le QR code pour la noter part après une séance.",
+"لم تنته أي حصة من هذا القسم بعد: يُرسل رمز QR للتقييم بعد حصة."
+],
+"The rating QR code of the session of {0} went to {1} candidates.": [
+"Le QR code pour noter la séance du {0} est parti à {1} candidats.",
+"أُرسل رمز QR لتقييم حصة {0} إلى {1} مترشحين."
+],
+"Nobody could be reached: everyone was marked absent, or has no email.": [
+"Personne n'a pu être joint : tous sont marqués absents, ou n'ont pas d'email.",
+"تعذر الوصول إلى أي أحد: الجميع مسجلون غائبين أو بلا بريد."
+],
+"{0} of {1} parts": [
+"{0} parties sur {1}",
+"{0} أجزاء من {1}"
+],
+"Every professor now sees: {0}.": [
+"Chaque formateur voit maintenant : {0}.",
+"يرى كل مكوّن الآن: {0}."
+],
+"{0} sees what every professor sees.": [
+"{0} voit ce que voient tous les formateurs.",
+"يرى {0} ما يراه كل المكوّنين."
+],
+"{0} now sees: {1}.": [
+"{0} voit maintenant : {1}.",
+"يرى {0} الآن: {1}."
+],
+"The days are corrected: {0}. Accept or refuse it now.": [
+"Les jours sont corrigés : {0}. Acceptez ou refusez maintenant.",
+"صُحّحت الأيام: {0}. اقبل أو ارفض الآن."
+],
+"{0} already has this absence.": [
+"{0} a déjà cette absence.",
+"لـ{0} هذا الغياب من قبل."
+],
+"Weekly questions: {0}% on average over {1} week(s).": [
+"Questions de la semaine : {0} % en moyenne sur {1} semaine(s).",
+"الأسئلة الأسبوعية: {0}% في المعدل على {1} أسبوع."
+],
+"Email: {0}.": [
+"Email : {0}.",
+"البريد: {0}."
+],
+"Phone: {0}.": [
+"Téléphone : {0}.",
+"الهاتف: {0}."
+],
+"{0} wrote it by email: “{1}”. Read as {2}: {3}. Check the days, then accept or refuse.": [
+"{0} l'a écrit par email : « {1} ». Lu comme {2} : {3}. Vérifiez les jours, puis acceptez ou refusez.",
+"كتبه {0} بالبريد: «{1}». قُرئ على أنه {2}: {3}. تحقق من الأيام، ثم اقبل أو ارفض."
+],
+"{0} wrote it on WhatsApp: “{1}”. Read as {2}: {3}. Check the days, then accept or refuse.": [
+"{0} l'a écrit sur WhatsApp : « {1} ». Lu comme {2} : {3}. Vérifiez les jours, puis acceptez ou refusez.",
+"كتبه {0} على واتساب: «{1}». قُرئ على أنه {2}: {3}. تحقق من الأيام، ثم اقبل أو ارفض."
+],
+"{0} wrote it by SMS: “{1}”. Read as {2}: {3}. Check the days, then accept or refuse.": [
+"{0} l'a écrit par SMS : « {1} ». Lu comme {2} : {3}. Vérifiez les jours, puis acceptez ou refusez.",
+"كتبه {0} في رسالة قصيرة: «{1}». قُرئ على أنه {2}: {3}. تحقق من الأيام، ثم اقبل أو ارفض."
+],
+"{0} wrote it in the application: “{1}”. Read as {2}: {3}. Check the days, then accept or refuse.": [
+"{0} l'a écrit dans l'application : « {1} ». Lu comme {2} : {3}. Vérifiez les jours, puis acceptez ou refusez.",
+"كتبه {0} في التطبيق: «{1}». قُرئ على أنه {2}: {3}. تحقق من الأيام، ثم اقبل أو ارفض."
+],
+"{0} session(s), someone free for each: {1}": [
+"{0} séance(s), quelqu'un de libre pour chacune : {1}",
+"{0} حصة، وأحدهم متاح لكل منها: {1}"
+],
+"{0}: {1}, the days corrected by you — {2}. Accept or refuse it.": [
+"{0} : {1}, jours corrigés par vous — {2}. Acceptez ou refusez.",
+"{0}: {1}، صحّحت أنت الأيام — {2}. اقبل أو ارفض."
+],
+"{0} asks to be away": [
+"{0} demande à être absent",
+"{0} يطلب الغياب"
+],
+"{0} will come after all: their absence request is taken back": [
+"{0} viendra finalement : sa demande d'absence est retirée",
+"سيحضر {0} في النهاية: سُحب طلب غيابه"
+],
+"{0} will come after all ({1}): remove their absence?": [
+"{0} viendra finalement ({1}) : retirer son absence ?",
+"سيحضر {0} في النهاية ({1}): هل تحذف غيابه؟"
+],
+"{0} will be away and did not say when: they were asked which day": [
+"{0} sera absent sans dire quand : on lui a demandé quel jour",
+"سيغيب {0} دون أن يقول متى: سُئل عن اليوم"
+],
+"{0} writes they will be away more than three months": [
+"{0} écrit qu'il sera absent plus de trois mois",
+"يكتب {0} أنه سيغيب أكثر من ثلاثة أشهر"
+],
+"{0} wrote again about an absence already noted": [
+"{0} a réécrit au sujet d'une absence déjà notée",
+"كتب {0} مجددا عن غياب مسجّل من قبل"
+],
+"Allowed: the {0} request(s) waiting are being sent now.": [
+"Autorisé : les {0} demande(s) en attente partent maintenant.",
+"تم السماح: تُرسل الآن الطلبات المنتظرة ({0})."
+],
+"{0} (already a candidate) writes: “{1}”": [
+"{0} (déjà candidat) écrit : « {1} »",
+"يكتب {0} (مترشح من قبل): «{1}»"
+],
+"{0} asks to register in {1}: it waits for you in the bell (one tap registers them); they were told it is passed on.": [
+"{0} demande à s'inscrire à {1} : la demande vous attend dans la cloche (un clic l'inscrit) ; on lui a dit qu'elle est transmise.",
+"يطلب {0} التسجيل في {1}: الطلب ينتظرك في الجرس (نقرة واحدة تسجّله)؛ وقيل له إنه أُحيل."
+],
+"{0} asks to register in {1}, but is already registered in it: told where they are.": [
+"{0} demande à s'inscrire à {1}, mais y est déjà inscrit : on lui a dit où il en est.",
+"يطلب {0} التسجيل في {1}، لكنه مسجّل فيه من قبل: قيل له أين وصل."
+],
+"{0} asks for the course files of {1}": [
+"{0} demande les fichiers du cours de {1}",
+"يطلب {0} ملفات درس {1}"
+],
+"Week {0} has its files, but you have not allowed this class's candidates to receive them. Allow them at the top of its course page: every request waiting goes at once.": [
+"La semaine {0} a ses fichiers, mais vous n'avez pas autorisé les candidats de cette classe à les recevoir. Autorisez-les en haut de sa page du cours : chaque demande en attente part aussitôt.",
+"للأسبوع {0} ملفاته، لكنك لم تسمح لمترشحي هذا القسم بتلقيها. اسمح بها في أعلى صفحة الدرس: يُرسل كل طلب منتظر فورا."
+],
+"Allow the files for {0}": [
+"Autoriser les fichiers pour {0}",
+"اسمح بالملفات لـ{0}"
+],
+"Let the candidates of {0} receive the course files? The requests waiting go at once.": [
+"Laisser les candidats de {0} recevoir les fichiers du cours ? Les demandes en attente partent aussitôt.",
+"السماح لمترشحي {0} بتلقي ملفات الدرس؟ تُرسل الطلبات المنتظرة فورا."
+],
+"{0} paid for {1} but already follows {2} until {3}. One program at a time: they are placed in a class of this program starting about {4} days after it ends, with a professor free then; when its sessions are over, a class is added for them if none is open. They were told by email.": [
+"{0} a payé {1} mais suit déjà {2} jusqu'au {3}. Une formation à la fois : il est placé dans une classe de cette formation qui commence environ {4} jours après sa fin, avec un formateur libre à ce moment ; quand ses séances sont finies, une classe est ajoutée pour lui si aucune n'est ouverte. Il a été prévenu par email.",
+"دفع {0} ثمن {1} لكنه يتابع {2} حتى {3}. برنامج واحد في كل مرة: يوضع في قسم من هذا البرنامج يبدأ بعد حوالي {4} أيام من نهايته، مع مكوّن متاح حينها؛ وعند انتهاء حصصه يُضاف له قسم إن لم يكن هناك قسم مفتوح. أُعلم بالبريد."
+],
+"{0} paid for {1} but already follows {2}. One program at a time: they are placed in a class of this program starting about {3} days after it ends, with a professor free then; when its sessions are over, a class is added for them if none is open. They were told by email.": [
+"{0} a payé {1} mais suit déjà {2}. Une formation à la fois : il est placé dans une classe de cette formation qui commence environ {3} jours après sa fin, avec un formateur libre à ce moment ; quand ses séances sont finies, une classe est ajoutée pour lui si aucune n'est ouverte. Il a été prévenu par email.",
+"دفع {0} ثمن {1} لكنه يتابع {2}. برنامج واحد في كل مرة: يوضع في قسم من هذا البرنامج يبدأ بعد حوالي {3} أيام من نهايته، مع مكوّن متاح حينها؛ وعند انتهاء حصصه يُضاف له قسم إن لم يكن هناك قسم مفتوح. أُعلم بالبريد."
+],
+"{0} paid for {1} while following {2}, so they waited for it to end. Its sessions are over: they joined {3}. Professor: {4}. First session: {5}.": [
+"{0} a payé {1} pendant qu'il suivait {2}, il a donc attendu qu'elle se termine. Ses séances sont finies : il a rejoint {3}. Formateur : {4}. Première séance : {5}.",
+"دفع {0} ثمن {1} وهو يتابع {2}، فانتظر نهايته. انتهت حصصه: التحق بـ{3}. المكوّن: {4}. الحصة الأولى: {5}."
+],
+"{0} paid for {1} while following {2}, so they waited for it to end. Its sessions are over: a class was added for them, {3}. Professor: {4}. First session: {5}.": [
+"{0} a payé {1} pendant qu'il suivait {2}, il a donc attendu qu'elle se termine. Ses séances sont finies : une classe a été ajoutée pour lui, {3}. Formateur : {4}. Première séance : {5}.",
+"دفع {0} ثمن {1} وهو يتابع {2}، فانتظر نهايته. انتهت حصصه: أُضيف له قسم، {3}. المكوّن: {4}. الحصة الأولى: {5}."
+],
+"{0} chose when {1} starts": [
+"{0} a choisi quand commence {1}",
+"اختار {0} موعد بداية {1}"
+],
+"{0} keeps {1} to its end; {2} starts on {3} in {4}.": [
+"{0} garde {1} jusqu'au bout ; {2} commence le {3} dans {4}.",
+"يواصل {0} {1} حتى نهايته؛ ويبدأ {2} يوم {3} في {4}."
+],
+"{0} keeps {1} to its end; {2} starts on {3} in {4}. A class was added for them.": [
+"{0} garde {1} jusqu'au bout ; {2} commence le {3} dans {4}. Une classe a été ajoutée pour lui.",
+"يواصل {0} {1} حتى نهايته؛ ويبدأ {2} يوم {3} في {4}. أُضيف له قسم."
+],
+"{0} follows {1} until month {2} of {3} ({4}); {5} starts on {6} in {7}.": [
+"{0} suit {1} jusqu'au mois {2} sur {3} ({4}) ; {5} commence le {6} dans {7}.",
+"يتابع {0} {1} حتى الشهر {2} من {3} ({4})؛ ويبدأ {5} يوم {6} في {7}."
+],
+"{0} follows {1} until month {2} of {3} ({4}); {5} starts on {6} in {7}. A class was added for them.": [
+"{0} suit {1} jusqu'au mois {2} sur {3} ({4}) ; {5} commence le {6} dans {7}. Une classe a été ajoutée pour lui.",
+"يتابع {0} {1} حتى الشهر {2} من {3} ({4})؛ ويبدأ {5} يوم {6} في {7}. أُضيف له قسم."
+],
+"{0}: a course question outside a class in progress": [
+"{0} : une question sur le cours hors d'une classe en cours",
+"{0}: سؤال عن الدرس خارج قسم جارٍ"
+],
+"A question about the course, but their class {0} has not started yet: they were told when it does.": [
+"Une question sur le cours, mais sa classe {0} n'a pas encore commencé : on lui a dit quand elle commence.",
+"سؤال عن الدرس، لكن قسمه {0} لم يبدأ بعد: قيل له متى يبدأ."
+],
+"A question about the course, but their class {0} is over (ended {1}): course questions are for a class in progress.": [
+"Une question sur le cours, mais sa classe {0} est terminée (finie le {1}) : les questions sur le cours sont pour une classe en cours.",
+"سؤال عن الدرس، لكن قسمه {0} انتهى (يوم {1}): الأسئلة عن الدرس لقسم جارٍ."
+],
+"A question about the course, but their class {0} is over: course questions are for a class in progress.": [
+"Une question sur le cours, mais sa classe {0} est terminée : les questions sur le cours sont pour une classe en cours.",
+"سؤال عن الدرس، لكن قسمه {0} انتهى: الأسئلة عن الدرس لقسم جارٍ."
+],
+"A question about the course from a candidate not placed in a class yet: they were told it comes once their class runs.": [
+"Une question sur le cours d'un candidat pas encore placé dans une classe : on lui a dit que cela vient une fois sa classe commencée.",
+"سؤال عن الدرس من مترشح لم يوضع في قسم بعد: قيل له إن ذلك يأتي عندما يبدأ قسمه."
 ]
 }

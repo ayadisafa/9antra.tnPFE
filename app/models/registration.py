@@ -56,6 +56,11 @@ class Registration(Base):
     month_token = Column(String, nullable=True, index=True)  # their link to say whether they continue (/month/{token})
     month_answer = Column(String, nullable=True)           # "2:yes" or "2:no": their answer for the month to come
     month_answer_at = Column(DateTime, nullable=True)
+    # A second program while they follow another one (services/next_start.py): their calendar's link, and the month of
+    # the program they follow after which this one starts ("after:2"), chosen on it.
+    start_token = Column(String, nullable=True, index=True)
+    start_choice = Column(String, nullable=True)
+    start_chosen_at = Column(DateTime, nullable=True)
 
     @property
     def remaining_amount(self) -> float:

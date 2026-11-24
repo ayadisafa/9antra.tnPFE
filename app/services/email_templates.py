@@ -642,7 +642,8 @@ AUTO_EMAILS: dict[str, AutoEmail] = {item.key: item for item in [
         name="A second program, after the first",
         when="Sent once to a candidate who pays for a program while they follow another class: one program at a "
              "time, so they start the new one in a class some days after their class ends (Settings, Classes), and are "
-             "asked whether that suits them. Their answer arrives in the Inbox.",
+             "asked whether that suits them. Their answer arrives in the Inbox. When they are in the first month of the "
+             "program they follow, it also links to a calendar where they choose the month the new one starts.",
         subject="{first_name}, votre formation {program_name} après {current_program} ?",
         title="Une formation après l'autre",
         body=(

@@ -41,10 +41,14 @@ def _who(request: Request) -> str:
 
 @router.get("", response_class=HTMLResponse)
 def every_professor(request: Request, db: Session = Depends(get_db)):
+    from app.services import professor_sees
+
     context = professor_space.page(db)
     asked = request.query_params.get("absence")
+    sees = professor_sees.board(db)
     return templates.TemplateResponse(request=request, name="professors.html", context={
         "active_page": "professors", **context, "min_password": auth.MIN_PASSWORD, "opened_absence": asked,
+        "sees": sees, "sees_by_id": {row["professor"].id: row for row in sees["rows"]},
         "absence_decision": get_settings(db).absence_decision or "nobody", "settings": get_settings(db),
         "notice": request.query_params.get("notice"), "error": request.query_params.get("error")})
 
@@ -86,8 +90,51 @@ def remove_absence(absence_id: str, request: Request, back: str = Form(""), db: 
     return _back(_safe(back), notice=_t("The absence of {0} is removed.", absence.professor.name))
 
 
+@router.post("/sees")
+def what_every_professor_sees(parts: list[str] = Form(default=[]), preset: str = Form(""), db: Session = Depends(get_db)):
+    """What every professor sees about the candidates of their classes (services/professor_sees.py)."""
+    from app.services import professor_sees
+
+    chosen = next((item["parts"] for item in professor_sees.PRESETS if item["key"] == preset), None)
+    saved = professor_sees.set_for_everyone(db, parts if chosen is None else chosen)
+    return _back("/professors#sees", notice=_t("Every professor now sees: {0}.", professor_sees.label(saved)))
+
+
+@router.post("/{professor_id}/sees")
+def what_one_professor_sees(professor_id: str, mode: str = Form("everyone"), parts: list[str] = Form(default=[]),
+                            db: Session = Depends(get_db)):
+    """One professor's own choice, or back to what every professor sees."""
+    from app.services import professor_sees
+
+    professor = db.get(Professor, professor_id)
+    if professor is None:
+        raise HTTPException(status_code=404, detail="Professor not found")
+    if mode != "own":
+        professor_sees.set_own(db, professor, None)
+        return _back(f"/professors#sees-{professor.id}",
+                     notice=_t("{0} sees what every professor sees.", professor.name))
+    saved = professor_sees.set_own(db, professor, parts)
+    return _back(f"/professors#sees-{professor.id}", notice=_t("{0} now sees: {1}.", professor.name, professor_sees.label(saved)))
+
+
+@router.post("/absences/{absence_id}/period")
+def correct_absence_days(absence_id: str, absence_date: str = Form(""), end_date: str = Form(""), start_time: str = Form(""),
+                         end_time: str = Form(""), back: str = Form(""), db: Session = Depends(get_db)):
+    """The days of a request that waits, corrected by the admin (read wrong from the professor's message)."""
+    absence = _absence(db, absence_id)
+    try:
+        first, last, begins, ends = absences.read_period(absence_date, end_date, start_time, end_time)
+    except ValueError as exc:
+        return _back(_safe(back), error=str(exc))
+    problem = absences.change_period(db, absence, first, last, begins, ends)
+    if problem:
+        return _back(_safe(back), error=problem)
+    return _back(_safe(back), notice=_t("The days are corrected: {0}. Accept or refuse it now.", absences.period_label(absence)))
+
+
 def _safe(back: str) -> str:
-    return back if back.startswith("/professors") else "/professors#absences"
+    """Back to the Professors page, or to the conversation the request was decided from."""
+    return back if back.startswith(("/professors", "/inbox/team")) and not back.startswith("//") else "/professors#absences"
 
 
 @router.post("/teach-requests/{request_id}/approve")

@@ -216,7 +216,8 @@ def conversation(db: Session, key: str, limit: int = 300) -> list[dict]:
             by_batch[row.batch]["ways"].append(way)
             continue
         bubble = {"id": row.id, "batch": row.batch, "direction": row.direction, "body": row.body, "author": row.author, "created_at": row.created_at,
-                  "ways": [way], "suggestion": row.suggestion, "suggestion_source": row.suggestion_source, "read_at": row.read_at}
+                  "ways": [way], "suggestion": row.suggestion, "suggestion_source": row.suggestion_source, "read_at": row.read_at,
+                  "absence_id": row.absence_id, "absence_state": row.absence_state}
         bubbles.append(bubble)
         if row.direction == "out" and row.batch:
             by_batch[row.batch] = bubble
@@ -387,9 +388,12 @@ def answers_alone(db: Session) -> bool:
 
 
 def receive(db: Session, key: str, text: str, channel: str, *, message_id: str | None = None, name: str = "",
-            when: datetime | None = None) -> TeamMessage | None:
+            when: datetime | None = None, reading: str | None = None) -> TeamMessage | None:
     """Someone of the team wrote. Kept in their conversation, the admin is told, and the assistant prepares an answer
-    (sent alone only when the admin allowed it and the answer is one the admin taught, matched surely)."""
+    (sent alone only when the admin allowed it and the answer is one the admin taught, matched surely).
+    A professor telling an absence (services/absence_messages.py): the request is noted for the admin to decide, with who
+    could replace them, and they are answered; the admin's notification is the absence's own. `reading` is what to read
+    for that (an email without what it quotes); else `text`."""
     from app.services.notification_service import create_notification
 
     text = (text or "").strip()
@@ -409,13 +413,29 @@ def receive(db: Session, key: str, text: str, channel: str, *, message_id: str |
         row.suggestion, row.suggestion_source = answer["text"], answer["source"]
     db.add(row)
     db.commit()
-    alone = bool(answer and answer["source"] == "taught" and answer["quality"] >= SURE and answers_alone(db))
+    absence = None
+    if key.startswith("professor:"):
+        from app.services import absence_messages
+
+        try:
+            absence = absence_messages.on_message(db, found, row, reading if reading is not None else text)
+        except Exception:
+            db.rollback()
+            import logging
+
+            logging.getLogger(__name__).exception("A professor's message could not be read for an absence.")
+        if absence:
+            row.suggestion, row.suggestion_source = None, None      # about their absence: not a question to answer
+            db.commit()
+            if absence.get("notified"):
+                return row
+    alone = bool(not absence and answer and answer["source"] == "taught" and answer["quality"] >= SURE and answers_alone(db))
     if alone:
         back = row.channel if row.channel in found["ways"] else (found["ways"][0] if found["ways"] else None)
         if back:
             send(db, key, answer["text"], [back], author=ASSISTANT)
     create_notification(
-        db, title=f"{found['name']} wrote to you" + (" · the assistant answered" if alone else ""),
+        db, title=(absence or {}).get("title") or (f"{found['name']} wrote to you" + (" · the assistant answered" if alone else "")),
         message=text[:300], category="TEAM_MESSAGE", action_url=f"/inbox/team?person={quote(key, safe=':')}",
     )
     return row
@@ -428,10 +448,16 @@ def from_email(db: Session, *, sender: str, subject: str | None, body: str, mess
     if found is None:
         return None
     text = (body or "").strip()
+    answers_ours = bool(re.match(r"^\s*(re|tr|fw|fwd)\s*:", subject or "", flags=re.I))
     subject = re.sub(r"^((re|tr|fw|fwd)\s*:\s*)+", "", (subject or "").strip(), flags=re.I)
     if subject and not subject.lower().startswith("message"):       # "Message — 9antra" is the centre's own subject
         text = f"{subject}\n{text}" if text else subject
-    kept = receive(db, found["key"], text, "email", message_id=message_id, when=received_at)
+    # For an absence, only their own words: not the subject of our email they answer, nor the earlier emails quoted below.
+    from app.services.mailbox_service import strip_quoted
+
+    own = strip_quoted(body or "")
+    reading = own if answers_ours or not subject or subject.lower().startswith("message") else f"{subject}\n{own}"
+    kept = receive(db, found["key"], text, "email", message_id=message_id, when=received_at, reading=reading)
     # A professor answering by email the one question waiting for them: it goes to the candidate, reworded and learnt.
     if kept is not None and found["key"].startswith("professor:"):
         from app.services import course_questions

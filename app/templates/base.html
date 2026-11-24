@@ -591,6 +591,34 @@
                         <span>All the data</span>
                     </a>
                 </li>
+                {% if current_user.teaches %}
+                {# An admin who also teaches: their own classes. #}
+                <li class="nav-section-label">My teaching</li>
+                <li class="nav-item tone-gold">
+                    <a href="/teacher" class="nav-link {% if active_page == 'teacher' %}active{% endif %}">
+                        <span class="nav-ico"><i class="bi bi-collection-play-fill"></i></span>
+                        <span>My classes</span>
+                    </a>
+                </li>
+                <li class="nav-item tone-mint">
+                    <a href="/teacher/candidates" class="nav-link {% if active_page == 'teacher-candidates' %}active{% endif %}">
+                        <span class="nav-ico"><i class="bi bi-people-fill"></i></span>
+                        <span>My candidates</span>
+                    </a>
+                </li>
+                <li class="nav-item tone-violet">
+                    <a href="/teacher/space" class="nav-link {% if active_page == 'teacher-space' %}active{% endif %}">
+                        <span class="nav-ico"><i class="bi bi-person-workspace"></i></span>
+                        <span>My space</span>
+                    </a>
+                </li>
+                <li class="nav-item tone-sky">
+                    <a href="/teacher/profile" class="nav-link {% if active_page == 'teacher-profile' %}active{% endif %}">
+                        <span class="nav-ico"><i class="bi bi-person-badge-fill"></i></span>
+                        <span>My profile</span>
+                    </a>
+                </li>
+                {% endif %}
                 <li class="nav-section-label">Account</li>
                 <li class="nav-item tone-slate">
                     <a href="/account" class="nav-link {% if active_page == 'account' %}active{% endif %}">
@@ -598,7 +626,7 @@
                         <span>My account</span>
                     </a>
                 </li>
-                {% elif staff_menu %}
+                {% elif not current_user.teaches %}
                 {# A team member: the parts the admin opened to them. #}
                 <li class="nav-section-label">Your space</li>
                 {% for part in staff_menu %}
@@ -633,6 +661,12 @@
                         <span>My classes</span>
                     </a>
                 </li>
+                <li class="nav-item tone-mint">
+                    <a href="/teacher/candidates" class="nav-link {% if active_page == 'teacher-candidates' %}active{% endif %}">
+                        <span class="nav-ico"><i class="bi bi-people-fill"></i></span>
+                        <span>My candidates</span>
+                    </a>
+                </li>
                 <li class="nav-item tone-violet">
                     <a href="/teacher/space" class="nav-link {% if active_page == 'teacher-space' %}active{% endif %}">
                         <span class="nav-ico"><i class="bi bi-person-workspace"></i></span>
@@ -652,6 +686,19 @@
                         <span class="nav-count {% if not member_unread %}d-none{% endif %}" data-member-count title="New messages from the centre">{{ member_unread or 0 }}</span>
                     </a>
                 </li>
+                {% if staff_menu %}
+                {# A professor the admin gave more: the other parts, as a team member has them. #}
+                <li class="nav-section-label">Also given to you</li>
+                {% for part in staff_menu %}
+                <li class="nav-item tone-violet">
+                    <a href="{{ part.url }}" class="nav-link {% if request.url.path.startswith(part.url.rstrip('/')) and part.url != '/' or (part.url == '/' and request.url.path == '/') %}active{% endif %}">
+                        <span class="nav-ico"><i class="bi {{ part.icon }}"></i></span>
+                        <span>{{ part.name }}</span>
+                        {% if part.level == 'view' %}<i class="bi bi-eye ms-auto" title="You can look, not change" style="font-size:.8rem; opacity:.55;"></i>{% endif %}
+                    </a>
+                </li>
+                {% endfor %}
+                {% endif %}
                 <li class="nav-section-label">Account</li>
                 <li class="nav-item tone-slate">
                     <a href="/account" class="nav-link {% if active_page == 'account' %}active{% endif %}">
@@ -681,7 +728,7 @@
         <header class="topbar d-flex align-items-center gap-3 mb-4 flex-wrap">
             <div class="topbar-title">
                 <h4 class="fw-bold mb-0">{% block page_title %}Dashboard{% endblock %}</h4>
-                <span class="topbar-sub">{{ (page_guide.title if page_guide else "Everything about your training centre") if is_admin else "Your classes, their course and who was there" }}</span>
+                <span class="topbar-sub">{{ (page_guide.title if page_guide else "Everything about your training centre") if is_admin or staff_menu else ("Your classes, their course and who was there" if current_user.teaches else "Your space") }}</span>
             </div>
 
             {% if is_admin or staff_menu %}
@@ -903,7 +950,7 @@
                         <div class="profile-avatar">{{ current_user.initials }}</div>
                         <div class="d-none d-xl-block text-start">
                             <div class="profile-name">{{ current_user.name }}</div>
-                            <div class="profile-role">{{ "Admin" if is_admin else "Professor" }}</div>
+                            <div class="profile-role">{% for role in current_user.roles %}<span>{{ role }}</span>{{ ' · ' if not loop.last }}{% endfor %}</div>
                         </div>
                         <i class="bi bi-chevron-down d-none d-sm-inline" style="font-size:.6rem; color:var(--muted);"></i>
                     </button>
@@ -911,7 +958,8 @@
                         <li><a class="dropdown-item rounded-3" href="/account"><i class="bi bi-person-gear me-2"></i>My account</a></li>
                         {% if is_admin %}
                         <li><a class="dropdown-item rounded-3" href="/settings"><i class="bi bi-gear me-2"></i>Settings</a></li>
-                        {% else %}
+                        {% endif %}
+                        {% if current_user.teaches %}
                         <li><a class="dropdown-item rounded-3" href="/teacher/profile"><i class="bi bi-person-badge me-2"></i>My profile</a></li>
                         {% endif %}
                         <li><hr class="dropdown-divider"></li>
@@ -924,7 +972,7 @@
         {% if current_user and current_user.viewing_as %}
         <div class="view-as" role="status">
           <span class="emo emo-tilt">&#128064;</span>
-          <div><b>You are seeing the application as {{ current_user.name }}</b> ({{ {'professor': 'professor', 'staff': 'team member'}.get(current_user.role, current_user.role) }}): exactly their menu and their pages. Nothing can be changed here.</div>
+          <div><b>You are seeing the application as {{ current_user.name }}</b> ({% for role in current_user.roles %}<span>{{ role }}</span>{{ ' · ' if not loop.last }}{% endfor %}): exactly their menu and their pages. Nothing can be changed here.</div>
           <a class="ui-btn sm" href="/account/view-as/stop?next=/settings/team%23person-{{ current_user.id }}"><i class="bi bi-sliders"></i>Change what they can do</a>
           <a class="ui-btn primary sm" href="/account/view-as/stop?next=/settings/team"><i class="bi bi-box-arrow-left"></i>Back to my view</a>
         </div>
@@ -947,6 +995,11 @@
     <a class="tab {{ 'active' if active_page == 'candidates' }}" href="/candidate/all"><i class="bi bi-people-fill"></i><span>Candidates</span></a>
     <a class="tab {{ 'active' if active_page == 'classes' }}" href="/classes/"><i class="bi bi-easel2-fill"></i><span>Classes</span></a>
     <a class="tab {{ 'active' if active_page == 'inbox' }}" href="/inbox"><i class="bi bi-envelope-paper-fill"></i><span>Inbox</span><b class="tab-count {{ 'd-none' if not inbox_pending }}" id="tab-inbox-count">{{ inbox_pending or 0 }}</b>{% if team_unread %}<b class="tab-dot" title="Messages from the team"></b>{% endif %}</a>
+    {% elif not current_user.teaches %}
+    {% for part in staff_menu[:3] %}
+    <a class="tab {{ 'active' if (request.url.path.startswith(part.url.rstrip('/')) and part.url != '/') or (part.url == '/' and request.url.path == '/') }}" href="{{ part.url }}"><i class="bi {{ part.icon }}"></i><span>{{ part.name.split(' (')[0] }}</span></a>
+    {% endfor %}
+    <a class="tab {{ 'active' if active_page == 'messages' }}" href="/account/messages"><i class="bi bi-chat-heart-fill"></i><span>Messages</span><b class="tab-count {{ 'd-none' if not member_unread }}" data-member-count>{{ member_unread or 0 }}</b></a>
     {% else %}
     <a class="tab {{ 'active' if active_page == 'teacher' }}" href="/teacher"><i class="bi bi-collection-play-fill"></i><span>My classes</span></a>
     <a class="tab {{ 'active' if active_page == 'teacher-profile' }}" href="/teacher/profile"><i class="bi bi-person-badge-fill"></i><span>My profile</span></a>

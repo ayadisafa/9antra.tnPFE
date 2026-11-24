@@ -3,7 +3,7 @@ or SMS) and reads their answers (/inbox/team); each of them has their own page t
 See services/team_messages.py."""
 from urllib.parse import urlencode
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Request
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
@@ -48,8 +48,20 @@ def team_page(request: Request, person: str = "", db: Session = Depends(get_db))
         team_messages.mark_read(db, chosen["key"])
         messages = team_messages.conversation(db, chosen["key"])
     last_in = next((bubble for bubble in reversed(messages) if bubble["direction"] == "in"), None)
+    # An absence read in a professor's message: what was read and who could replace them, decided from here.
+    from app.models.professor_absence import ProfessorAbsence
+    from app.services import absences
+
+    absence_views = {}
+    for bubble in messages:
+        found = db.get(ProfessorAbsence, bubble["absence_id"]) if bubble.get("absence_id") else None
+        if found is not None and found.id not in absence_views:
+            absence_views[found.id] = absences._view(db, found, with_check=absences.state(found) in absences.WAITING)
     return templates.TemplateResponse(request, "inbox_team.html", {
         "active_page": "inbox", "people": everyone, "chosen": chosen, "messages": messages, "last_in": last_in,
+        "absence_views": absence_views,
+        "absence_states": {"requested": "Waits for you", "insists": "Still cannot come", "accepted": "Accepted", "refused": "Refused",
+                           "cancelled": "Taken back"},
         "channel_names": team_messages.CHANNEL_NAMES, "auto_reply": team_messages.answers_alone(db),
         "whatsapp_ready": __import__("app.services.whatsapp", fromlist=["configured"]).configured(),
         "waiting_phone": team_messages.waiting_phone(db),
@@ -135,6 +147,7 @@ def my_messages(request: Request, db: Session = Depends(get_db)):
         "questions": {row.batch or row.id: row.id for row in waiting},
         # For each question: who asks, earlier answers to send in one tap, whether it is about their own work, the ways.
         "helps": course_questions.help_for(db, waiting),
+        "accept_files": __import__("app.services.email_files", fromlist=["ACCEPT_DOCUMENTS"]).ACCEPT_DOCUMENTS,
         "notice": request.query_params.get("notice"), "error": request.query_params.get("error"),
     })
 
@@ -153,7 +166,7 @@ def my_messages_write(request: Request, body: str = Form(""), db: Session = Depe
 @router.post("/account/messages/question/{row_id}/answer")
 def answer_candidate(row_id: str, request: Request, body: str = Form(""), reword: str = Form(""), keep: str = Form(""),
                      keep_shown: str = Form(""), reuse: str = Form(""), ways: str = Form("asked"), back: str = Form(""),
-                     db: Session = Depends(get_db)):
+                     files: list[UploadFile] = File(default=[]), db: Session = Depends(get_db)):
     """A professor answers a candidate's question the centre sent them: the answer goes to the candidate (the way they
     asked, or by email, WhatsApp or both), and is learnt when they keep it for the next candidates."""
     from app.models.team_message import TeamMessage
@@ -168,9 +181,27 @@ def answer_candidate(row_id: str, request: Request, body: str = Form(""), reword
         return _back(back, error="This question was already answered.")
     if not body.strip():
         return _back(back, error="Write your answer first.")
+    attached = []
+    chosen = [upload for upload in files if upload is not None and upload.filename]
+    if chosen:
+        # A file with the answer: only when the admin lets this class's candidates receive files.
+        from app.models import Candidate
+        from app.services import course_requests, email_files
+
+        candidate = db.get(Candidate, row.question_candidate_id)
+        _, its_class = course_questions.class_of(db, candidate) if candidate is not None else (None, None)
+        if not course_requests.allowed(its_class):
+            return _back(back, error="The admin has not allowed files for this class's candidates: send your answer without the file.")
+        try:
+            attached = [email_files.save_upload(db, filename=upload.filename, data=upload.file.read(), purpose="attachment")
+                        for upload in chosen[:email_files.MAX_ATTACHMENTS]]
+            email_files.check_total(attached)
+        except ValueError as error:
+            db.rollback()
+            return _back(back, error=str(error))
     try:
         course_questions.answer(db, row, body, professor_name=me.name, reword=reword == "1",
-                                keep=(keep == "1") if keep_shown else None, reuse_id=reuse or None, ways=ways)
+                                keep=(keep == "1") if keep_shown else None, reuse_id=reuse or None, ways=ways, files=attached or None)
     except ValueError as error:
         db.rollback()
         return _back(back, error=str(error))

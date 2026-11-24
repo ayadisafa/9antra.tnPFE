@@ -373,8 +373,8 @@ def _waiting(db: Session, user, lang: str, now) -> str | None:
     """The first thing waiting today, for the admin and the team (never for a professor)."""
     from app.services import friend
 
-    if user is not None and (getattr(user, "is_professor", False) or not (getattr(user, "is_admin", False) or getattr(user, "is_staff", False))):
-        return None
+    if user is not None and not getattr(user, "is_admin", False) and getattr(user, "permissions", None) is None:
+        return None                     # only a professor: what waits in the centre is not theirs
     from app.services import ui_words
 
     token = ui_words.use({"tn": "fr"}.get(lang, lang))        # what the advisor says, in the reply's language

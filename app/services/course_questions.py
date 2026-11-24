@@ -97,9 +97,7 @@ def class_of(db: Session, candidate, text: str = ""):
 
     from app.services import monthly
 
-    # Paid, or in their class with a month owed but not paused yet (the days of grace, services/monthly.py).
-    paid = [item for item in candidate.registrations if (item.payment_status == PaymentStatus.PAID or not monthly.paused(item))
-            and item.status not in (RegistrationStatus.CANCELLED,) and item.class_group is not None and not monthly.stopped(item)]
+    paid = _paid_with_class(candidate)
     if not paid:
         return None, None
     said = _plain(text)
@@ -107,6 +105,124 @@ def class_of(db: Session, candidate, text: str = ""):
     running = [item for item in paid if item.class_group.status == ClassStatus.ONGOING]
     chosen = (named or running or paid)[0]
     return chosen, chosen.class_group
+
+
+def _paid_with_class(candidate) -> list:
+    """Paid, or in their class with a month owed but not paused yet (the days of grace, services/monthly.py)."""
+    from app.models.registration import PaymentStatus, RegistrationStatus
+
+    from app.services import monthly
+
+    return [item for item in candidate.registrations if (item.payment_status == PaymentStatus.PAID or not monthly.paused(item))
+            and item.status not in (RegistrationStatus.CANCELLED,) and item.class_group is not None and not monthly.stopped(item)]
+
+
+def ongoing_class_of(db: Session, candidate, text: str = ""):
+    """(registration, class) of the class RUNNING now that the question is about (the program it names, else theirs).
+    (None, None) when none runs: course questions are only for the candidates of a class in progress."""
+    from app.models.classgroup import ClassStatus
+
+    paid = _paid_with_class(candidate)
+    said = _plain(text)
+    named = [item for item in paid if item.program_name and _plain(item.program_name) in said]
+    running = [item for item in (named or paid) if item.class_group.status == ClassStatus.ONGOING]
+    return (running[0], running[0].class_group) if running else (None, None)
+
+
+_NOT_ONGOING = {
+    "not_started": {"fr": "Votre classe {name} (« {program} ») commence le {date} : dès sa première séance, vos questions sur le cours vont à votre formateur, qui vous répond.",
+                    "en": "Your class {name} (“{program}”) starts on {date}: from its first session, your questions about the course go to your professor, who answers you."},
+    "ended": {"fr": "Votre classe {name} (« {program} ») est terminée : les questions sur le cours sont réservées aux candidats d'une classe en cours, à qui leur formateur répond.",
+              "en": "Your class {name} (“{program}”) has ended: questions about the course are for the candidates of a class in progress, whose professor answers them."},
+    "no_class": {"fr": "Vous n'êtes pas encore dans une classe de « {program} » : dès que vous y êtes placé(e) et qu'elle a commencé, vos questions sur le cours vont à votre formateur.",
+                 "en": "You are not in a class of “{program}” yet: once you are placed in one and it has started, your questions about the course go to your professor."},
+}
+
+
+def not_ongoing(db: Session, candidate, text: str = "", language: str = "fr") -> dict | None:
+    """Why a course question of this candidate is not taken: their class has not started, has ended (or their months are
+    over), or they have no class yet. {"state", "text", "note"}; None when they have paid for nothing (pay first)."""
+    from app.models.classgroup import ClassStatus
+    from app.models.registration import PaymentStatus, RegistrationStatus
+    from app.services import monthly
+    from app.services.schedule_utils import class_end_dt, class_start_dt, format_date_en, format_date_fr
+
+    lang = "en" if language == "en" else "fr"
+    said = _plain(text)
+    mine = [item for item in candidate.registrations if item.status != RegistrationStatus.CANCELLED]
+    named = [item for item in mine if item.program_name and _plain(item.program_name) in said]
+    pool = named or mine
+    with_class = [item for item in pool if item.class_group is not None and (item in _paid_with_class(candidate) or monthly.stopped(item)
+                                                                               or item.class_group.status == ClassStatus.COMPLETED)]
+    soon = [item for item in with_class if item.class_group.status == ClassStatus.NOT_STARTED and not monthly.stopped(item)]
+    if soon:
+        item = soon[0]
+        start = class_start_dt(item.class_group)
+        date = (format_date_en(start) if lang == "en" else format_date_fr(start)) if start else ("soon" if lang == "en" else "bientôt")
+        return {"state": "not_started", "text": _NOT_ONGOING["not_started"][lang].format(name=item.class_group.name, program=item.program_name or "", date=date),
+                "note": f"A question about the course, but their class {item.class_group.name} has not started yet: they were told when it does."}
+    if with_class:
+        item = with_class[0]
+        return {"state": "ended", "text": _NOT_ONGOING["ended"][lang].format(name=item.class_group.name, program=item.program_name or ""),
+                "note": f"A question about the course, but their class {item.class_group.name} is over"
+                        + (f" (ended {class_end_dt(item.class_group):%d/%m/%Y})" if class_end_dt(item.class_group) else "") + ": course questions are for a class in progress."}
+    waiting = [item for item in pool if item.class_group is None and item.payment_status == PaymentStatus.PAID]
+    if waiting:
+        return {"state": "no_class", "text": _NOT_ONGOING["no_class"][lang].format(program=waiting[0].program_name or ""),
+                "note": "A question about the course from a candidate not placed in a class yet: they were told it comes once their class runs."}
+    return None
+
+
+# What a question says, without the words every question has: a passage of the course must hold them.
+_STOP = set("""le la les un une des de du d l et ou en a au aux est sont ce cet cette ces que qui quoi quel quelle quels quelles comment
+pourquoi quand je tu il elle on nous vous ils elles me te se mon ma mes ton ta tes son sa ses notre votre leur leurs pas ne plus moins tres
+bien avec sans pour par sur sous dans entre difference differences c qu s n y faire fait faut peut peux pouvez sais savoir veut dire
+the a an of to in on at for and or is are was be it this that what how why when which who do does did can could i you we they my your
+between with without from by about please merci bonjour bonsoir svp hello thanks question questions cours course formation explique
+expliquer explain exemple example chose quelque aussi encore deja toujours alors donc mais car si ca cela utilise utiliser use using
+fonctionne fonctionnent marche marchent sert servir signifie ecrit ecrire work works mean means compris comprend comprendre understand
+arrive didn don doesn t vraiment really svp stp""".split())
+
+
+def key_words(text: str) -> set[str]:
+    words = re.findall(r"[a-z0-9+#]+", _plain(text))
+    return {word[:-1] if len(word) > 4 and word.endswith("s") else word for word in words
+            if word not in _STOP and (len(word) >= 3 or word in ("c", "r", "go", "js", "ai", "ia"))}
+
+
+def from_course(db: Session, class_group, question: str) -> dict | None:
+    """The passage of their own course (the files, notes and plan of the weeks already taught in their class) that holds
+    what the question asks: {"week", "name", "text"}; None when no passage holds it surely. Quoted, never rewritten."""
+    from app.services import course_materials
+
+    keys = key_words(question)
+    if len(keys) < 2 or class_group is None:
+        return None
+    needed = max(2, -(-len(keys) * 3 // 4))
+    best, best_score = None, 0
+    for week in range(1, max(1, int(class_group.current_week or 1)) + 1):
+        for source in course_materials.sources(db, class_group.id, week):
+            sentences = [part.strip() for part in re.split(r"(?<=[.!?;])\s+|\n+", source["text"] or "") if len(part.strip()) >= 25]
+            for index in range(len(sentences)):
+                for size in (1, 2):
+                    passage = " ".join(sentences[index:index + size])
+                    if len(passage) > 420 or (size == 2 and index + 1 >= len(sentences)):
+                        continue
+                    score = len(keys & key_words(passage))
+                    if score >= needed and (score > best_score or (score == best_score and best is not None and len(passage) < len(best["text"]))):
+                        best, best_score = {"week": week, "name": source["name"], "key": source["key"], "text": passage}, score
+    return best
+
+
+def course_passage_text(found: dict, language: str = "fr") -> str:
+    key = str(found.get("key") or "")
+    if language == "en":
+        where = ("your professor's notes" if key == "notes" else "the course plan" if key.startswith("plan:")
+                 else "9antra.tn" if key.startswith("site:") else f"“{found['name']}”")
+        return f"Meanwhile, here is what your course says about it (week {found['week']}, {where}):\n“{found['text']}”"
+    where = ("les notes de votre formateur" if key == "notes" else "le plan du cours" if key.startswith("plan:")
+             else "9antra.tn" if key.startswith("site:") else f"« {found['name']} »")
+    return f"En attendant, voici ce que votre cours en dit (semaine {found['week']}, {where}) :\n« {found['text']} »"
 
 
 def unpaid_registration(candidate, text: str = ""):
@@ -132,8 +248,8 @@ def professor_of(db: Session, class_group):
 
 
 def professor_line(db: Session, candidate, language: str = "fr") -> str:
-    """"You can also ask your professor, X (email)": for a paid candidate whose class has a professor."""
-    _, class_group = class_of(db, candidate)
+    """"You can also ask your professor, X (email)": for a candidate whose class is running and has a professor."""
+    _, class_group = ongoing_class_of(db, candidate)
     professor = professor_of(db, class_group)
     if professor is None:
         return ""
@@ -348,6 +464,9 @@ def forward(db: Session, *, candidate, message, registration, class_group, profe
     earlier = alike(db, getattr(registration, "program_id", None), question_of(message), question[:600], most=1)
     hint = ("\n\nUne réponse déjà donnée à une question proche vous attend dans l'application : un clic suffit pour la renvoyer."
             if earlier else "")
+    passage = from_course(db, class_group, question_of(message) or question[:400])
+    if passage is not None:
+        hint += f"\n\nCe que votre cours en dit (semaine {passage['week']}, {passage['name']}) : « {passage['text']} »"
     text = (f"Question de {candidate.full_name or candidate.email} ({class_group.name}, {registration.program_name}) :\n\n"
             f"{question}\n\nRépondez dans l'application (Messages) : votre réponse lui est envoyée.{hint}")
     kept = team_messages.send(db, key, text, ["app", "email", "whatsapp"], author="The assistant",
@@ -390,30 +509,40 @@ def ways_for(candidate, thread) -> dict:
     return {"asked": asked_on, "ways": ways}
 
 
-def _deliver(db: Session, candidate, thread, ways: str, signed: str, *, quote: str, author: str, note: str, language: str, subject: str) -> list:
+def _deliver(db: Session, candidate, thread, ways: str, signed: str, *, quote: str, author: str, note: str, language: str, subject: str,
+             files: list | None = None) -> list:
     """Send the answer the way(s) chosen. Returns [(way, message)] of what went (a WhatsApp waiting for the admin's
     phone counts: the admin sees it to send)."""
     from app.services import email_assistant, email_threads, whatsapp_inbox
 
     asked_on = getattr(thread, "channel", None) or "email"
     wanted = {"email": ["email"], "whatsapp": ["whatsapp"], "both": ["email", "whatsapp"]}.get(ways, [asked_on])
+    if files and "email" not in wanted and getattr(candidate, "email", None):
+        wanted = [*wanted, "email"]              # a file goes by email: WhatsApp and SMS carry the words only
     went = []
     for way in dict.fromkeys(wanted):
-        plain, html_body = email_assistant.compose_reply(db, candidate, signed, language=language, quote=quote if way == "email" else None)
-        if way == asked_on:
+        words = signed
+        if files and way != "email":
+            words = f"{signed}\n\n" + ("(The attached file is sent to you by email.)" if language == "en" else "(Le fichier joint vous est envoyé par email.)")
+        plain, html_body = email_assistant.compose_reply(db, candidate, words, language=language, quote=quote if way == "email" else None)
+        if way == "email" and asked_on == "email":
+            sent = email_threads.deliver(db, candidate, subject, plain, html_body, kind="reply", author=author, thread=thread,
+                                         language=language, note=note, files=files or None)
+        elif way == asked_on:
             sent = email_threads.deliver(db, candidate, subject, plain, html_body, kind="reply", author=author, thread=thread,
                                          language=language, note=note)
         elif way == "whatsapp":
             sent = whatsapp_inbox.send(db, candidate, plain, kind="reply", author=author, language=language, note=note)
         else:
-            sent = email_threads.deliver(db, candidate, subject, plain, html_body, kind="reply", author=author, language=language, note=note)
+            sent = email_threads.deliver(db, candidate, subject, plain, html_body, kind="reply", author=author, language=language, note=note,
+                                         files=files or None)
         if sent is not None and sent.status != "failed":
             went.append((way, sent))
     return went
 
 
 def answer(db: Session, question_row, text: str, *, professor_name: str, reword: bool = False, keep: bool | None = None,
-           reuse_id: str | None = None, ways: str = "asked", how: str = "professor"):
+           reuse_id: str | None = None, ways: str = "asked", how: str = "professor", files: list | None = None):
     """The professor's answer, sent to the candidate (the way they wrote, or by email, WhatsApp or both), reworded into
     a full answer when asked, kept for the admin to read, and learnt for the next candidates of the program who ask the
     same (`keep`; by default not when the question is about the candidate's own work). `reuse_id`: an earlier answer
@@ -446,9 +575,16 @@ def answer(db: Session, question_row, text: str, *, professor_name: str, reword:
             done = None
         if done and done.get("reply") and not done.get("warning"):
             said = done["reply"].strip()
+    if files:
+        from app.services import course_requests
+
+        _, its_class = class_of(db, candidate, asked.body or "")
+        if not course_requests.allowed(its_class):
+            raise ValueError("The admin has not allowed files for this class's candidates: send your answer without the file.")
     went = _deliver(db, candidate, thread, ways if ways in WAYS else "asked", f"{said}\n\n— {professor_name}", quote=asked.body,
-                    author=f"professor:{professor_name}", note=f"Answered by the professor, {professor_name}.", language=language,
-                    subject=f"Re: {thread.subject}" if thread else "Votre question")
+                    author=f"professor:{professor_name}", note=f"Answered by the professor, {professor_name}"
+                    + (f", with {len(files)} file(s)." if files else "."), language=language,
+                    subject=f"Re: {thread.subject}" if thread else "Votre question", files=files)
     if not went:
         raise ValueError("The answer could not be delivered to the candidate. The centre was told.")
     question_row.answered_at = datetime.utcnow()
@@ -523,7 +659,10 @@ def help_for(db: Session, rows: list) -> dict:
         if asked is None or candidate is None:
             continue
         registration, class_group = class_of(db, candidate, asked.body or "")
+        from app.services import course_requests
+
         found[row.id] = {"candidate": candidate, "class": class_group, "program": getattr(registration, "program_name", None),
+                         "files_ok": course_requests.allowed(class_group),
                          "alike": alike(db, getattr(registration, "program_id", None), question_of(asked), (asked.body or "")[:600]),
                          "own_work": own_work(f"{asked.subject or ''}\n{asked.body or ''}"),
                          **ways_for(candidate, db.get(EmailThread, asked.thread_id))}

@@ -1145,6 +1145,12 @@ def find_answer(db: Session, candidate: Candidate, thread: EmailThread, message:
         found.update(document)
         return found
 
+    # How registering, paying, being placed in a class or the course work: asked, so answered from the rules.
+    how = how_answer(db, candidate, analysis, message)
+    if how is not None:
+        found.update(how)
+        return found
+
     from app.services import prospects, registration_form
 
     # The language they wrote in: French, English, Arabic or Tunisian (what is built from facts is answered in it).
@@ -1294,6 +1300,30 @@ def find_answer(db: Session, candidate: Candidate, thread: EmailThread, message:
             blocker=f"Understood by its meaning (other words or another language): it looks like the question you taught "
                     f"(“{email_threads.snippet(close['wording'], 90)}”). Check the draft: once you send it, this wording is answered alone next time.",
         )
+    return found
+
+
+def how_answer(db: Session, candidate: Candidate, analysis: dict, message: CandidateEmail) -> dict | None:
+    """The message asks how registering, paying, the placement in a class or the course work (how_it_works): the answer
+    from the centre's rules and their own records, in their language. A blocker when it also asks something else."""
+    from app.services import how_it_works, prospects, registration_form
+
+    subject, body = analysis.get("subject") or "", message.body or ""
+    if not how_it_works.topics(f"{subject}\n{body}"):
+        return None
+    language = prospects.language_of(body)
+    if language not in ("ar", "tn"):
+        language = "en" if analysis["language"] == "en" else "fr"
+    said = how_it_works.answer(db, f"{subject}\n{body}", language, candidate=candidate, register_form=registration_form.asks_how(subject, body))
+    if said is None:
+        return None
+    found = {"method": "how", "answer": said["text"], "confidence": RECORD_CONFIDENCE, "hits": [], "used": [], "blocker": None,
+             "evidence": 1.0, "unsupported": [], "programs": [], "files": [], "language": language if language in ("ar", "tn") else None,
+             "how": said["topics"]}
+    if said["left"]:
+        names = ", ".join(_CONCEPT_NAMES.get(token, token.strip("_")) for token in said["left"])
+        found.update(confidence=0.6, blocker=f"The message also asks about {names}, which how things work does not answer. "
+                                             "The draft explains the rest: add it before sending.")
     return found
 
 
@@ -1558,10 +1588,33 @@ def _process_inbound(db: Session, message: CandidateEmail) -> str:
         message.analysis = switched["note"]
         thread.status, thread.needs_admin, thread.last_status = "replied", False, "replied"
         return "replied"
+    # They want to register in another program (named): the admin gets the request with one button, they are told.
+    from app.services import registration_requests
+
+    wish = None if is_test(message) else registration_requests.from_candidate(db, candidate, subject, message.body or "",
+                                                                             message_id=message.id, language=way_language)
+    if wish is not None:
+        told = f"{greeting_for(candidate, 'en' if way_language == 'en' else 'fr')}\n\n{wish['text']}"
+        if mode != "auto":
+            return _ask_admin(db, thread, message, candidate, wish["note"] + " The answer is ready.", told)
+        text, html_body = compose_reply(db, candidate, told, language="en" if way_language == "en" else "fr", quote=message.body)
+        sent = email_threads.deliver(db, candidate, f"Re: {thread.subject}", text, html_body, kind="reply", author="system", thread=thread,
+                                     language="en" if way_language == "en" else "fr", note=wish["note"])
+        if sent is None or sent.status == "failed":
+            return _ask_admin(db, thread, message, candidate, wish["note"] + " The answer could not be delivered: send it again from here.", told)
+        message.status, message.requires_admin, message.replied_at = "replied", False, utcnow()
+        message.analysis = wish["note"]
+        thread.status, thread.needs_admin, thread.last_status = "replied", False, "replied"
+        return "replied"
+
     from app.services import cloud_reply, course_requests
 
+    # Asked only how registering, paying, the placement or the course work: answered from the rules, without the reader.
+    how_found = how_answer(db, candidate, analysis, message)
+    if how_found is not None and how_found.get("blocker"):
+        how_found = None                # it asks something else too: the reader (or the other answers) take it whole
     # Any question, understood by the cloud model and answered only from this candidate's facts (None: as before).
-    read = cloud_reply.read(db, candidate, message, subject)
+    read = None if how_found is not None else cloud_reply.read(db, candidate, message, subject)
     cloud_route = read["route"] if read is not None else None
     if read is not None and read["route"] == "quiz_answers" and read.get("quiz_answers"):
         # Answers to the questions they were sent, written their own way ("pour la 3 je dirais C"): read by the cloud
@@ -1611,7 +1664,7 @@ def _process_inbound(db: Session, message: CandidateEmail) -> str:
             reply_language = read["language"]
 
     # The course of a program they are not registered in: “register first”, answered alone (it is not the admin's to give).
-    elsewhere = course_requests.other_program_asked(db, candidate, f"{subject}\n{asked_text}") if read is None else None
+    elsewhere = course_requests.other_program_asked(db, candidate, f"{subject}\n{asked_text}") if read is None and how_found is None else None
     if elsewhere is not None and not is_test(message):
         told = f"{greeting_for(candidate, reply_language)}\n\n{course_requests.register_first_text(db, elsewhere, reply_language)}"
         text, html_body = compose_reply(db, candidate, told, language=reply_language, quote=message.body)
@@ -1624,20 +1677,29 @@ def _process_inbound(db: Session, message: CandidateEmail) -> str:
                     "They are not registered in it: they were told to register first. The course of a program is only for its candidates.")
             return "replied"
     wanted = (course_requests.lookup(db, candidate, f"{subject}\n{asked_text}")
-              if read is None and (cloud_route == "course_files" or course_requests.asks_for_material(f"{subject}\n{asked_text}")) else None)
+              if read is None and how_found is None and (cloud_route == "course_files" or course_requests.asks_for_material(f"{subject}\n{asked_text}"))
+              else None)
     if wanted is not None and wanted["state"] != "ready":
         # The course of a week not added yet (or not taught yet): the professor and the admin are asked, the candidate told.
         professor = course_questions.professor_of(db, wanted["class"])
         week_said = f"week {wanted['week']}"
         if is_test(message):
             return _ask_admin(db, thread, message, candidate, f"Test: the course of {week_said} is not there yet; it would be asked to the professor.", None)
+        held = wanted["state"] == "held"
         if wanted["state"] == "missing":
             course_requests.keep_waiting(db, candidate, wanted, message, thread)
             if professor is not None:
                 course_questions.forward(db, candidate=candidate, message=message, registration=wanted["registration"],
                                          class_group=wanted["class"], professor=professor)
+        elif held:
+            course_requests.keep_waiting(db, candidate, wanted, message, thread)
+            course_requests.tell_admin_held(db, candidate, wanted)
         told = f"{greeting_for(candidate, reply_language)}\n\n{course_requests.passed_on_text(wanted, professor, reply_language)}"
         if mode != "auto":
+            if held:
+                return _ask_admin(db, thread, message, candidate,
+                                  f"{name} asks for the course files of {week_said}: you have not allowed {wanted['class'].name}'s files for candidates "
+                                  "(the switch at the top of its course page). Once allowed, they go by themselves.", told)
             return _ask_admin(db, thread, message, candidate,
                               f"{name} asks for the course of {week_said}, which is not there yet"
                               + (f": {professor.name} was asked for it." if professor is not None and wanted["state"] == "missing" else "."), told)
@@ -1647,19 +1709,39 @@ def _process_inbound(db: Session, message: CandidateEmail) -> str:
         if sent is None or sent.status == "failed":
             return _ask_admin(db, thread, message, candidate, "The answer could not be delivered. You can send it again from here.", told)
         message.status, message.requires_admin, message.replied_at = "replied", False, utcnow()
+        if held:
+            message.analysis = f"Asked for the course files of {week_said}: they wait until you allow {wanted['class'].name}'s files for candidates."
+            return "replied"
         _notify(db, thread, "CANDIDATE_EMAIL", f"{name} asks for the course of {week_said}",
                 "Not added yet: " + (f"{professor.name} was asked; " if professor is not None else "")
                 + "it goes to them by itself as soon as its files are added on the course page.")
         return "replied"
     material_ready = wanted is not None
     # A reply to an earlier answer given again by itself ("that's not quite it"): it goes to the professor, as promised.
-    follow_up = not material_ready and course_questions.follows_given_again(db, thread)
-    if follow_up or (read is None and not material_ready and (
+    follow_up = how_found is None and not material_ready and course_questions.follows_given_again(db, thread)
+    if follow_up or (read is None and how_found is None and not material_ready and (
             cloud_route == "course_question" or course_questions.is_learning_question(f"{subject}\n{asked_text}")
-            # A notion of the subject ("la différence entre une liste et un tuple ?") from a candidate who follows a class.
-            or (course_questions.is_technical(f"{subject}\n{asked_text}") and course_questions.class_of(db, candidate, asked_text)[0] is not None))):
-        # About the learning itself: only for a candidate who paid that program, and their professor answers.
-        registration, class_group = course_questions.class_of(db, candidate, asked_text)
+            # A notion of the subject ("la différence entre une liste et un tuple ?") from a candidate of a program.
+            or (course_questions.is_technical(f"{subject}\n{asked_text}")
+                and any(item.status != RegistrationStatus.CANCELLED for item in candidate.registrations)))):
+        # About the learning itself: only for a candidate whose class is running now; their professor answers.
+        registration, class_group = course_questions.ongoing_class_of(db, candidate, asked_text)
+        why = course_questions.not_ongoing(db, candidate, asked_text, reply_language) if registration is None else None
+        if why is not None:
+            # Their class has not started, is over, or they are not in one yet: told so (fixed sentences), nothing forwarded.
+            told = f"{greeting_for(candidate, reply_language)}\n\n{why['text']}"
+            if mode != "auto" or is_test(message):
+                return _ask_admin(db, thread, message, candidate, why["note"] + " The answer is ready.", told)
+            text, html_body = compose_reply(db, candidate, told, language=reply_language, quote=message.body)
+            sent = email_threads.deliver(db, candidate, f"Re: {thread.subject}", text, html_body, kind="reply", author="system",
+                                         thread=thread, language=reply_language, note=why["note"])
+            if sent is None or sent.status == "failed":
+                return _ask_admin(db, thread, message, candidate, "The answer could not be delivered. You can send it again from here.", told)
+            message.status, message.requires_admin, message.replied_at = "replied", False, utcnow()
+            message.analysis = why["note"]
+            thread.status, thread.needs_admin, thread.last_status = "replied", False, "replied"
+            _notify(db, thread, "EMAIL_ANSWERED", f"{name}: a course question outside a class in progress", why["note"])
+            return "replied"
         if registration is None:
             owed = course_questions.unpaid_registration(candidate, asked_text)
             pay_first = f"{greeting_for(candidate, reply_language)}\n\n{course_questions.pay_first_text(owed, reply_language)}"
@@ -1702,22 +1784,27 @@ def _process_inbound(db: Session, message: CandidateEmail) -> str:
         if is_test(message):
             return _ask_admin(db, thread, message, candidate, f"Test: this question would go to the professor, {professor.name}.", None)
         course_questions.forward(db, candidate=candidate, message=message, registration=registration, class_group=class_group, professor=professor)
+        passage = course_questions.from_course(db, class_group, message.question or asked_text[:400])
         message.status, message.requires_admin = "no_reply", False
-        message.analysis = f"Sent to the professor, {professor.name}, who answers in the application; the answer goes back to {name}."
+        message.analysis = (f"Sent to the professor, {professor.name}, who answers in the application; the answer goes back to {name}."
+                            + (f" Meanwhile the passage of week {passage['week']} of their course ({passage['name']}) that speaks of it was sent."
+                               if passage is not None and mode == "auto" else ""))
         reply_rules.mark(message, "professor", who=professor.name)
         thread.status, thread.needs_admin, thread.last_status = "received", False, "no_reply"
         if mode == "auto":
             acknowledged = f"{greeting_for(candidate, reply_language)}\n\n{course_questions.forwarded_text(professor, reply_language)}"
+            if passage is not None:
+                acknowledged += f"\n\n{course_questions.course_passage_text(passage, reply_language)}"
             text, html_body = compose_reply(db, candidate, acknowledged, language=reply_language)
             email_threads.deliver(db, candidate, f"Re: {thread.subject}", text, html_body, kind="reply", author="system",
                                   thread=thread, language=reply_language, note=f"Question sent to the professor, {professor.name}.")
         _notify(db, thread, "CANDIDATE_EMAIL", f"{name}'s question went to {professor.name}", message.question or "")
         return "no_reply"
 
-    found = cloud_reply.as_found(read) if read is not None else find_answer(db, candidate, thread, message, analysis)
+    found = how_found if how_found is not None else cloud_reply.as_found(read) if read is not None else find_answer(db, candidate, thread, message, analysis)
     # Every request of the message must be answered: one left out, and the answer waits for the admin, saying which
     # (the cloud reader says it itself, point by point, each checked against the facts).
-    missed = ([] if found.get("language") in ("ar", "tn") or found["method"] == "cloud"
+    missed = ([] if found.get("language") in ("ar", "tn") or found["method"] in ("cloud", "how")
               else missed_requests(analysis.get("requests") or [], found.get("answer")))
     if found.get("answer") and missed and not found.get("blocker"):
         said = "; ".join(f"“{item['request']}” ({', '.join(item['subjects'])})" for item in missed[:3])
@@ -1790,9 +1877,9 @@ def _process_inbound(db: Session, message: CandidateEmail) -> str:
         reason = ("The candidate seems frustrated (" + ", ".join(feelings["emotions"][0]["words"][:3])
                   + "): a person should answer. The draft is ready.")
     if reason is None:
-        if found.get("language") in ("ar", "tn") and found["method"] in ("facts", "register", "cloud"):
+        if found.get("language") in ("ar", "tn") and found["method"] in ("facts", "register", "cloud", "how"):
             pass        # built from facts and written in their own language (Arabic or Tunisian): it goes as it is
-        elif analysis["language"] == "ar" and analysis.get("derja") and found["method"] in ("record", "taught", "document", "register", "facts", "material"):
+        elif analysis["language"] == "ar" and analysis.get("derja") and found["method"] in ("record", "taught", "document", "register", "facts", "material", "how"):
             pass        # written in Arabic letters, read with the list, and the answer is a sure one: it goes, in French
         elif analysis["language"] not in AUTO_LANGUAGES:
             reason = (
@@ -1801,7 +1888,7 @@ def _process_inbound(db: Session, message: CandidateEmail) -> str:
             )
         elif mode == "review":
             reason = "You chose to review every answer before it is sent."
-        elif found["method"] != "cloud" and __import__("app.services.cloud_model", fromlist=["available"]).available():
+        elif found["method"] not in ("cloud", "how") and __import__("app.services.cloud_model", fromlist=["available"]).available():
             # With the cloud reader on, only an answer it read and checked goes alone: without it (its daily quota used
             # up, no connection), the word rules may misread the message, so the answer waits.
             reason = "The cloud reader could not read this message just now (its daily quota may be used up), so the answer waits for you."

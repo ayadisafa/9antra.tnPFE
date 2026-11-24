@@ -1,9 +1,13 @@
 """Signing in, and who may open what.
 
-Two kinds of people sign in: the admin, who sees everything, and professors,
-who only see their own space (their profile, the course and the presence
-sheet of the classes they teach). Candidates never sign in: the pages they
-open (their weekly questions, their level check) are reached with a private link.
+Three kinds of people sign in: the admin, who sees everything; professors,
+who see their own space (their profile, the course and the presence sheet of
+the classes they teach); team members, who see the parts the admin gives them.
+One account can be more than one of them: a professor can also be given parts
+(as a team member is) or be an admin, and a team member or an admin can also
+teach (their account is linked to a professor). Candidates never sign in: the
+pages they open (their weekly questions, their level check) are reached with a
+private link.
 
 A signed-in browser holds a random token in a cookie; the database keeps only
 its fingerprint. Passwords are stored as salted PBKDF2 hashes.
@@ -44,7 +48,7 @@ ADMIN, PROFESSOR, STAFF = "admin", "professor", "staff"
 # "/rate/" the candidate's page to rate a session; "/certificate/" where anyone checks a certificate's QR code.
 # "/app.webmanifest" lets a phone put the application on its home screen.
 # "/whatsapp/webhook" is Meta's: it proves each message with the app's secret (see api/whatsapp.py).
-_OPEN_PREFIXES = ("/login", "/logout", "/setup", "/static/", "/learn/", "/opinion/", "/level/", "/join/", "/replace/", "/absence/", "/month/", "/rate/", "/certificate/", "/favicon", "/app.webmanifest",
+_OPEN_PREFIXES = ("/login", "/logout", "/setup", "/static/", "/learn/", "/opinion/", "/level/", "/join/", "/replace/", "/absence/", "/month/", "/start/", "/rate/", "/certificate/", "/favicon", "/app.webmanifest",
                   "/whatsapp/webhook", "/sms/webhook", "/sw.js", "/notify-picture/", "/phone-sms/")
 # What a professor may open besides the pages of their own classes.
 _PROFESSOR_PREFIXES = ("/teacher", "/account", "/guide", "/language", "/i18n/", "/events/stream")
@@ -78,12 +82,34 @@ class CurrentUser:
         return self.role == STAFF
 
     @property
-    def home(self) -> str:
-        if self.is_staff:
-            from app.services import access
+    def teaches(self) -> bool:
+        """Has a professor's space (their classes), whatever else they are."""
+        return bool(self.professor_id) or self.is_professor
 
-            return access.home_of(self.permissions or {})
-        return "/" if self.is_admin else "/teacher"
+    @property
+    def has_parts(self) -> bool:
+        """Was given parts of the application, as a team member is (a team member, or a professor given more)."""
+        return not self.is_admin and self.permissions is not None
+
+    @property
+    def roles(self) -> tuple[str, ...]:
+        """What this account is: "Admin", "Professor", "Team member", one or more of them."""
+        found = ["Admin"] if self.is_admin else []
+        if self.teaches:
+            found.append("Professor")
+        if self.has_parts:
+            found.append("Team member")
+        return tuple(found) or ("Team member",)
+
+    @property
+    def home(self) -> str:
+        if self.is_admin:
+            return "/"
+        if self.teaches:
+            return "/teacher"
+        from app.services import access
+
+        return access.home_of(self.permissions or {})
 
     @property
     def initials(self) -> str:
@@ -287,6 +313,17 @@ def sign_out(db: Session, token: str | None) -> None:
         db.commit()
 
 
+def access_of(user: User) -> dict | None:
+    """The parts given to this account: a team member's always; a professor's when the admin gave them some (None when
+    they are only a professor); None for an admin, who has everything."""
+    if user.role == ADMIN:
+        return None
+    from app.services import access
+
+    permissions = access.clean(user.permissions)
+    return permissions if user.role == STAFF or access.gives_any(permissions) else None
+
+
 def user_for(db: Session, token: str | None) -> CurrentUser | None:
     """The person a session cookie belongs to, when it is still valid."""
     if not token:
@@ -301,12 +338,7 @@ def user_for(db: Session, token: str | None) -> CurrentUser | None:
     if session.last_seen_at is None or now - session.last_seen_at > timedelta(minutes=5):
         session.last_seen_at = now      # written at most every five minutes
         db.commit()
-    permissions = None
-    if user.role == STAFF:
-        from app.services import access
-
-        permissions = access.clean(user.permissions)
-    return CurrentUser(id=user.id, name=user.name, email=user.email, role=user.role, professor_id=user.professor_id, permissions=permissions)
+    return CurrentUser(id=user.id, name=user.name, email=user.email, role=user.role, professor_id=user.professor_id, permissions=access_of(user))
 
 
 def seen_as(db: Session, admin: CurrentUser, user_id: str | None) -> CurrentUser | None:
@@ -316,12 +348,7 @@ def seen_as(db: Session, admin: CurrentUser, user_id: str | None) -> CurrentUser
     user = db.get(User, user_id)
     if user is None or not user.is_active or user.role == ADMIN or user.id == admin.id:
         return None
-    permissions = None
-    if user.role == STAFF:
-        from app.services import access
-
-        permissions = access.clean(user.permissions)
-    return CurrentUser(id=user.id, name=user.name, email=user.email, role=user.role, professor_id=user.professor_id, permissions=permissions,
+    return CurrentUser(id=user.id, name=user.name, email=user.email, role=user.role, professor_id=user.professor_id, permissions=access_of(user),
                        viewing_as=admin.name, viewer_id=admin.id)
 
 
@@ -414,6 +441,20 @@ def professor_may_open(db: Session, user: CurrentUser, path: str) -> bool:
     return False
 
 
+def may_open(db: Session, user: CurrentUser, path: str, method: str = "GET") -> bool:
+    """Whether this person opens this address with this method, with every role they hold: an admin everything; a
+    professor their own space and their classes' pages; the parts given to them (a team member, or a professor given more)."""
+    if user.is_admin:
+        return True
+    if user.teaches and professor_may_open(db, user, path):
+        return True
+    if user.permissions is not None:
+        from app.services import access
+
+        return access.allows(user.permissions, path, method)
+    return False
+
+
 # Sent with every page: a browser must not guess file types, show these pages inside another site,
 # or tell another site the address it comes from (a candidate's personal link is in the address).
 _SECURITY_HEADERS = (
@@ -444,12 +485,6 @@ class SecurityHeaders:
             await send(message)
 
         await self.app(scope, receive, send_with_headers)
-
-
-def _staff_may(user: CurrentUser, path: str, method: str) -> bool:
-    from app.services import access
-
-    return access.allows(user.permissions or {}, path, method)
 
 
 class AccessGate:
@@ -485,10 +520,9 @@ class AccessGate:
                 elif user is None:
                     wanted = path + (("?" + scope["query_string"].decode()) if scope.get("query_string") else "")
                     response = self._refuse(request, "/login" + (f"?next={quote(wanted, safe='')}" if path != "/" else ""))
-                elif user.is_professor and not professor_may_open(db, user, path):
-                    response = self._refuse(request, "/teacher", status=403)
-                elif user.is_staff and not _staff_may(user, path, scope.get("method", "GET")):
-                    response = self._refuse_staff(request, user)
+                elif not user.is_admin and not may_open(db, user, path, scope.get("method", "GET")):
+                    # A professor with nothing more goes back to their space; whoever was given parts is told why.
+                    response = self._refuse_staff(request, user) if user.permissions is not None else self._refuse(request, user.home, status=403)
                 else:
                     scope.setdefault("state", {})["user"] = user
                     response = None

@@ -1031,6 +1031,25 @@ def class_in_the_way(db: Session, registration: Registration, days: list[int] | 
     return max(found, key=lambda group: class_end_dt(group) or datetime.max)
 
 
+HELD_TITLE = "Waits for their current class to end"
+
+
+def held_for_class_end(db: Session, registration: Registration) -> Notification | None:
+    """The notice of a paid registration held while the candidate followed another class (one program at a time), still
+    open: once that class ends, a class is added for it if none is open, whatever the automatic creation setting."""
+    return (db.query(Notification).filter(Notification.registration_id == registration.id, Notification.category == "ASSIGNMENT_PENDING",
+                                          Notification.title == HELD_TITLE, Notification.status != "settled")
+            .order_by(Notification.created_at.desc()).first())
+
+
+def last_ended_class(db: Session, registration: Registration) -> ClassGroup | None:
+    """The candidate's other class that ended last (the one they waited for)."""
+    ended = [other.class_group for other in db.query(Registration).filter(
+        Registration.candidate_id == registration.candidate_id, Registration.id != registration.id, Registration.class_group_id.is_not(None)).all()
+        if other.class_group is not None and other.class_group.status == ClassStatus.COMPLETED]
+    return max(ended, key=lambda group: class_end_dt(group) or datetime.min) if ended else None
+
+
 def ask_to_wait_task(registration_id: str, current_class_id: str) -> None:
     """Background: tell a candidate their new program starts after their current class, and ask if that suits them."""
     from app.database import SessionLocal
@@ -1043,13 +1062,25 @@ def ask_to_wait_task(registration_id: str, current_class_id: str) -> None:
             return
         ends = class_end_dt(current)
         months = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+        from app.services import next_start
+        from app.services.settings_service import public_base_url
+
+        # In the first month of the program they follow: a calendar to choose the month the new one starts.
+        calendar = next_start.email_values(db, registration, public_base_url(db))
+        overrides = None
+        if calendar["calendar_link"]:
+            template = email_templates.get(db, "next_program_wait")
+            overrides = {"body": f"{template.body}\n\n{calendar['calendar_line']}",
+                         "cta_label": template.cta_label or "Choisir mon mois de départ", "cta_url": calendar["calendar_link"]}
         email_templates.send(
             db, "next_program_wait", registration=registration, manual=True,
             values={
                 "current_program": current.program.name if current.program else current.name,
                 "current_end": f"jusqu'au {ends.day} {months[ends.month - 1]}" if ends else "en ce moment",
                 "gap_days": str(gap_days(get_settings(db))),
+                **calendar,
             },
+            overrides=overrides,
         )
         db.commit()
     except Exception:
@@ -1115,20 +1146,21 @@ def enroll_paid_registration(db: Session, registration: Registration, *,
             if not waiting:
                 ends = class_end_dt(current)
                 _notify(
-                    db, category="ASSIGNMENT_PENDING", title="Waits for their current class to end",
+                    db, category="ASSIGNMENT_PENDING", title=HELD_TITLE,
                     message=(
                         f"{_who(registration)} paid for {registration.program_name} but already follows {current.name}"
                         f"{' until ' + format_date_en(ends) if ends else ''}. One program at a time: they are placed in a class "
-                        f"of this program starting about {gap_days(settings)} days after it ends, with a professor free then. "
-                        "They were told by email."
+                        f"of this program starting about {gap_days(settings)} days after it ends, with a professor free then; "
+                        "when its sessions are over, a class is added for them if none is open. They were told by email."
                     ),
                     action_url="/classes/?tab=decisions", registration=registration,
                 )
                 db.commit()
                 run_in_background(ask_to_wait_task, registration.id, current.id)
             return EnrollmentResult(registration, reason="busy")
+        held = held_for_class_end(db, registration)
         if class_group is None and waits_for is None:
-            if not settings.auto_create_class_on_payment:
+            if not settings.auto_create_class_on_payment and held is None:
                 if not waiting:
                     _notify(
                         db, category="ASSIGNMENT_PENDING", title="Paid registration awaiting a class",
@@ -1156,7 +1188,17 @@ def enroll_paid_registration(db: Session, registration: Registration, *,
             details=f"Enrolled in {class_group.name} ({registration.program_name}). First session: {_when(class_group)}.",
         ))
         professor = class_group.professor_name or "no professor available yet"
-        if waits_for is not None:
+        ended = last_ended_class(db, registration) if held is not None else None
+        if held is not None:
+            held.is_read, held.status, held.read_at = True, "settled", datetime.utcnow()
+        if ended is not None:
+            title = "Their first class ended · placed in a class"
+            joined = f"a class was added for them, {class_group.name}" if created else f"they joined {class_group.name}"
+            message = (
+                f"{_who(registration)} paid for {registration.program_name} while following {ended.name}, so they waited for it to end. "
+                f"Its sessions are over: {joined}. Professor: {professor}. First session: {_when(class_group)}."
+            )
+        elif waits_for is not None:
             ends = class_end_dt(waits_for)
             title = "Payment confirmed · placed after their current class"
             message = (
@@ -1187,6 +1229,11 @@ def enroll_paid_registration(db: Session, registration: Registration, *,
 
     if new_professor is not None:
         tell_professor(db, class_group, new_professor)
+    if waits_for is not None and notify_candidate:
+        from app.services import next_start
+
+        if next_start.offered(db, registration):
+            run_in_background(ask_to_wait_task, registration.id, waits_for.id)
     if notify_candidate:
         run_in_background(class_emails.send_enrollment_email_task, registration.id)
     for registration_id in others_to_notify:

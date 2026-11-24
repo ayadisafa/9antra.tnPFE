@@ -135,11 +135,12 @@ def save_rating(db: Session, row, stars, words: str = "") -> None:
     db.commit()
 
 
-def _session_qr(db: Session, session, class_group, ended: datetime, now: datetime) -> int:
+def _session_qr(db: Session, session, class_group, ended: datetime, now: datetime, *, manual: bool = False) -> int:
+    """`manual`: asked from the class's page (sent even when switched off, again at each press)."""
     from app.services import attendance, email_templates, monthly, qr_codes
     from app.services.schedule_utils import format_date_fr
 
-    if not _due(db, "session_qr", ended, now):
+    if not manual and not _due(db, "session_qr", ended, now):
         return 0
     marks = attendance.marks_of(db, session.id)
     done = 0
@@ -147,13 +148,14 @@ def _session_qr(db: Session, session, class_group, ended: datetime, now: datetim
         mark = marks.get(registration.id)
         if (mark is not None and mark.status == "absent") or registration.candidate is None or monthly.paused(registration):
             continue                        # only those who were there (or not marked yet), with their access open
-        key = f"session_qr:{session.id}:{registration.id}"
+        key = f"session_qr:{session.id}:{registration.id}" + (f":{datetime.utcnow():%Y%m%d%H%M%S%f}" if manual else "")
         if _sent(db, key):
             continue
         row = _keep(db, key, "session_qr", registration.id)
         rating = rating_for(db, session, class_group, registration)
         link = f"{_base(db)}/rate/{rating.token}"
-        message = email_templates.send(db, "session_qr", registration=registration, picture=qr_codes.email_picture(db, link, "qr-seance.png"),
+        message = email_templates.send(db, "session_qr", registration=registration, manual=manual,
+                                       picture=qr_codes.email_picture(db, link, "qr-seance.png"),
                                        values={"rating_link": link, "session_date": format_date_fr(session.session_date),
                                                "session_topic": session.topic or "Séance"})
         done += _went(db, row, message)
@@ -243,6 +245,28 @@ def certificate_once(db: Session, registration, *, manual: bool = False):
     message = send_certificate(db, registration, manual=manual)
     _went(db, row, message)
     return message
+
+
+def last_held(db: Session, class_group, now: datetime | None = None):
+    """The class's latest session that has already ended (today's once its hours are over), or None."""
+    from app.models.classsession import ClassSession
+    from app.services import meetings
+
+    now = now or _now()
+    for session in (db.query(ClassSession).filter(ClassSession.class_group_id == class_group.id, ClassSession.session_date <= now.date())
+                    .order_by(ClassSession.session_date.desc()).limit(3).all()):
+        if meetings.hours_of(session, class_group)[1] <= now:
+            return session
+    return None
+
+
+def session_qr_now(db: Session, class_group) -> tuple[int, object]:
+    """The rating QR code of the class's last session, now (the class's page): (how many went, the session or None)."""
+    session = last_held(db, class_group)
+    if session is None:
+        return 0, None
+    now = _now()
+    return _session_qr(db, session, class_group, now, now, manual=True), session
 
 
 def last_session(db: Session, class_group):
@@ -419,8 +443,9 @@ def class_view(db: Session, class_group) -> dict:
     given = [person for person in people if certificates.of_registration(db, person.id) is not None]
     waiting = [person for person in people if certificates.of_registration(db, person.id) is None
                and last is not None and may_have_certificate(person, last.session_date) == "owes"]
+    held = last_held(db, class_group)
     return {"sessions": sessions[:12], "on": {kind: email_templates.is_on(db, kind) for kind in KINDS},
-            "certificates": len(given), "owing": len(waiting), "people": len(people)}
+            "certificates": len(given), "owing": len(waiting), "people": len(people), "held": held}
 
 
 def suggestions(db: Session) -> list[dict]:

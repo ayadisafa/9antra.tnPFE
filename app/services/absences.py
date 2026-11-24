@@ -213,10 +213,41 @@ def _open_replacements(db: Session, absence: ProfessorAbsence, base_url: str) ->
     return replacements.open_for_absence(db, absence, base_url)
 
 
+MESSAGE_WAYS = ("email", "whatsapp", "sms", "app")       # an absence read from a message that came this way
+
+
+def free_names(seen: dict) -> list[str]:
+    """Who could replace them, the one free for the most sessions first."""
+    counts: dict[str, int] = {}
+    for row in seen["sessions"]:
+        for person in row["choices"]:
+            counts[person.name] = counts.get(person.name, 0) + 1
+    return sorted(counts, key=lambda name: (-counts[name], name))
+
+
+def _why_it_waits(seen: dict) -> str:
+    if seen["nobody"]:
+        return _t("nobody is free to replace them for {0} of their {1} sessions", seen["nobody"], seen["count"])
+    if not seen["count"]:
+        return _t("no session in that period")
+    return _t("{0} session(s), someone free for each: {1}", seen["count"], ", ".join(free_names(seen)[:3]))
+
+
+_WROTE = {
+    "email": "{0} wrote it by email: “{1}”. Read as {2}: {3}. Check the days, then accept or refuse.",
+    "whatsapp": "{0} wrote it on WhatsApp: “{1}”. Read as {2}: {3}. Check the days, then accept or refuse.",
+    "sms": "{0} wrote it by SMS: “{1}”. Read as {2}: {3}. Check the days, then accept or refuse.",
+    "app": "{0} wrote it in the application: “{1}”. Read as {2}: {3}. Check the days, then accept or refuse.",
+}
+
+
 def request(db: Session, professor: Professor, first: date, last: date, start: time | None, end: time | None, reason: str,
-            base_url: str, *, by_admin: bool = False, by: str | None = None) -> tuple[ProfessorAbsence, dict]:
-    """Note an absence. From the admin: accepted at once. From the professor: accepted at once when every session in the
-    period has someone free to replace them (Settings: "nobody"), else it waits for the admin.
+            base_url: str, *, by_admin: bool = False, by: str | None = None, came_by: str | None = None, words: str | None = None,
+            message_id: str | None = None) -> tuple[ProfessorAbsence, dict]:
+    """Note an absence. From the admin: accepted at once. From the professor's space: accepted at once when every session
+    in the period has someone free to replace them (Settings: "nobody"), else it waits for the admin. Read from a message
+    they wrote (came_by email | whatsapp | sms | app, services/absence_messages.py): it always waits for the admin, who
+    checks the days read.
     Returns (absence, {"outcome": accepted | waiting, "opened": [replacements], "check": check()})."""
     from app.services.settings_service import get_settings
 
@@ -224,11 +255,15 @@ def request(db: Session, professor: Professor, first: date, last: date, start: t
     seen = check(db, professor, first, last, start, end)
     if same is not None:
         return same, {"outcome": "waiting" if state(same) in WAITING else "accepted", "opened": [], "check": seen, "again": True}
+    from_message = came_by in MESSAGE_WAYS
     absence = ProfessorAbsence(professor_id=professor.id, absence_date=first, end_date=last if last != first else None,
                                start_time=start, end_time=end, reason=(reason or "").strip()[:200] or None,
-                               requested_by="admin" if by_admin else "professor", created_at=datetime.utcnow())
+                               requested_by="admin" if by_admin else "professor", created_at=datetime.utcnow(),
+                               came_by=came_by if from_message else (None if by_admin else "form"),
+                               words=(words or "").strip()[:2000] or None if from_message else None,
+                               team_message_id=message_id if from_message else None)
     decision = (get_settings(db).absence_decision or "nobody")
-    waits = not by_admin and (decision == "always" or seen["nobody"] > 0)
+    waits = not by_admin and (from_message or decision == "always" or seen["nobody"] > 0)
     absence.status = "requested" if waits else "accepted"
     if not waits:
         absence.decided_by, absence.decided_at = (by or "Admin") if by_admin else "the application", datetime.utcnow()
@@ -237,10 +272,15 @@ def request(db: Session, professor: Professor, first: date, last: date, start: t
     db.refresh(absence)
     period = period_label(absence)
     if waits:
-        why = (_t("nobody is free to replace them for {0} of their {1} sessions", seen["nobody"], seen["count"]) if seen["nobody"]
-               else _t("every request waits for you (Settings › Classes)"))
-        _note(db, absence, waits=True, message=f"{professor.name}: {period}" + (f" ({absence.reason})" if absence.reason else "")
-              + f" — {why}. " + _t("Accept or refuse it."))
+        if from_message:
+            said = " ".join((words or "").split())
+            message = _t(_WROTE[came_by], professor.name, said[:160] + ("…" if len(said) > 160 else ""), period, _why_it_waits(seen))
+        else:
+            why = (_t("nobody is free to replace them for {0} of their {1} sessions", seen["nobody"], seen["count"]) if seen["nobody"]
+                   else _t("every request waits for you (Settings › Classes)"))
+            message = (f"{professor.name}: {period}" + (f" ({absence.reason})" if absence.reason else "")
+                       + f" — {why}. " + _t("Accept or refuse it."))
+        _note(db, absence, waits=True, message=message)
         db.commit()
         return absence, {"outcome": "waiting", "opened": [], "check": seen}
     db.commit()
@@ -251,6 +291,25 @@ def request(db: Session, professor: Professor, first: date, last: date, start: t
               else _t("{0}: {1}. No session in that period: nothing to replace.", professor.name, period))
         db.commit()
     return absence, {"outcome": "accepted", "opened": opened, "check": seen}
+
+
+def change_period(db: Session, absence: ProfessorAbsence, first: date, last: date, start: time | None, end: time | None) -> str | None:
+    """The admin corrects the days of a request that waits (read wrong from a message, or asked wrong): the sessions and who
+    could replace them are looked at again. Returns what is wrong, or None."""
+    if state(absence) not in WAITING:
+        return _t("This request is already decided.")
+    other = _same(db, absence.professor_id, first, last, start, end)
+    if other is not None and other.id != absence.id:
+        return _t("{0} already has this absence.", absence.professor.name)
+    absence.absence_date, absence.end_date = first, (last if last != first else None)
+    absence.start_time, absence.end_time = start, end
+    seen = of_absence(db, absence)
+    note = db.query(Notification).filter(Notification.action_url == f"/professors?tab=absences&absence={absence.id}").first()
+    if note is not None:
+        note.message = _t("{0}: {1}, the days corrected by you — {2}. Accept or refuse it.", absence.professor.name, period_label(absence),
+                          _why_it_waits(seen))[:500]
+    db.commit()
+    return None
 
 
 def accept(db: Session, absence: ProfessorAbsence, base_url: str, *, by: str = "Admin", note: str = "") -> list:
@@ -372,7 +431,8 @@ def _view(db: Session, absence: ProfessorAbsence, *, with_check: bool = True) ->
                              "asked": db.get(Professor, row.asked_professor_id) if row.asked_professor_id else None})
         replaced.sort(key=lambda item: item["session"].session_date)
     return {"absence": absence, "professor": absence.professor, "state": state(absence), "period": period_label(absence),
-            "days": days_count(absence), "check": seen, "replaced": replaced}
+            "days": days_count(absence), "check": seen, "replaced": replaced, "free": free_names(seen) if seen else [],
+            "from_message": absence.came_by in MESSAGE_WAYS}
 
 
 def waiting(db: Session) -> list[dict]:

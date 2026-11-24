@@ -5,6 +5,10 @@ The files the professor added for that week of the candidate's class are sent at
 week has none yet, the request goes to the professor teaching the class (in the application, by email and WhatsApp) and
 the admin is told; the candidate is told it was passed on, and the files go to them by themselves as soon as the
 professor adds them. Only for a candidate who paid and is in a class; a week not taught yet is said so.
+
+The files go to candidates only once the admin allows it for the class (the switch at the top of its course page,
+`ClassGroup.files_to_candidates`): until then a request waits, the candidate is told so, and the admin is asked with one
+button; allowing sends every request waiting.
 """
 from __future__ import annotations
 
@@ -112,6 +116,66 @@ def register_first_text(db: Session, program, language: str) -> str:
             f"{link}. Une fois inscrit(e) et le paiement fait, ses cours vous arrivent chaque semaine.")
 
 
+def allowed(class_group) -> bool:
+    """Whether the admin lets this class's candidates receive its files."""
+    return bool(class_group is not None and getattr(class_group, "files_to_candidates", False))
+
+
+def set_allowed(db: Session, class_group, on: bool, by: str | None) -> int:
+    """The admin's switch. Returns how many requests wait for these files (sent by the caller once allowed)."""
+    from app.models.notification import Notification
+
+    class_group.files_to_candidates = bool(on)
+    class_group.files_allowed_at, class_group.files_allowed_by = datetime.utcnow(), by
+    if on:
+        for note in db.query(Notification).filter(Notification.category == "COURSE_FILES_HELD", Notification.status != "settled").all():
+            if (note.payload or {}).get("class_id") == class_group.id:
+                note.is_read, note.status, note.read_at = True, "settled", datetime.utcnow()
+    db.commit()
+    return db.query(CourseRequest).filter(CourseRequest.class_group_id == class_group.id, CourseRequest.status == "waiting").count()
+
+
+def waiting_count(db: Session, class_group) -> int:
+    return db.query(CourseRequest).filter(CourseRequest.class_group_id == class_group.id, CourseRequest.status == "waiting").count()
+
+
+def deliver_all_task(class_id: str) -> None:
+    """In the background: the files were just allowed, every request of this class waiting for them goes."""
+    from app.database import SessionLocal
+    from app.models import ClassGroup
+
+    db = SessionLocal()
+    try:
+        group = db.get(ClassGroup, class_id)
+        if group is not None:
+            weeks = sorted({row.week_number for row in db.query(CourseRequest).filter(CourseRequest.class_group_id == class_id,
+                                                                                       CourseRequest.status == "waiting").all()})
+            for week in weeks:
+                deliver_waiting(db, group, week)
+    except Exception:
+        db.rollback()
+        logger.exception("Sending the course files that waited for the admin failed.")
+    finally:
+        db.close()
+
+
+def tell_admin_held(db: Session, candidate, found: dict) -> None:
+    """A candidate asks for files the admin has not allowed for their class: the bell, with the button that allows them."""
+    from app.models.notification import Notification
+
+    group = found["class"]
+    who = candidate.full_name or candidate.email
+    waiting = (db.query(Notification).filter(Notification.category == "COURSE_FILES_HELD", Notification.is_read.is_(False)).all())
+    if any((note.payload or {}).get("class_id") == group.id for note in waiting):
+        return
+    db.add(Notification(recipient_role="admin", category="COURSE_FILES_HELD", candidate_id=candidate.id, program_id=group.program_id,
+                        title=f"{who} asks for the course files of {group.name}",
+                        message=(f"Week {found['week']} has its files, but you have not allowed this class's candidates to receive them. "
+                                 "Allow them at the top of its course page: every request waiting goes at once."),
+                        action_url=f"/classes/{group.id}/course?week={found['week']}#files-switch", payload={"class_id": group.id}))
+    db.flush()
+
+
 def files_of(db: Session, class_group, week: int) -> list:
     """The files of a week of the class that are really on disk."""
     from app.models.course_material import ClassMaterial
@@ -141,8 +205,8 @@ def lookup(db: Session, candidate, text: str) -> dict | None:
     else:
         week = asked
     files = files_of(db, class_group, week)
-    return {"registration": registration, "class": class_group, "week": week, "files": files,
-            "state": "ready" if files else "missing", "current": current}
+    state = ("ready" if allowed(class_group) else "held") if files else "missing"
+    return {"registration": registration, "class": class_group, "week": week, "files": files, "state": state, "current": current}
 
 
 def attach(db: Session, files: list) -> tuple[list[str], list[str]]:
@@ -192,6 +256,12 @@ def answer(db: Session, candidate, analysis: dict, message) -> dict | None:
 
 def passed_on_text(found: dict, professor, language: str) -> str:
     week = found["week"]
+    if found["state"] == "held":
+        return (f"The course files of week {week} are shared once the team opens them for your class: your request was passed on, "
+                "and you will receive them by email as soon as it is done."
+                if language == "en" else
+                f"Les fichiers du cours de la semaine {week} sont partagés quand l'équipe les ouvre pour votre classe : votre demande lui "
+                "est transmise, et vous les recevrez par email dès que c'est fait.")
     if found["state"] == "later":
         return (f"Week {week} has not been taught yet (your class is in week {found['current']}). Its course comes after its session."
                 if language == "en" else
@@ -239,6 +309,8 @@ def deliver_waiting(db: Session, class_group, week: int) -> int:
     from app.models.email_thread import EmailThread
     from app.services import email_assistant, email_threads, email_files
 
+    if not allowed(class_group):
+        return 0                       # the admin has not allowed its files for candidates yet: they wait
     waiting = (db.query(CourseRequest).filter(CourseRequest.class_group_id == class_group.id, CourseRequest.week_number == week,
                                               CourseRequest.status == "waiting").all())
     files = files_of(db, class_group, week)

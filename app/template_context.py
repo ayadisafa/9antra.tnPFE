@@ -47,7 +47,8 @@ def notification_context(request: Request) -> dict:
             "ui_mode": look["mode"],
             "ui_bar": look["bar"],
             "ui_lang": translations.clean_language(request.cookies.get("lang")),
-            "staff_menu": __import__("app.services.access", fromlist=["menu"]).menu(user.permissions) if getattr(user, "is_staff", False) else [],
+            # The parts given to a team member, or to a professor given more than their own space.
+            "staff_menu": __import__("app.services.access", fromlist=["menu"]).menu(user.permissions) if getattr(user, "has_parts", False) else [],
             "ui_languages": translations.LANGUAGES,
             "i18n_version": translations.version(db, translations.clean_language(request.cookies.get("lang")))
                             if translations.clean_language(request.cookies.get("lang")) != "en" else "",
@@ -70,7 +71,7 @@ def notification_context(request: Request) -> dict:
             "team_unread": 0,
             # A team member the admin gave the assistant to (it reads all the data).
             "assistant_auto_send": __import__("app.services.chatbot_send", fromlist=["auto_send"]).auto_send(db),
-            "can_use_assistant": bool(getattr(user, "is_staff", False) and (user.permissions or {}).get("assistant") in ("view", "edit")),
+            "can_use_assistant": bool(getattr(user, "has_parts", False) and (user.permissions or {}).get("assistant") in ("view", "edit")),
             "member_unread": 0,
             "sidebar_programs": [],
             # The assistant's character (Settings), drawn in the corner and in the assistant's window.

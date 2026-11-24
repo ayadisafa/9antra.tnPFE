@@ -40,8 +40,10 @@ def link_for(path: str, user=None) -> str | None:
         link = pdf.format(*found.groups())
         if user is None or getattr(user, "is_admin", False):
             return link
-        if getattr(user, "is_professor", False):
-            return link if link.endswith("/attendance/pdf") else None
+        if (getattr(user, "professor_id", None) or getattr(user, "is_professor", False)) and link.endswith("/attendance/pdf"):
+            return link
+        if getattr(user, "permissions", None) is None:
+            return None                 # only a professor: their presence sheets
         from app.services import access
 
         return link if access.allows(user.permissions or {}, link, "GET") else None
@@ -65,7 +67,7 @@ def more_for(path: str, user=None) -> list[dict]:
         if page != (path or ""):
             continue
         if user is not None and not getattr(user, "is_admin", False):
-            if getattr(user, "is_professor", False):
+            if getattr(user, "permissions", None) is None:
                 continue
             from app.services import access
 

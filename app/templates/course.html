@@ -83,6 +83,14 @@
   .cf-review-why { margin-top:3px; font-weight:600; } .cf-review-note { color:var(--muted); font-size:.74rem; margin-top:2px; }
   .cf-review-do { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; } .cf-review-do form { margin:0; }
   .co-file.cf-wait { border-color:#f3c98b !important; }
+  /* The admin's switch, at the top: whether the candidates receive the course files. */
+  .cf-share { display:flex; align-items:center; gap:12px; flex-wrap:wrap; border:1.5px dashed #e3d4f0; background:#fbf8fe; border-radius:18px; padding:11px 15px; margin:0 0 14px; transition:background .3s, border-color .3s; }
+  .cf-share > i { font-size:1.25rem; color:#8b5cf6; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; background:#f1eafc; flex:none; }
+  .cf-share.is-on { border-style:solid; border-color:#bbe5c8; background:#f2fbf5; } .cf-share.is-on > i { color:#15803d; background:#dcf5e4; }
+  .cf-share-text { flex:1; min-width:220px; } .cf-share-text b { display:block; font-size:.92rem; } .cf-share-text small { color:var(--muted); font-size:.78rem; }
+  .cf-share form { margin:0; } .cf-share .cf-count { font-weight:700; color:#b45309; }
+  @media (prefers-reduced-motion: no-preference) { .cf-share:not(.is-on) > i { animation:cfLock 3s ease-in-out infinite; } }
+  @keyframes cfLock { 0%, 80%, 100% { transform:none; } 86% { transform:rotate(-12deg); } 92% { transform:rotate(10deg); } }
   @media (prefers-reduced-motion: no-preference) { .co-file.cf-wait .cf-review-head i { animation:cfTurn 2.4s ease-in-out infinite; } }
   @keyframes cfTurn { 0%, 70% { transform:rotate(0); } 85% { transform:rotate(180deg); } 100% { transform:rotate(180deg); } }
 </style>
@@ -91,6 +99,26 @@
   {% else %}<a href="/teacher" class="co-back"><i class="bi bi-arrow-left me-1"></i>My classes</a>{% endif %}
 </div>
 {% include "_flash.html" %}
+
+<div class="cf-share {{ 'is-on' if files_ok }}" id="files-switch">
+  <i class="bi {{ 'bi-unlock-fill' if files_ok else 'bi-lock-fill' }}" aria-hidden="true"></i>
+  <div class="cf-share-text">
+    {% if files_ok %}
+    <b>Candidates receive the course files</b>
+    <small>When they ask for a week's files by email, and when the professor attaches one to an answer.</small>
+    {% else %}
+    <b>The course files stay here</b>
+    <small>Candidates receive them only once the admin allows it.{% if files_waiting %} <span class="cf-count">{{ files_waiting }}</span> <span>request(s) waiting.</span>{% endif %}</small>
+    {% endif %}
+  </div>
+  {% if is_admin %}
+  <form method="post" action="/classes/{{ cls.id }}/course/files-allowed">
+    <input type="hidden" name="week" value="{{ selected }}"><input type="hidden" name="on" value="{{ '0' if files_ok else '1' }}">
+    {% if files_ok %}<button class="ui-btn sm"><i class="bi bi-lock"></i>Stop sending them</button>
+    {% else %}<button class="ui-btn primary sm"><i class="bi bi-unlock"></i>Allow candidates to receive them</button>{% endif %}
+  </form>
+  {% endif %}
+</div>
 
 <div class="ui-head">
   <div class="d-flex align-items-center gap-3">
@@ -404,11 +432,15 @@
         <div class="ui-empty"><i class="bi bi-send"></i><strong>Nothing to send yet</strong>Questions can be sent as soon as at least one is ready.</div>
         {% endif %}
 
-        {% for row in results.rows %}
+        {% set each_one = sees is not defined or sees is none or 'weekly' in sees %}
+        {% if not each_one and results.rows %}
+        <div class="ui-empty py-3"><i class="bi bi-lock"></i><strong>Each candidate's result stays with the admin</strong>You see the class's average and the questions missed most.</div>
+        {% endif %}
+        {% for row in results.rows if each_one %}
         <div class="co-result">
           {{ ui.avatar(row.name, 36) }}
           <div class="flex-grow-1" style="min-width:0;">
-            {% if row.candidate and is_admin %}<a class="co-result-name" href="/candidate/{{ row.candidate.id }}">{{ row.name }}</a>{% else %}<span class="co-result-name">{{ row.name }}</span>{% endif %}
+            {% if row.candidate and candidate_link %}<a class="co-result-name" href="{{ candidate_link }}{{ row.candidate.id }}" data-no-i18n>{{ row.name }}</a>{% else %}<span class="co-result-name" data-no-i18n>{{ row.name }}</span>{% endif %}
             <div class="ui-card-sub">
               {% if row.done %}{{ row.right }} of {{ row.total }} correct{% if row.quiz.answer_source == 'google_form' %} · through the Google Form{% endif %}
               {% elif row.sent %}Received {{ row.total }} questions, no answer yet

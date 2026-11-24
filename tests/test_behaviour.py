@@ -256,7 +256,12 @@ check("the admin is only told, once, with the new class's code and why it starts
       and second.class_group.name in told[0].message and "BEHAVE-DEVOPS-1" in told[0].message
       and not any(n.category in ("ASSIGNMENT_PENDING", "PAYMENT") for n in note), [(n.category, n.title) for n in note])
 check("nothing waits for a decision", not any(n.category == "ASSIGNMENT_PENDING" for n in note))
-check("the candidate gets their class, not a question", not any("après DevOps" in s for s in subjects()) and any("karim.b@example.com" in all_text(m) for m in sent_mail), subjects())
+# In the first month of DevOps (paid month by month) the email “one program at a time” brings the calendar of when
+# Marketing starts (services/next_start.py); otherwise no question at all.
+offered = __import__("app.services.next_start", fromlist=["offered"]).offered(db, second)
+waits = [m for m in sent_mail if "après DevOps" in str(m.get("subject"))]
+check("the candidate gets their class, and no question but the calendar in their first month",
+      any("karim.b@example.com" in all_text(m) for m in sent_mail) and (all("/start/" in all_text(m) for m in waits) if offered else not waits), subjects())
 sent_mail.clear()
 es.assign_pending_paid_registrations(db); es.assign_pending_paid_registrations(db)
 db.expire_all()

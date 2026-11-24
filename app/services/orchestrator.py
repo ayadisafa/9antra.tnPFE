@@ -115,8 +115,17 @@ def _role(user) -> str:
     if user is None:
         return "admin"
     if getattr(user, "is_professor", False):
+        # A professor the admin also gave the whole assistant asks as the team does (their own classes still go to their agent).
+        if (getattr(user, "permissions", None) or {}).get("assistant") in ("view", "edit"):
+            return "staff"
         return "professor"
     return "admin" if getattr(user, "is_admin", False) else "staff"
+
+
+def _about_my_teaching(text: str) -> bool:
+    from app.services import professor_assistant
+
+    return professor_assistant.about_my_teaching(text)
 
 
 def route(text: str, user=None, *, channel: str = "chat", intent: str | None = None) -> dict:
@@ -127,6 +136,8 @@ def route(text: str, user=None, *, channel: str = "chat", intent: str | None = N
     key = category["key"]
     if role == "professor":
         key = "professor"
+    elif getattr(user, "professor_id", None) and channel == "chat" and _about_my_teaching(text):
+        key = "professor"               # an admin or a team member who also teaches: "my classes", "my next session"
     elif category["by"] == "none" and channel == "chat":
         # No word of a subject: a how-to of the guide first (by its words), the meaning of the sentence after.
         from app.services import howto

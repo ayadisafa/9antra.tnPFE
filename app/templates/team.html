@@ -55,6 +55,7 @@
   <div>
     <h2>Who signs in, and what each one sees</h2>
     <p>An <b>admin</b> sees and changes everything. A <b>team member</b> sees only the parts you choose (for each: looks, or can also change), plus the special rights you tick, or <b>everything</b> in one click. A <b>professor</b> has their own space: their classes and their messages. Changes apply at once.</p>
+    <p>One person can hold more than one role: give a professor parts of the application too, or make them an admin; link a team member or an admin to a professor when they also teach.</p>
   </div>
   <div class="ui-actions"><a class="ui-btn primary" href="#add"><i class="bi bi-person-plus"></i>Add a person</a></div>
 </div>
@@ -138,11 +139,10 @@
       {% set person = row.user %}
       <tr class="{{ 'is-off' if not person.is_active }}">
         <td class="mx-who"><a href="#person-{{ person.id }}" data-no-i18n>{{ person.name }}</a>
-          <small>{{ {'admin': 'Admin', 'staff': 'Team member', 'professor': 'Professor'}.get(person.role, person.role) }}{{ ' · cannot sign in' if not person.is_active }}</small></td>
+          <small>{% for role in row.roles %}<span>{{ role }}</span>{{ ' · ' if not loop.last }}{% endfor %}{% if not person.is_active %} · <span>cannot sign in</span>{% endif %}</small>
+          {% if row.teaches and person.role != 'admin' %}<small class="mx-own-line"><i class="bi bi-easel2"></i> <span>+ their own space</span></small>{% endif %}</td>
         {% if person.role == 'admin' %}
         <td colspan="{{ sections | length + rights | length }}" class="mx-all"><i class="bi bi-shield-check"></i> Everything: sees and changes all</td>
-        {% elif person.role == 'professor' %}
-        <td colspan="{{ sections | length + rights | length }}" class="mx-own"><i class="bi bi-easel2"></i> Their own space: their classes, the course, the presence and their messages</td>
         {% else %}
         {% for key, name, icon, start, prefixes in sections %}
         {% set level = row.permissions.get(key, 'none') %}
@@ -189,6 +189,16 @@
   .mx-cell:hover { transform:scale(1.1); } .mx-cell.is-view { background:#e8f1ff; border-color:#bfdbfe; color:#1d4ed8; }
   .mx-cell.is-edit { background:#dcfce7; border-color:#86efac; color:#15803d; } .mx-cell.is-saving { opacity:.5; } .mx-cell.is-saved { animation:mxPop .45s ease; }
   .mx-all, .mx-own { text-align:start !important; font-weight:700; color:#15803d; } .mx-own { color:#6d28d9; }
+  .mx-who small.mx-own-line { color:#6d28d9; font-weight:700; }
+  .tm-roles { display:flex; gap:6px; flex-wrap:wrap; }
+  .tm-own { display:flex; gap:10px; align-items:center; flex-wrap:wrap; background:#f5f3ff; border:1px solid #ddd6fe; color:#4c1d95; border-radius:14px;
+            padding:10px 12px; margin:10px 0; font-size:.84rem; animation:tmIn .45s ease both; }
+  .tm-own i { font-size:1.1rem; } .tm-own span { flex:1 1 260px; }
+  .tm-teach { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:10px 0; font-size:.84rem; }
+  .tm-teach select { max-width:280px; border-radius:10px; border:1px solid var(--border-color); padding:4px 8px; }
+  .tm-given { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+  @keyframes tmIn { from { opacity:0; transform:translateY(4px); } }
+  @media (prefers-reduced-motion: reduce) { .tm-own { animation:none; } }
   .mx-act { white-space:nowrap; } .mx-act form { display:inline; }
   .mx-btn { border:1px solid var(--border-color); background:#fff; border-radius:10px; width:30px; height:30px; color:#6b6480; }
   .mx-btn:hover { border-color:var(--primary-berry); color:var(--primary-berry); } .mx-btn.danger:hover { border-color:#dc2626; color:#dc2626; }
@@ -227,9 +237,26 @@
     <span class="tm-avatar">{{ (person.name or '?')[:1] | upper }}</span>
     <div style="min-width:0; flex:1;"><b>{{ person.name }}</b>{% if person.id == me.id %} <span class="ui-chip muted">you</span>{% endif %}
       <span class="meta">{{ person.email }} · {{ row.devices }} device{{ 's' if row.devices != 1 }} signed in{% if person.last_login_at %} · last sign-in {{ person.last_login_at.strftime('%d %b %Y') }}{% endif %}</span></div>
-    <span class="ui-chip {{ 'brand' if person.role == 'admin' else 'warn' if person.role == 'staff' else 'muted' }}">{{ {'admin': 'Admin', 'staff': 'Team member', 'professor': 'Professor'}.get(person.role, person.role) }}</span>
+    <span class="tm-roles">{% for role in row.roles %}<span class="ui-chip {{ 'brand' if role == 'Admin' else 'warn' if role == 'Team member' else 'muted' }}">{{ role }}</span>{% endfor %}</span>
     {% if not person.is_active %}<span class="ui-chip bad">Cannot sign in</span>{% endif %}
   </div>
+
+  {% if row.teaches %}
+  <div class="tm-own"><i class="bi bi-easel2"></i>
+    <span><span>Their own space as a professor:</span> <b data-no-i18n>{{ row.teaches.name }}</b>. <span>Their classes, the course, the presence and their messages stay theirs; what you open below is added to it.</span></span>
+    <a class="ui-btn sm" href="/professors/{{ row.teaches.id }}"><i class="bi bi-person-workspace"></i>Their professor's space</a>
+    {% if (me.is_admin or person.role != 'admin') and (person.role == 'admin' or row.given) %}
+    <form method="post" action="/settings/team/{{ person.id }}/teaches" class="m-0" data-confirm="{{ person.name }} will no longer have a professor's space here; what else they were given stays. Go on?">
+      <input type="hidden" name="professor_id" value=""><button class="ui-btn ghost sm">No longer a professor here</button></form>
+    {% endif %}
+  </div>
+  {% elif free_professors and (me.is_admin or person.role != 'admin') %}
+  <form class="tm-teach" method="post" action="/settings/team/{{ person.id }}/teaches">
+    <i class="bi bi-easel2" style="color:#6d28d9;"></i><span>They also teach:</span>
+    <select name="professor_id" aria-label="Which professor they are">{% for professor in free_professors %}<option value="{{ professor.id }}" data-no-i18n>{{ professor.name }}</option>{% endfor %}</select>
+    <button class="ui-btn ghost sm"><i class="bi bi-link-45deg"></i>Link to this professor</button>
+  </form>
+  {% endif %}
 
   {% if row.permissions %}
   <form method="post" action="/settings/team/{{ person.id }}/access">
@@ -245,11 +272,10 @@
       <label class="tm-right"><input type="checkbox" name="right_{{ key }}" value="1" {{ 'checked' if row.permissions[key] == 'edit' }}><i class="bi {{ icon }}"></i>{{ name }}</label>
       {% endfor %}
     </div>
+    {% if person.professor_id %}<div class="tm-rights-title">What else they may see and do, besides their own space</div>{% endif %}
     <div class="tm-actions"><button class="ui-btn primary sm"><i class="bi bi-check2"></i>Save what {{ person.name.split()[0] }} sees</button>
       <button class="ui-btn sm" name="preset" value="all" data-confirm="Give {{ person.name }} access to everything, with every special right? They stay a team member: you can take it back."><i class="bi bi-unlock"></i>Give everything</button></div>
   </form>
-  {% elif person.role == 'professor' %}
-  <div class="tm-actions"><a class="ui-btn sm" href="/professors">Managed on the Professors page</a></div>
   {% endif %}
 
   {% if me.is_admin or person.role != 'admin' %}
@@ -264,11 +290,15 @@
   {% if me.is_admin and person.role != 'admin' and person.is_active %}
   <form method="post" action="/settings/team/{{ person.id }}/view-as" class="mt-2"><button class="ui-btn sm"><i class="bi bi-eye"></i>See the application as {{ person.name.split()[0] }}</button></form>
   {% endif %}
-  {% if person.id != me.id and person.role != 'professor' and (me.is_admin or person.role != 'admin') %}
+  {% if person.id != me.id and (me.is_admin or person.role != 'admin') %}
   <div class="tm-actions">
     {% if me.is_admin %}
     <form method="post" action="/settings/team/{{ person.id }}/role"><input type="hidden" name="role" value="{{ 'staff' if person.role == 'admin' else 'admin' }}">
-      <button class="ui-btn ghost sm" data-confirm="{{ 'Make ' ~ person.name ~ ' a team member with chosen access?' if person.role == 'admin' else 'Make ' ~ person.name ~ ' an admin? They will see and change everything.' }}">{{ 'Make a team member' if person.role == 'admin' else 'Make an admin' }}</button></form>
+      {% if person.role == 'admin' %}
+      <button class="ui-btn ghost sm" data-confirm="{{ "Take the admin role from " ~ person.name ~ "? They keep their professor's space and the parts you give them." if person.professor_id else 'Make ' ~ person.name ~ ' a team member with chosen access?' }}">{{ 'No longer an admin (keeps their classes)' if person.professor_id else 'Make a team member' }}</button>
+      {% else %}
+      <button class="ui-btn ghost sm" data-confirm="{{ 'Make ' ~ person.name ~ ' an admin too? They will see and change everything, and keep their classes.' if person.professor_id else 'Make ' ~ person.name ~ ' an admin? They will see and change everything.' }}">{{ 'Make an admin too (keeps their classes)' if person.professor_id else 'Make an admin' }}</button>
+      {% endif %}</form>
     {% endif %}
     <form method="post" action="/settings/team/{{ person.id }}/password"><input type="password" name="password" placeholder="New password" aria-label="New password" autocomplete="new-password" minlength="8" required><button class="ui-btn ghost sm">Set password</button></form>
     <form method="post" action="/settings/team/{{ person.id }}/active"><button class="ui-btn ghost sm {{ 'danger' if person.is_active }}">{{ 'Stop their access' if person.is_active else 'Let them sign in again' }}</button></form>
@@ -292,9 +322,17 @@
       {% if free_professors %}<label><input type="radio" name="role" value="professor" data-new-role> Professor: their classes and their messages</label>{% endif %}
     </div>
     {% if free_professors %}
-    <div class="mt-2" id="new-prof" hidden>
+    <div class="mt-2 d-flex gap-3 flex-wrap align-items-center" id="new-prof" hidden>
       <select class="form-select" name="professor_id" aria-label="Which professor" style="max-width:360px;">
         {% for professor in free_professors %}<option value="{{ professor.id }}">{{ professor.name }}{% if professor.email %} · {{ professor.email }}{% endif %}</option>{% endfor %}
+      </select>
+      <label style="font-size:.86rem;"><input type="checkbox" name="also_parts" value="1" data-new-parts> Also give them parts of the application (below)</label>
+    </div>
+    <div class="mt-2 d-flex gap-2 flex-wrap align-items-center" id="new-teach" style="font-size:.86rem;">
+      <i class="bi bi-easel2" style="color:#6d28d9;"></i><span>They also teach:</span>
+      <select class="form-select form-select-sm" name="teaches_id" aria-label="They also teach" style="max-width:300px;">
+        <option value="">No</option>
+        {% for professor in free_professors %}<option value="{{ professor.id }}">{{ professor.name }}</option>{% endfor %}
       </select>
     </div>
     {% endif %}
@@ -317,12 +355,17 @@
   </form>
 </section>
 <script>
-  document.querySelectorAll("[data-new-role]").forEach(radio => radio.addEventListener("change", () => {
+  // A team member chooses parts; a professor too when "Also give them parts" is ticked; a team member or an admin may also teach.
+  const showNew = () => {
     const role = document.querySelector("[data-new-role]:checked").value;
-    document.getElementById("new-perms").hidden = role !== "staff";
-    document.getElementById("new-rights").hidden = role !== "staff";
-    document.getElementById("new-all").hidden = role !== "staff";
+    const also = document.querySelector("[data-new-parts]");
+    const parts = role === "staff" || (role === "professor" && also && also.checked);
+    document.getElementById("new-perms").hidden = !parts;
+    document.getElementById("new-rights").hidden = !parts;
+    document.getElementById("new-all").hidden = !parts;
     const prof = document.getElementById("new-prof"); if (prof) prof.hidden = role !== "professor";
-  }));
+    const teach = document.getElementById("new-teach"); if (teach) teach.hidden = role === "professor";
+  };
+  document.querySelectorAll("[data-new-role], [data-new-parts]").forEach(input => input.addEventListener("change", showNew));
 </script>
 {% endblock %}

@@ -51,6 +51,14 @@ def fix_for(db: Session, notification: Notification) -> dict | None:
         return registration_requests.fix(db, notification)
     if notification.category == "CLASS" and payload.get("class_id"):
         return _class_fix(db, payload["class_id"])
+    if notification.category == "COURSE_FILES_HELD" and payload.get("class_id"):
+        from app.services import course_requests
+
+        class_group = db.get(ClassGroup, payload["class_id"])
+        if class_group is not None and not course_requests.allowed(class_group):
+            return _post(f"Allow the files for {class_group.name}", f"/classes/{class_group.id}/course/files-allowed", fields={"on": "1"},
+                         confirm=f"Let the candidates of {class_group.name} receive the course files? The requests waiting go at once.")
+        return None
     if notification.category == "MODE_CHANGE":
         from app.services import mode_change
 

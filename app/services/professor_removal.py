@@ -92,8 +92,10 @@ def remove(db: Session, professor: Professor, handover: dict | None = None, who:
             if thread is not None:
                 thread.needs_admin = True
 
+    from app.services import access
+
     account = db.query(User).filter(User.professor_id == professor.id).first()
-    if account is not None:
+    if account is not None and not access.keep_other_roles(account):      # an account with another role stays, without the space
         db.query(UserSession).filter(UserSession.user_id == account.id).delete(synchronize_session=False)
         db.delete(account)
     db.query(TeamMessage).filter(TeamMessage.person == key).delete(synchronize_session=False)

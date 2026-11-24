@@ -33,6 +33,11 @@ class ProfessorAbsence(Base):
     response = Column(Text, nullable=True)                 # what the professor answered to the refusal
     responded_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, nullable=True, default=datetime.utcnow)
+    # Read from a message the professor wrote (services/absence_messages.py): how it came (email | whatsapp | sms | app;
+    # "form" when asked from their space), their own words, and that message in their conversation with the centre.
+    came_by = Column(String, nullable=True)
+    words = Column(Text, nullable=True)
+    team_message_id = Column(String, nullable=True)
     professor = relationship("Professor", back_populates="absences")
 
     @property

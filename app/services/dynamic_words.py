@@ -69,14 +69,23 @@ def phrases() -> list[tuple[str, re.Pattern, dict]]:
     return _compiled
 
 
-def _value(text: str, words: dict, lang: str = "fr") -> str:
-    """A value put in a sentence: translated when it is a fixed text of the interface (or a list of them)."""
+def _value(text: str, words: dict, lang: str = "fr", depth: int = 0) -> str:
+    """A value put in a sentence: translated when it is a fixed text of the interface (or a list of them), or itself one
+    of the hand-written sentences with values ("3 session(s), someone free for each: Sonia" inside a longer one)."""
     clean = text.strip()
     if clean in words:
         return words[clean]
     parts = [part.strip() for part in clean.split(",")]
     if len(parts) > 1 and all(part in words for part in parts):
         return ("، " if lang == "ar" else ", ").join(words[part] for part in parts)
+    if depth < 2 and len(clean) > 12:
+        for source, pattern, row in phrases():
+            if source == lang or not row.get(lang) or len(re.sub(r"\{\d+\}", "", row[source])) < 12:
+                continue
+            found = pattern.match(clean)
+            if found is not None:
+                values = found.groupdict()
+                return re.sub(r"\{(\d+)\}", lambda match: _value(values.get("v" + match.group(1), ""), words, lang, depth + 1), row[lang])
     return text
 
 

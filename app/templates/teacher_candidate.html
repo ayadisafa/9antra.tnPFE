@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% import "_ui_macros.html" as ui %}
+
+{% block title %}{{ name }} · 9antra{% endblock %}
+{% block page_title %}My candidates{% endblock %}
+{% block live_topics %}classes,candidates{% endblock %}
+
+{% block extra_head %}
+{% include "_ui.html" %}
+<style>
+  .cf-head { display:flex; gap:16px; align-items:center; flex-wrap:wrap; margin-bottom:16px; }
+  .cf-head h2 { margin:0; font-size:1.35rem; font-weight:800; color:var(--ink-text); }
+  .cf-classes { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .cf-contact { display:flex; flex-wrap:wrap; gap:6px; margin-inline-start:auto; }
+  .cf-grid { display:grid; grid-template-columns:minmax(0, 1.4fr) minmax(0, 1fr); gap:16px; align-items:start; }
+  .cf-line { display:flex; gap:12px; align-items:flex-start; padding:10px 0; border-top:1px solid var(--border-color); }
+  .cf-line:first-of-type { border-top:0; }
+  .cf-day { width:44px; flex:none; text-align:center; border-radius:12px; background:#f4f1f9; color:#5b5670; padding:5px 0; line-height:1.1; }
+  .cf-day b { display:block; font-size:1rem; font-weight:800; } .cf-day span { font-size:.58rem; font-weight:800; text-transform:uppercase; letter-spacing:.05em; }
+  .cf-title { font-weight:800; font-size:.86rem; color:var(--ink-text); }
+  .cf-sub { font-size:.78rem; color:#5b5670; line-height:1.45; }
+  .cf-missed { margin:4px 0 0; padding-inline-start:18px; font-size:.78rem; color:#5b5670; }
+  .cf-topics { display:grid; gap:6px; margin-top:8px; }
+  .cf-topic { display:grid; grid-template-columns:minmax(0, 1fr) 120px; gap:10px; align-items:center; font-size:.8rem; }
+  .cf-bar { height:7px; border-radius:7px; background:#eee9f6; overflow:hidden; } .cf-bar span { display:block; height:100%; background:var(--primary-berry); border-radius:7px; }
+  .cf-checks { width:100%; font-size:.78rem; border-collapse:collapse; margin-top:8px; }
+  .cf-checks td { padding:6px 4px; border-top:1px solid var(--border-color); vertical-align:top; }
+  .cf-reading { margin:8px 0 0; padding-inline-start:18px; font-size:.8rem; color:#4a445e; }
+  .cf-figures { display:grid; grid-template-columns:repeat(auto-fit, minmax(110px, 1fr)); gap:8px; }
+  .cf-figure { background:#faf8fd; border-radius:12px; padding:9px 11px; }
+  .cf-figure b { display:block; font-size:1.15rem; font-weight:800; color:var(--ink-text); } .cf-figure span { font-size:.7rem; color:var(--muted); font-weight:700; }
+  .cf-words { font-size:.8rem; color:#4a445e; border-left:3px solid #e0d9ee; padding-left:10px; margin-top:6px; font-style:italic; }
+  .cf-kept { font-size:.78rem; color:#5b5670; background:#faf8fd; border-radius:14px; padding:10px 12px; margin-top:4px; }
+  @media (max-width: 1099px) { .cf-grid { grid-template-columns:1fr; } }
+  @media (max-width: 560px) { .cf-topic { grid-template-columns:1fr; } .cf-contact { margin-inline-start:0; } }
+</style>
+{% endblock %}
+
+{% block content %}
+{% include "_flash.html" %}
+<a class="ui-link mb-2 d-inline-block" href="/teacher/candidates"><i class="bi bi-arrow-left"></i> My candidates</a>
+
+<div class="cf-head">
+  {{ ui.avatar(name, 62) }}
+  <div style="min-width:0;">
+    <h2 data-no-i18n>{{ name }}</h2>
+    <div class="cf-classes">{% for item in classes %}<a class="ui-chip brand" href="/classes/{{ item.id }}/attendance" style="text-decoration:none;" data-no-i18n>{{ item.name }}</a>{% endfor %}</div>
+  </div>
+  {% if parts.contact %}
+  <div class="cf-contact">
+    {% if parts.contact.email %}<a class="ui-btn sm" href="mailto:{{ parts.contact.email }}"><i class="bi bi-envelope"></i><span data-no-i18n>{{ parts.contact.email }}</span></a>{% endif %}
+    {% if parts.contact.phone %}<a class="ui-btn sm" href="tel:{{ candidate.phone }}"><i class="bi bi-telephone"></i><span data-no-i18n>{{ parts.contact.phone }}</span></a>{% endif %}
+    {% if parts.contact.whatsapp %}<a class="ui-btn sm" href="{{ parts.contact.whatsapp }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i>WhatsApp</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<div class="cf-grid">
+  <div>
+    {% if 'weekly' in parts %}
+    <section class="ui-card mb-3" id="weekly">
+      <div class="ui-card-head"><div><div class="ui-card-title"><i class="bi bi-patch-check"></i>Weekly questions</div>
+        <div class="ui-card-sub">Their answers to the questions sent after each week of your class.</div></div>
+        {% if parts.weekly.average is not none %}{{ ui.level_chip(parts.weekly.level, parts.weekly.average) }}{% endif %}</div>
+      {% for week in parts.weekly.weeks %}
+      <div class="cf-line">
+        <div class="cf-day"><b>{{ week.week }}</b><span>Week</span></div>
+        <div class="flex-grow-1" style="min-width:0;">
+          <div class="cf-title" data-no-i18n>{{ week.class_name }}</div>
+          {% if week.done %}{% if week.missed %}<div class="cf-sub">Missed:</div><ul class="cf-missed">{% for question in week.missed[:4] %}<li data-no-i18n>{{ question }}</li>{% endfor %}</ul>
+          {% else %}<div class="cf-sub">Every question right.</div>{% endif %}
+          {% elif week.sent %}<div class="cf-sub">Questions received, not answered yet.</div>
+          {% else %}<div class="cf-sub">The email with the questions was not delivered.</div>{% endif %}
+        </div>
+        {% if week.done %}{{ ui.level_chip(week.level, week.score) }}{% elif week.sent %}<span class="ui-chip muted">Waiting</span>{% endif %}
+      </div>
+      {% else %}
+      <div class="ui-empty py-3"><i class="bi bi-patch-question"></i>No weekly questions yet.</div>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    {% if 'level' in parts %}
+    <section class="ui-card mb-3" id="level">
+      <div class="ui-card-head"><div><div class="ui-card-title"><i class="bi bi-signpost-split"></i>Level check</div>
+        <div class="ui-card-sub">Where they started from, before the first session.</div></div></div>
+      {% for check in parts.level %}
+      <div class="cf-line" style="display:block;">
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+          <span class="cf-title" data-no-i18n>{{ check.program }}</span>
+          {% if check.result %}<span class="ui-chip {{ check.result.info.tone }}">{{ check.result.info.label }}</span>
+          {% elif check.state == 'sent' %}<span class="ui-chip info">Sent, not answered yet</span>
+          {% else %}<span class="ui-chip muted">Not sent yet</span>{% endif %}
+        </div>
+        {% if check.result %}
+        <div class="cf-sub mt-1">{{ check.result.info.meaning }}{% if check.result.checks and check.result.checks.asked %} · {{ check.result.checks.right }} of {{ check.result.checks.asked }} check questions right{% endif %}</div>
+        {% if check.detail %}
+        {% if check.detail.reading %}<ul class="cf-reading">{% for line in check.detail.reading %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
+        {% if check.detail.topics %}
+        <div class="cf-topics">{% for topic in check.detail.topics %}
+          <div class="cf-topic"><span data-no-i18n>{{ topic.title }}</span><span title="{{ topic.said }}"><span class="cf-bar"><span style="width:{{ (topic.value + 1) * 25 }}%;"></span></span></span></div>
+        {% endfor %}</div>
+        {% endif %}
+        {% if check.detail.you %}<div class="mt-2">{% for item in check.detail.you %}<div class="cf-sub"><b data-no-i18n>{{ item.question }}</b> <span data-no-i18n>{{ item.answer }}</span></div>{% endfor %}</div>{% endif %}
+        {% if check.detail.checks %}
+        <table class="cf-checks"><tbody>{% for item in check.detail.checks %}
+          <tr><td><span class="ui-chip {{ 'ok' if item.state == 'right' else 'bad' if item.state == 'wrong' else 'muted' }}">{{ 'Right' if item.state == 'right' else 'Wrong' if item.state == 'wrong' else "Doesn't know yet" }}</span></td>
+              <td data-no-i18n>{{ item.question }}{% if item.state == 'wrong' %}<div class="cf-sub">→ {{ item.given }} · {{ item.right }}</div>{% endif %}</td></tr>
+        {% endfor %}</tbody></table>
+        {% endif %}
+        {% endif %}
+        {% endif %}
+      </div>
+      {% else %}
+      <div class="ui-empty py-3"><i class="bi bi-signpost-split"></i>No level check for them yet.</div>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    {% if 'feelings' in parts %}
+    <section class="ui-card mb-3" id="feelings">
+      <div class="ui-card-head"><div><div class="ui-card-title"><i class="bi bi-emoji-smile"></i>How the weeks went for them</div>
+        <div class="ui-card-sub">What they said with their weekly answers.</div></div>
+        {% if parts.feelings.mood_average %}<span class="ui-chip {{ 'ok' if parts.feelings.mood_average >= 3.5 else ('bad' if parts.feelings.mood_average < 2.5 else 'warn') }}">{{ parts.feelings.mood_average }} out of 5</span>{% endif %}</div>
+      {% for week in parts.feelings.weeks | reverse %}
+      {% set insight = week.insight %}
+      <div class="cf-line">
+        <div class="cf-day" style="font-size:1.3rem; display:grid; place-items:center;">{{ insight.mood_view.emoji if insight.mood_view else '·' }}</div>
+        <div style="min-width:0;">
+          <div class="cf-title">Week {{ week.week }}</div>
+          <div class="cf-sub">{{ insight.summary }}</div>
+          {% if insight.words %}<div class="cf-words" data-no-i18n>“{{ insight.words }}”</div>{% endif %}
+        </div>
+      </div>
+      {% else %}
+      <div class="ui-empty py-3"><i class="bi bi-emoji-neutral"></i>Nothing yet.</div>
+      {% endfor %}
+    </section>
+    {% endif %}
+  </div>
+
+  <div>
+    {% if 'presence' in parts %}
+    <section class="ui-card mb-3" id="presence">
+      <div class="ui-card-head"><div class="ui-card-title"><i class="bi bi-person-check"></i>Presence</div></div>
+      <div class="cf-figures">
+        <div class="cf-figure"><b>{{ (parts.presence.rate ~ '%') if parts.presence.rate is not none else '—' }}</b><span>Attendance</span></div>
+        <div class="cf-figure"><b>{{ parts.presence.absent }}</b><span>Absent</span></div>
+        <div class="cf-figure"><b>{{ parts.presence.late }}</b><span>Late</span></div>
+        <div class="cf-figure"><b>{{ parts.presence.marked }}</b><span>Sessions marked</span></div>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if 'engagement' in parts %}
+    <section class="ui-card mb-3" id="engagement">
+      <div class="ui-card-head"><div><div class="ui-card-title"><i class="bi bi-activity"></i>Engagement</div>
+        <div class="ui-card-sub">Counted from what the application measured.</div></div>
+        {% if parts.engagement.score is not none %}<span class="ui-chip {{ parts.engagement.tone }}">{{ parts.engagement.score }}/100</span>{% endif %}</div>
+      <div class="cf-title">{{ parts.engagement.headline }}</div>
+      {% if parts.engagement.traits %}<ul class="cf-reading">{% for trait in parts.engagement.traits %}<li><b>{{ trait.label }}.</b> {{ trait.why }}</li>{% endfor %}</ul>{% endif %}
+    </section>
+    {% endif %}
+
+    {% if 'background' in parts %}
+    <section class="ui-card mb-3" id="background">
+      <div class="ui-card-head"><div class="ui-card-title"><i class="bi bi-mortarboard"></i>Studies and city</div></div>
+      <div class="cf-sub"><b>Studies:</b> <span data-no-i18n>{{ parts.background.university or '—' }}</span></div>
+      <div class="cf-sub"><b>City:</b> <span data-no-i18n>{{ parts.background.city or '—' }}</span></div>
+    </section>
+    {% endif %}
+
+    {% if 'payment' in parts %}
+    <section class="ui-card mb-3" id="payment">
+      <div class="ui-card-head"><div><div class="ui-card-title"><i class="bi bi-wallet2"></i>Payment</div>
+        <div class="ui-card-sub">Only whether they are up to date: the amounts stay with the admin.</div></div></div>
+      {% for item in parts.payment %}
+      <div class="d-flex gap-2 align-items-center mb-1"><span data-no-i18n class="cf-sub">{{ item.class.name if item.class else '' }}</span>
+        <span class="ui-chip {{ 'ok' if item.up_to_date else 'bad' }} ms-auto">{{ 'Up to date' if item.up_to_date else 'Not up to date' }}</span></div>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    {% if 'notes' in parts %}
+    <section class="ui-card mb-3" id="notes">
+      <div class="ui-card-head"><div class="ui-card-title"><i class="bi bi-journal-text"></i>The admin's notes</div></div>
+      {% if parts.notes %}<div class="cf-sub" style="white-space:pre-wrap;" data-no-i18n>{{ parts.notes }}</div>{% else %}<div class="cf-sub">No note.</div>{% endif %}
+    </section>
+    {% endif %}
+
+    {% if hidden %}
+    <div class="cf-kept"><i class="bi bi-lock"></i> <b>Kept by the admin:</b>
+      <div class="d-flex flex-wrap gap-1 mt-1">{% for part in hidden %}<span class="ui-chip muted">{{ part }}</span>{% endfor %}</div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

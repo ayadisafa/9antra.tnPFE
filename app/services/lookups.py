@@ -950,13 +950,17 @@ def _rules(db: Session) -> dict:
         "Before each online session, each online candidate receives their own link to it by email; on-site candidates do not need one.",
         "The level check is sent once the training is paid in full.",
         "Each week, questions about that week's lessons are sent; the answers are graded and the corrections sent back.",
-        "The files of each week's course are sent once the professor adds them.",
-        "A question about the content of the course goes to the professor of the class, who answers.",
+        "The files of each week's course are sent when the candidate asks for them, once the admin has allowed the files for their class.",
+        "A question about the content of the course goes to the professor of the class, who answers, only while the class is running "
+        "(not before its first session, not after it ended).",
         "A refund, a cancellation or a complaint is always answered by the team, never by the assistant.",
         "To register: the registration form (its link is in the centre's facts), then pay; the payment reminder comes once, a day after registering.",
         "To pay: by the ways the centre wrote; then a photo or PDF of the receipt by email or WhatsApp, which the team confirms.",
         "Once paid in full: placed in a class at once (found or created), with an email saying which class and when it starts.",
-        "Questions about the subject taught go to the professor of their class, only once the training is paid in full; the professor answers by email.",
+        "Questions about the subject taught go to the professor of their class, only while their class is running; the professor answers by email.",
+        "To register in another program, a candidate writes it, naming the program: the team registers them, then the first month is paid.",
+        "A candidate who follows a class and pays for another program starts it in a class beginning some days after the first one ends; "
+        "in the first month of the program they follow, the email links to a calendar where they can stop after a month and start the new one sooner.",
         "At the end of the program, each candidate is asked their opinion once (stars, then a few words if they want).",
     ]}
 

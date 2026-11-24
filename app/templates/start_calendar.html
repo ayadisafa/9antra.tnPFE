@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Quand commencer · {{ app_name or '9antra' }}</title>
+  <style>
+    :root { --berry:#a42c67; --berry-dark:#8b2355; --berry-soft:#fdf2f7; --ink:#241a38; --muted:#77718c; --line:#ebe5f3; --mint:#15803d; --mint-soft:#e9f9ef; --sky:#2563eb; --sky-soft:#eef4ff; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif; background:#f6f3fb; color:var(--ink); line-height:1.5; }
+    .wrap { max-width:600px; margin:0 auto; padding:22px 16px 48px; }
+    .brand { font-weight:800; font-size:1.05rem; color:var(--berry); margin-bottom:18px; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:24px; padding:26px clamp(16px, 5vw, 30px); box-shadow:0 22px 44px -30px rgba(36,26,56,.35); animation:rise .35s ease both; }
+    @keyframes rise { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+    .center { text-align:center; }
+    .eyebrow { display:inline-block; font-size:.74rem; font-weight:700; color:var(--berry); background:var(--berry-soft); padding:4px 11px; border-radius:999px; }
+    h1 { font-size:1.35rem; line-height:1.25; margin:14px 0 6px; }
+    .lead { color:var(--muted); font-size:.95rem; margin:0; }
+    /* The months of the program they follow, side by side; the new program's start shown after the chosen one. */
+    .months { display:grid; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); gap:8px; margin:18px 0 6px; }
+    .month { border:1.5px solid var(--line); border-radius:14px; padding:9px 8px; text-align:center; font-size:.8rem; background:#faf8fd; transition:border-color .2s, background .2s; }
+    .month b { display:block; font-size:.92rem; } .month small { color:var(--muted); }
+    .month.past { opacity:.5; } .month.now { border-color:var(--berry); background:var(--berry-soft); }
+    .month.is-kept { border-color:#d9c2d1; } .month.is-dropped { opacity:.38; text-decoration:line-through; }
+    .legend { font-size:.78rem; color:var(--muted); margin-bottom:10px; }
+    .options { display:grid; gap:10px; margin-top:12px; }
+    .options form { margin:0; }
+    .option { width:100%; text-align:left; border:1.5px solid var(--line); background:#fff; border-radius:16px; padding:13px 15px; font:inherit; cursor:pointer; display:grid; gap:2px; transition:border-color .2s, transform .15s; }
+    .option:hover, .option:focus-visible { border-color:var(--berry); transform:translateY(-1px); outline:none; }
+    .option b { font-size:.98rem; } .option span { color:var(--muted); font-size:.86rem; }
+    .option.is-chosen { border-color:var(--mint); background:var(--mint-soft); }
+    .option .tag { justify-self:start; font-size:.72rem; font-weight:700; color:var(--mint); }
+    .said { margin-top:14px; background:var(--mint-soft); color:#14532d; border-radius:12px; padding:10px 12px; font-size:.9rem; }
+    .foot { text-align:center; color:var(--muted); font-size:.8rem; margin-top:22px; }
+    @media (prefers-reduced-motion: reduce) { .card { animation:none; } .option, .month { transition:none; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">{{ app_name or '9antra' }}</div>
+  {% if registration and done %}
+  <div class="card center">
+    <span class="eyebrow">C'est noté</span>
+    <h1>Merci {{ first }} !</h1>
+    {% if done.row.whole %}
+    <p class="lead">Vous suivez « {{ current_program }} » jusqu'au bout, puis « {{ program }} » commence le <b>{{ done_from }}</b>, dans la classe {{ done_class }}.</p>
+    {% else %}
+    <p class="lead">Vous suivez « {{ current_program }} » jusqu'au {{ done_until }} (mois {{ done.row.after }} sur {{ done.row.of }}) : rien de plus n'est à payer pour la suite. « {{ program }} » commence le <b>{{ done_from }}</b>, dans la classe {{ done_class }}.</p>
+    {% endif %}
+    <p class="lead" style="margin-top:10px;">Un email vous confirme sa date et ses horaires. Vous changez d'avis ? Revenez sur ce lien.</p>
+  </div>
+  {% elif registration and options %}
+  <div class="card">
+    <span class="eyebrow">Une formation à la fois</span>
+    <h1>Bonjour {{ first }}, quand voulez-vous commencer « {{ program }} » ?</h1>
+    <p class="lead">Vous suivez « {{ current_program }} », qui se règle mois par mois. Gardez-la jusqu'au bout, ou arrêtez-vous après un mois pour commencer « {{ program }} » plus tôt.</p>
+    <div class="months" id="months" aria-label="Les mois de {{ current_program }}">
+      {% for month in months %}
+      <div class="month {{ 'past' if month.past }} {{ 'now' if month.now }}" data-month="{{ month.number }}"><b>Mois {{ month.number }}</b><small>{{ month.label }}</small></div>
+      {% endfor %}
+    </div>
+    <div class="legend">Les mois de « {{ current_program }} »{% if running %} · vous êtes au mois {{ running }}{% endif %}</div>
+    <div class="options">
+      {% for option in options %}
+      <form method="post">
+        <input type="hidden" name="after" value="{{ option.after }}">
+        <button class="option {{ 'is-chosen' if option.chosen }}" data-after="{{ option.after }}">
+          {% if option.chosen %}<span class="tag">{{ 'Votre choix' if registration.start_choice else 'Votre place est gardée ici' }}</span>{% endif %}
+          {% if option.whole %}
+          <b>Je continue « {{ current_program }} » jusqu'au bout</b>
+          <span>Elle se termine le {{ option.until_label }} · « {{ program }} » commence en {{ option.from_month }} (le {{ option.from_label }})</span>
+          {% else %}
+          <b>Je m'arrête après le mois {{ option.after }}, et je commence en {{ option.from_month }}</b>
+          <span>« {{ current_program }} » jusqu'au {{ option.until_label }} · « {{ program }} » à partir du {{ option.from_label }}</span>
+          {% endif %}
+        </button>
+      </form>
+      {% endfor %}
+    </div>
+  </div>
+  {% else %}
+  <div class="card center">
+    <span class="eyebrow">Lien expiré</span>
+    <h1>Ce choix n'est plus ouvert</h1>
+    <p class="lead">Votre nouvelle classe a peut-être déjà commencé. Une question ? Répondez à notre dernier email, nous vous aidons.</p>
+  </div>
+  {% endif %}
+  <p class="foot">{{ app_name or '9antra' }} · ce lien est à vous seul(e).</p>
+</div>
+<script>
+(() => {
+  // Pointing at a choice shows, on the months above, which ones they keep and which they drop.
+  const months = [...document.querySelectorAll("#months .month")];
+  const show = after => months.forEach(box => {
+    const number = Number(box.dataset.month);
+    box.classList.toggle("is-kept", after !== null && number <= after);
+    box.classList.toggle("is-dropped", after !== null && number > after);
+  });
+  document.querySelectorAll(".option[data-after]").forEach(button => {
+    const after = Number(button.dataset.after);
+    button.addEventListener("mouseenter", () => show(after));
+    button.addEventListener("focus", () => show(after));
+    button.addEventListener("mouseleave", () => show(null));
+    button.addEventListener("blur", () => show(null));
+  });
+})();
+</script>
+</body>
+</html>

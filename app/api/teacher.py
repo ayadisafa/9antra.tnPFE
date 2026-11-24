@@ -29,6 +29,12 @@ def _my_professor(request: Request, db: Session) -> Professor | None:
     return db.get(Professor, user.professor_id) if user is not None and user.professor_id else None
 
 
+def _who_sees(db: Session, request: Request) -> dict:
+    from app.services import professor_sees
+
+    return professor_sees.on_class_pages(db, auth.current(request))
+
+
 # ------------------------------------------------------------------
 # My classes
 # ------------------------------------------------------------------
@@ -87,6 +93,43 @@ def my_space(request: Request, db: Session = Depends(get_db)):
             "error": request.query_params.get("error"),
         },
     )
+
+
+@router.get("/teacher/candidates", response_class=HTMLResponse)
+def my_candidates(request: Request, db: Session = Depends(get_db)):
+    """The candidates of their classes, with what the admin lets them see (services/professor_sees.py)."""
+    from app.services import professor_sees
+
+    professor = _my_professor(request, db)
+    if professor is None:
+        return RedirectResponse("/professors#sees", status_code=303)
+    sees = professor_sees.for_user(db, auth.current(request))
+    groups = professor_sees.my_candidates(db, professor.id, sees)
+    return templates.TemplateResponse(request=request, name="teacher_candidates.html", context={
+        "active_page": "teacher-candidates", "professor": professor, "groups": groups, "sees": sees,
+        "parts": professor_sees.PARTS, "may": (lambda part: sees is None or part in sees),
+        "total": sum(len(group["rows"]) for group in groups),
+    })
+
+
+@router.get("/teacher/candidates/{candidate_id}", response_class=HTMLResponse)
+def my_candidate(candidate_id: str, request: Request, db: Session = Depends(get_db)):
+    """One candidate of their classes: only the parts the admin opened to them."""
+    from app.models import Candidate
+    from app.services import professor_sees
+
+    professor = _my_professor(request, db)
+    if professor is None:
+        return RedirectResponse(f"/candidate/{candidate_id}", status_code=303)
+    candidate = db.get(Candidate, candidate_id)
+    if candidate is None or not professor_sees.registrations_of(db, professor.id, candidate_id):
+        raise HTTPException(status_code=404, detail="Not a candidate of your classes")
+    sees = professor_sees.for_user(db, auth.current(request))
+    file = professor_sees.candidate_file(db, professor.id, candidate, sees)
+    return templates.TemplateResponse(request=request, name="teacher_candidate.html", context={
+        "active_page": "teacher-candidates", "professor": professor, **file, "parts_all": professor_sees.PARTS,
+        "may": (lambda part: sees is None or part in sees),
+    })
 
 
 @router.get("/teacher/space", response_class=HTMLResponse)
@@ -173,7 +216,8 @@ def _writer_of(request: Request, db: Session, class_id: str) -> tuple[ClassGroup
     if group is None or user is None:
         raise HTTPException(status_code=404, detail="Class not found")
     if user.is_admin:
-        return group, user.name or "9antra"
+        mine = _my_professor(request, db)               # an admin who teaches this class signs as its professor
+        return group, mine.name if mine is not None and group.professor_id == mine.id else (user.name or "9antra")
     professor = _my_professor(request, db)
     if professor is None or group.professor_id != professor.id:
         raise HTTPException(status_code=403, detail="Only the professor of this class writes to it.")
@@ -187,7 +231,7 @@ def write_to_my_class(class_id: str, request: Request, subject: str = Form(""), 
     from app.services import reminders
 
     group, name = _writer_of(request, db, class_id)
-    back = "/teacher/space" if not auth.current(request).is_admin else (back if back.startswith("/professors/") else f"/classes/{class_id}")
+    back = "/teacher/space" if not auth.current(request).is_admin else (back if back.startswith(("/professors/", "/teacher")) else f"/classes/{class_id}")
     text = body.strip()
     if text and name and name not in text[-120:]:
         text += f"\n\n{name}"
@@ -342,6 +386,7 @@ def attendance_page(class_id: str, request: Request, db: Session = Depends(get_d
         name="attendance.html",
         context={
             "active_page": "teacher" if not auth.current(request) or auth.current(request).is_professor else "classes",
+            **_who_sees(db, request),
             "cls": class_group,
             "look": class_looks.look(class_group),
             "class_info": class_summary(class_group, now),
@@ -446,8 +491,8 @@ def _my_class(request: Request, db: Session, class_id: str) -> tuple[Professor |
     professor = _my_professor(request, db)
     class_group = db.get(ClassGroup, class_id)
     user = auth.current(request)
-    if class_group is None or (professor is None and not getattr(user, "is_admin", False)) or \
-            (professor is not None and class_group.professor_id != professor.id):
+    # The admin opens every class's (an admin who teaches too); a professor, their own.
+    if class_group is None or (not getattr(user, "is_admin", False) and (professor is None or class_group.professor_id != professor.id)):
         raise HTTPException(status_code=404, detail="Class not found")
     return professor, class_group
 

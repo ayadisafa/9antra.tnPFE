@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% import "_ui_macros.html" as ui %}
+
+{% block title %}My candidates · 9antra{% endblock %}
+{% block page_title %}My candidates{% endblock %}
+{% block live_topics %}classes,candidates,team:professor:{{ professor.id }}{% endblock %}
+
+{% block extra_head %}
+{% include "_ui.html" %}
+<style>
+  .mc-seen { display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:.78rem; color:#5b5670; background:#faf8fd; border-radius:14px; padding:10px 12px; margin-bottom:14px; }
+  .mc-seen b { color:var(--ink-text); }
+  .mc-class { margin-bottom:14px; }
+  .mc-row { display:grid; grid-template-columns:auto minmax(0, 1fr) auto; gap:12px; align-items:center; padding:11px 0; border-top:1px solid var(--border-color); text-decoration:none; color:inherit; }
+  .mc-row:first-of-type { border-top:0; }
+  .mc-row:hover .mc-name { color:var(--primary-berry); }
+  .mc-name { font-weight:800; font-size:.9rem; color:var(--ink-text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .mc-figures { display:flex; flex-wrap:wrap; gap:5px; justify-content:flex-end; }
+  @media (max-width: 640px) { .mc-row { grid-template-columns:auto minmax(0, 1fr); } .mc-figures { grid-column:1 / -1; justify-content:flex-start; } }
+  @media (prefers-reduced-motion: no-preference) { .mc-row { animation:mcIn .35s ease both; animation-delay:calc(var(--i, 0) * 30ms); } }
+  @keyframes mcIn { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:none; } }
+</style>
+{% endblock %}
+
+{% block content %}
+{% include "_flash.html" %}
+
+<div class="ui-head">
+  <div>
+    <h2>My candidates</h2>
+    <p>The candidates of your classes. Open one to see their file.</p>
+  </div>
+  <div class="ui-actions"><a class="ui-btn" href="/teacher"><i class="bi bi-collection-play"></i>My classes</a></div>
+</div>
+
+{% if sees is not none %}
+<div class="mc-seen" aria-label="What you see">
+  <i class="bi bi-eye"></i><b>What the admin opened to you:</b>
+  {% for part in parts if part.key in sees %}<span class="ui-chip ok"><i class="bi {{ part.icon }}"></i>{{ part.name }}</span>{% else %}<span class="ui-chip muted">Their names only</span>{% endfor %}
+</div>
+{% endif %}
+
+{% for group in groups %}
+<section class="ui-card mc-class" id="class-{{ group.class.id }}">
+  <div class="ui-card-head">
+    <div><div class="ui-card-title"><i class="bi bi-people"></i><span data-no-i18n>{{ group.class.name }}</span></div>
+      <div class="ui-card-sub">{{ group.rows | length }} candidate{{ 's' if group.rows | length != 1 }}{% if group.replacing %} · a class where you replace a colleague{% endif %}</div></div>
+    <a class="ui-link" href="/classes/{{ group.class.id }}/attendance">Presence sheet</a>
+  </div>
+  {% for row in group.rows %}
+  <a class="mc-row" href="/teacher/candidates/{{ row.candidate.id }}" style="--i:{{ loop.index0 }};">
+    {{ ui.avatar(row.name, 38) }}
+    <div style="min-width:0;"><div class="mc-name" data-no-i18n>{{ row.name }}</div></div>
+    <div class="mc-figures">
+      {% if may('level') %}{% if row.level %}<span class="ui-chip {{ row.level.info.tone }}" title="Level check"><i class="bi bi-signpost-split"></i>{{ row.level.info.label }}</span>{% else %}<span class="ui-chip muted" title="Level check"><i class="bi bi-signpost-split"></i>No level check yet</span>{% endif %}{% endif %}
+      {% if may('weekly') and row.weekly %}<span title="Weekly questions">{{ ui.level_chip(row.weekly.level, row.weekly.average) }}</span>{% endif %}
+      {% if may('presence') and row.presence and row.presence.rate is not none %}<span class="ui-chip {{ 'bad' if row.presence.rate < 60 else 'ok' }}" title="Presence"><i class="bi bi-person-check"></i>{{ row.presence.rate }}%</span>{% endif %}
+      {% if may('engagement') and row.engagement and row.engagement.score is not none %}<span class="ui-chip {{ row.engagement.tone }}" title="Engagement score"><i class="bi bi-activity"></i>{{ row.engagement.score }}/100</span>{% endif %}
+      <i class="bi bi-chevron-right text-muted"></i>
+    </div>
+  </a>
+  {% else %}
+  <div class="ui-empty py-3"><i class="bi bi-people"></i>No candidate in this class yet.</div>
+  {% endfor %}
+</section>
+{% else %}
+<div class="ui-empty"><i class="bi bi-collection-play"></i><strong>No class yet</strong>The admin gives you a class from the Classes page: its candidates then appear here.</div>
+{% endfor %}
+{% endblock %}

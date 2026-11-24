@@ -28,6 +28,8 @@ _ABSENT = r"absent|absence|presence|presences|attendance|present|ghayeb|ghaybin|
 _PEOPLE = r"mes candidats|my candidates|candidats?|students?|etudiants?|eleves?|apprenants?|liste|list|qui (est|sont)|who|talaba|المترشحين|الطلبة"
 _LEVEL = r"niveau|level|test de niveau|resultats?|results?|score|المستوى"
 _CONTENT = r"programme|program|contenu|content|semaine|week|module|chapitre|topic|sujet|cours|course|enseigne|teach|support|fichiers?|files?"
+# "my", said of one's own teaching ("mes classes", "my next session", "9smi", "حصتي").
+_MINE = r"\b(my|mes|mon|ma|mine|ta3i|mte3i|mta3i)\b|قسمي|حصتي|حصصي|متاعي"
 
 
 def _plain(text: str) -> str:
@@ -57,6 +59,13 @@ def suggestions(lang: str = "en") -> list[str]:
     return ["When is my next session?", "Who was absent?", "My candidates", "What do we cover this week?", "How do I add a file to the course?"]
 
 
+def about_my_teaching(message: str) -> bool:
+    """"My classes", "my next session", "who was absent in my class": a question about one's own teaching (for someone
+    who teaches and is also an admin or a team member: their own agent answers it)."""
+    text = _plain(message)
+    return _has(text, _MINE) and any(_has(text, words) for words in (_CLASSES, _NEXT, _ABSENT, _PEOPLE, _LEVEL))
+
+
 def answer(db: Session, message: str, history: list[dict] | None = None, *, user=None, lang: str | None = None) -> dict:
     """What a professor's assistant says. Always an answer (the guide when nothing else fits)."""
     spoken = _language(message, lang)
@@ -77,14 +86,22 @@ def _answer(db: Session, message: str, user, spoken: str) -> dict:
     classes = (db.query(ClassGroup).filter(ClassGroup.professor_id == professor_id).order_by(ClassGroup.name).all()
                if professor_id else [])
     mine = {group.id for group in classes}
+    if _has(text, _NOT_FOR_PROFESSORS) and getattr(user, "permissions", None) is not None:
+        # Given more than their space (payments, the inbox…): the guide answers for what they may do there.
+        found = howto.answer(db, message, user, lang=spoken)
+        found.setdefault("suggestions", suggestions(spoken)[:3])
+        return found
     if _has(text, _NOT_FOR_PROFESSORS):
         refused = "That is not in your assistant: payments, the centre's figures, the settings and the other classes stay with the admin. Write to the admin from your space if you need them."
         return _said(_t(refused),
                      sources=[_t("What a professor's assistant may read")], links=[("Your space", "/teacher")])
     # A candidate of their classes, by name (another candidate is not found at all: their names are not read).
     named = _candidate_in(db, text, mine)
+    from app.services import professor_sees
+
+    sees = professor_sees.for_user(db, user)            # what the admin opened to them about their candidates
     if named is not None:
-        return _candidate(db, named, mine)
+        return _candidate(db, named, mine, sees)
     if not classes and (_has(text, _CLASSES) or _has(text, _NEXT) or _has(text, _ABSENT) or _has(text, _PEOPLE)):
         return _said(_t("No class is given to you yet: the admin gives you one from the Classes page, and it appears in your space."),
                      sources=[_t("Your classes")], links=[("Your space", "/teacher")])
@@ -95,7 +112,7 @@ def _answer(db: Session, message: str, user, spoken: str) -> dict:
         if _has(text, _NEXT) and not _has(text, _CONTENT):
             return _next_sessions(db, classes)
         if _has(text, _LEVEL):
-            return _levels(db, classes)
+            return _levels(db, classes, sees)
         if _has(text, _PEOPLE):
             return _people(db, classes)
         if _has(text, _CLASSES):
@@ -210,7 +227,10 @@ def _people(db: Session, classes: list[ClassGroup]) -> dict:
     return _said("\n".join(lines), sources=[_t("Your classes")], links=[("Mark the attendance", f"/classes/{classes[0].id}/attendance")])
 
 
-def _levels(db: Session, classes: list[ClassGroup]) -> dict:
+def _levels(db: Session, classes: list[ClassGroup], sees=None) -> dict:
+    if sees is not None and "level" not in sees:
+        return _said(_t("The level checks of your candidates stay with the admin: ask them if you need one."),
+                     sources=[_t("What the admin opened to you")], links=[("My candidates", "/teacher/candidates")])
     lines = []
     for group in classes:
         for registration in db.query(Registration).filter(Registration.class_group_id == group.id).all():
@@ -222,28 +242,47 @@ def _levels(db: Session, classes: list[ClassGroup]) -> dict:
     if not lines:
         return _said(_t("No level check of your candidates has an answer yet."), sources=[_t("The level checks of your candidates")])
     return _said(_t("The level of your candidates, from their level check:") + "\n" + "\n".join(lines[:30]),
-                 sources=[_t("The level checks of your candidates")])
+                 sources=[_t("The level checks of your candidates")], links=[("My candidates", "/teacher/candidates")])
 
 
-def _candidate(db: Session, registration: Registration, class_ids: set[str]) -> dict:
+def _candidate(db: Session, registration: Registration, class_ids: set[str], sees=None) -> dict:
+    """One candidate of their classes: only what the admin opened to them (services/professor_sees.py)."""
+    from app.services import weekly_questions, whatsapp
+
+    may = (lambda part: True) if sees is None else (lambda part: part in sees)      # noqa: E731
     candidate = registration.candidate
     group = db.get(ClassGroup, registration.class_group_id)
-    rows = db.query(Attendance).filter(Attendance.registration_id == registration.id).all()
-    absent = sum(1 for row in rows if row.status == "absent")
-    late = sum(1 for row in rows if row.status == "late")
-    active = [row.participation for row in rows if row.participation]
-    quiz = (db.query(Quiz).filter(Quiz.registration_id == registration.id, Quiz.kind == "level")
-            .order_by(Quiz.prepared_at.desc()).first())
-    lines = [f"{candidate.full_name} · {group.name if group else ''}",
-             _t("Sessions marked: {0}; absent {1}, late {2}.", len(rows), absent, late)]
-    if active:
-        average = sum(active) / len(active)
-        lines.append(_t("Takes part: {0}.", _t("very active") if average >= 2.5 else _t("takes part") if average >= 1.5 else _t("quiet")))
-    if quiz is not None and getattr(quiz, "assessed_level", None):
-        lines.append(_t("Level check: {0}.", quiz.assessed_level))
-    lines.append(_t("Their contact details and payments stay with the admin."))
-    return _said("\n".join(lines), sources=[_t("The attendance of your classes"), _t("The level checks of your candidates")],
-                 links=[("Mark the attendance", f"/classes/{registration.class_group_id}/attendance")])
+    lines = [f"{candidate.full_name} · {group.name if group else ''}"]
+    sources = []
+    if may("presence"):
+        rows = db.query(Attendance).filter(Attendance.registration_id == registration.id).all()
+        absent = sum(1 for row in rows if row.status == "absent")
+        late = sum(1 for row in rows if row.status == "late")
+        active = [row.participation for row in rows if row.participation]
+        lines.append(_t("Sessions marked: {0}; absent {1}, late {2}.", len(rows), absent, late))
+        if active:
+            average = sum(active) / len(active)
+            lines.append(_t("Takes part: {0}.", _t("very active") if average >= 2.5 else _t("takes part") if average >= 1.5 else _t("quiet")))
+        sources.append(_t("The attendance of your classes"))
+    if may("level"):
+        quiz = (db.query(Quiz).filter(Quiz.registration_id == registration.id, Quiz.kind == "level")
+                .order_by(Quiz.prepared_at.desc()).first())
+        if quiz is not None and getattr(quiz, "assessed_level", None):
+            lines.append(_t("Level check: {0}.", quiz.assessed_level))
+        sources.append(_t("The level checks of your candidates"))
+    if may("weekly"):
+        weeks = [week for week in weekly_questions.candidate_weeks(db, candidate.id)["weeks"]
+                 if week["class_id"] == registration.class_group_id and week["done"]]
+        if weeks:
+            lines.append(_t("Weekly questions: {0}% on average over {1} week(s).",
+                            round(sum(week["score"] for week in weeks) / len(weeks)), len(weeks)))
+    if may("contact"):
+        lines.append(_t("Email: {0}.", candidate.email) + (" " + _t("Phone: {0}.", whatsapp.pretty(candidate.phone)) if candidate.phone else ""))
+    else:
+        lines.append(_t("Their contact details and payments stay with the admin."))
+    return _said("\n".join(lines), sources=sources or [_t("What the admin opened to you")],
+                 links=[("Their file", f"/teacher/candidates/{candidate.id}"),
+                        ("Mark the attendance", f"/classes/{registration.class_group_id}/attendance")])
 
 
 def _content(db: Session, message: str, classes: list[ClassGroup], spoken: str) -> dict | None:

@@ -236,6 +236,9 @@ def ensure_sqlite_compatibility():
             "month_token": "VARCHAR",
             "month_answer": "VARCHAR",
             "month_answer_at": "DATETIME",
+            "start_token": "VARCHAR",
+            "start_choice": "VARCHAR",
+            "start_chosen_at": "DATETIME",
         },
 
         "registration_biases": {
@@ -260,12 +263,18 @@ def ensure_sqlite_compatibility():
             "meeting_url": "VARCHAR",
             "link_asked_at": "DATETIME",
             "closed_note": "VARCHAR",
+            "files_to_candidates": "BOOLEAN DEFAULT 0",
+            "files_allowed_at": "DATETIME",
+            "files_allowed_by": "VARCHAR",
         },
 
         # Professors can be reached, and can be given a login.
         "professors": {
             "email": "VARCHAR",
             "phone": "VARCHAR",
+            "sees": "TEXT",
+            "available_from": "DATE",
+            "available_until": "DATE",
         },
         # An absence can last several days and be asked by the professor (services/absences.py).
         "professor_absences": {
@@ -279,6 +288,9 @@ def ensure_sqlite_compatibility():
             "response": "TEXT",
             "responded_at": "DATETIME",
             "created_at": "DATETIME",
+            "came_by": "VARCHAR",
+            "words": "TEXT",
+            "team_message_id": "VARCHAR",
         },
 
         # Each browser signed in is a session: which device, and when it was last used.
@@ -294,6 +306,8 @@ def ensure_sqlite_compatibility():
             "answered_at": "DATETIME",
             "reminded_at": "DATETIME",
             "admin_told_at": "DATETIME",
+            "absence_id": "VARCHAR",
+            "absence_state": "VARCHAR",
         },
         "user_sessions": {
             "device": "VARCHAR",
@@ -377,6 +391,7 @@ def ensure_sqlite_compatibility():
             "active_days": "TEXT",
             "absence_decision": "VARCHAR DEFAULT 'nobody'",
             "professor_program_requests": "BOOLEAN DEFAULT 0",
+            "professor_sees": "TEXT",
             "payment_reminder_after": "VARCHAR",
             "session_reminder_before": "VARCHAR",
             "session_link_before": "VARCHAR",
@@ -427,9 +442,8 @@ def ensure_sqlite_compatibility():
         },
         "admin_reminders": {"channel": "VARCHAR DEFAULT 'email'", "repeat": "VARCHAR DEFAULT 'once'", "until": "DATETIME",
                             "times": "INTEGER DEFAULT 0", "done_keys": "TEXT",
-                            "design": "TEXT", "hours_before": "INTEGER"},       # before each session: how many hours before
-
-        "admin_reminders": {"kind": "VARCHAR", "every": "VARCHAR", "offset": "VARCHAR"},
+                            "design": "TEXT", "hours_before": "INTEGER",        # before each session: how many hours before
+                            "kind": "VARCHAR", "every": "VARCHAR", "offset": "VARCHAR"},
         "candidate_emails": {
             "external_id": "VARCHAR",
             "delivery": "VARCHAR",

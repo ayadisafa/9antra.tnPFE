@@ -56,6 +56,30 @@
   .pf-access { margin:12px 18px 0; border-radius:12px; padding:8px 12px; font-size:.75rem; display:flex; gap:8px; align-items:center; }
   .pf-access.on { background:var(--mint-subtle); color:#0f5132; }
   .pf-access.off { background:#f4f1f9; color:#5b5670; }
+  .pf-access { flex-wrap:wrap; } .pf-access .ui-chip { font-size:.66rem; padding:2px 8px; }
+  .pf-roles { margin-inline-start:auto; display:inline-flex; gap:4px; align-items:center; font-weight:700; color:#6d28d9; text-decoration:none; }
+  .pf-roles:hover { text-decoration:underline; }
+  .pf-sees { text-decoration:none; color:inherit; } .pf-sees:hover b { text-decoration:underline; }
+
+  /* What professors see about their candidates: the parts for everyone, then each professor's. */
+  .sv-presets { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+  .sv-parts { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:8px; margin-bottom:12px; }
+  .sv-part { display:flex; gap:10px; align-items:flex-start; border:1px solid var(--border-color); border-radius:14px; padding:10px 12px; cursor:pointer; background:#fff; }
+  .sv-part:has(input:checked) { border-color:#c9bde6; background:#faf7ff; }
+  .sv-part input { margin-top:4px; }
+  .sv-part b { display:block; font-size:.84rem; color:var(--ink-text); }
+  .sv-part small { display:block; color:var(--muted); font-size:.74rem; line-height:1.35; }
+  .sv-ico { width:30px; height:30px; flex:0 0 30px; border-radius:10px; display:grid; place-items:center; background:#f4f1f9; color:#6d28d9; }
+  .sv-row { display:grid; grid-template-columns:minmax(180px, 230px) minmax(0, 1fr) auto; gap:10px; align-items:center; padding:10px 0; border-top:1px solid var(--border-color); }
+  .sv-who { display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; min-width:0; }
+  .sv-who b { font-size:.86rem; }
+  .sv-who select { max-width:200px; }
+  .sv-cells { display:flex; flex-wrap:wrap; gap:5px; }
+  .sv-cell { display:inline-flex; gap:5px; align-items:center; font-size:.74rem; border:1px solid var(--border-color); border-radius:999px; padding:3px 9px; cursor:pointer; background:#fff; }
+  .sv-cell:has(input:checked) { background:#f3efff; border-color:#d6cdf0; color:#4c1d95; }
+  .sv-cell:has(input:disabled) { opacity:.65; cursor:default; }
+  .sv-row:not(.is-own) .sv-cell input { display:none; }
+  @media (max-width: 760px) { .sv-row { grid-template-columns:minmax(0, 1fr); } }
   .pf-foot { display:flex; gap:6px; padding:14px 18px 16px; margin-top:auto; flex-wrap:wrap; }
   .pf-foot form { margin:0; }
   .pf-foot .pf-delete { margin-inline-start:auto; }
@@ -80,6 +104,16 @@
   .ab-who b { display:block; font-size:.92rem; color:var(--ink-text); }
   .ab-who small { display:block; font-size:.76rem; color:var(--muted); }
   .ab-said { margin-top:8px; font-size:.8rem; background:#fff7ed; color:#7c2d12; border-radius:12px; padding:8px 12px; }
+  /* A request read from a message: their words, and the days to correct when they were read wrong. */
+  .ab-read { margin-top:10px; border:1px dashed #d6cdea; border-radius:14px; padding:9px 12px; background:#faf8fe; }
+  .ab-read-head { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; font-size:.8rem; color:var(--ink-text); }
+  .ab-read-head .ui-link { margin-left:auto; font-size:.76rem; }
+  .ab-words { margin:7px 0 0; padding:6px 10px; border-left:3px solid #c9bde6; font-size:.82rem; font-style:italic; color:#4a445e; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .ab-fix { margin-top:7px; font-size:.8rem; }
+  .ab-fix summary { cursor:pointer; font-weight:700; color:var(--berry, #a42c67); list-style:none; }
+  .ab-fix summary::-webkit-details-marker { display:none; }
+  .ab-fix-form { display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; margin-top:8px; }
+  .ab-fix-form label { display:grid; gap:3px; font-size:.74rem; font-weight:700; color:var(--muted); min-width:120px; flex:1 1 120px; }
   .ab-sessions { margin:10px 0 0; display:grid; gap:6px; }
   .ab-session { display:grid; grid-template-columns:96px minmax(0, 1fr) auto; gap:10px; align-items:center; font-size:.8rem; padding:7px 10px; border-radius:12px; background:#faf8fd; }
   .ab-session .when { font-weight:800; color:var(--ink-text); font-size:.76rem; }
@@ -172,7 +206,47 @@
 
 {{ tabs.tabs("pf", [("people", "bi-person-video3", "Professors"), ("absences", "bi-calendar-x", "Absences"),
                     ("answers", "bi-patch-question", "Questions & answers"), ("coverage", "bi-diagram-3", "Who teaches what"),
-                    ("resources", "bi-journal-richtext", "Resources")]) }}
+                    ("sees", "bi-eye", "What they see"), ("resources", "bi-journal-richtext", "Resources")]) }}
+
+{# ================= What professors see about the candidates of their classes ================= #}
+<section id="sees" data-tab-of="pf" data-tab-panel="sees">
+  {{ tabs.intro("pf", "sees", "team", "What they see about their candidates", "Each professor sees the candidates of their own classes, never the others. Choose what they see about them: for every professor, then, if you want, one by one.") }}
+  <div class="ui-card mb-3">
+    <div class="ui-card-head"><div><div class="ui-card-title"><i class="bi bi-eye"></i>Every professor sees</div>
+      <div class="ui-card-sub">In “My candidates” and each candidate's file in their space, on the course page, on the presence sheet, and in what Yasmine tells them. An amount paid is never shown.</div></div>
+      <span class="ui-chip brand">{{ sees.everyone_label }}</span></div>
+    <form method="post" action="/professors/sees">
+      <div class="sv-presets" role="group" aria-label="Quick choices">
+        {% for preset in sees.presets %}<button class="ui-pill {{ 'is-active' if sees.preset == preset.key }}" name="preset" value="{{ preset.key }}">{{ preset.name }}</button>{% endfor %}
+      </div>
+      <div class="sv-parts">
+        {% for part in sees.parts %}
+        <label class="sv-part"><input type="checkbox" name="parts" value="{{ part.key }}" {{ 'checked' if part.key in sees.everyone }}>
+          <span class="sv-ico"><i class="bi {{ part.icon }}"></i></span><span><b>{{ part.name }}</b><small>{{ part.about }}</small></span></label>
+        {% endfor %}
+      </div>
+      <button class="ui-btn primary sm"><i class="bi bi-check2"></i>Save for every professor</button>
+    </form>
+  </div>
+  <div class="ui-card mb-3">
+    <div class="ui-card-head"><div><div class="ui-card-title"><i class="bi bi-person-video3"></i>One by one</div>
+      <div class="ui-card-sub">Give one professor more, or less, than every professor.</div></div></div>
+    {% for row in sees.rows %}
+    <form method="post" action="/professors/{{ row.professor.id }}/sees" class="sv-row {{ 'is-own' if row.own }}" id="sees-{{ row.professor.id }}" data-sv-row>
+      <div class="sv-who">{{ ui.avatar(row.professor.name, 34) }}<b data-no-i18n>{{ row.professor.name }}</b>
+        <select name="mode" class="form-select form-select-sm" data-sv-mode aria-label="What they see">
+          <option value="everyone" {{ 'selected' if not row.own }}>Like every professor</option>
+          <option value="own" {{ 'selected' if row.own }}>Their own choice</option></select></div>
+      <div class="sv-cells">
+        {% for part in sees.parts %}<label class="sv-cell"><input type="checkbox" name="parts" value="{{ part.key }}" {{ 'checked' if part.key in row.sees }} {{ 'disabled' if not row.own }}><i class="bi {{ part.icon }}"></i><span>{{ part.name }}</span></label>{% endfor %}
+      </div>
+      <button class="ui-btn sm"><i class="bi bi-check2"></i>Save</button>
+    </form>
+    {% else %}
+    <div class="ui-empty"><i class="bi bi-person-video3"></i><strong>No professor yet</strong></div>
+    {% endfor %}
+  </div>
+</section>
 
 {# ================= What candidates asked the professors, and their answers ================= #}
 <section class="ui-card mb-3" id="answers" data-tab-of="pf" data-tab-panel="answers">
@@ -214,6 +288,8 @@
         <div class="pf-line"><i class="bi bi-star-fill" style="color:#f5b301;"></i>{% if row.figures.stars %}<b>{{ row.figures.stars }}</b>/5 from {{ row.figures.rated }} review{{ 's' if row.figures.rated != 1 }}{% else %}<span class="text-muted">No rating from candidates yet</span>{% endif %}</div>
         <div class="pf-line"><i class="bi bi-envelope"></i>{% if person.email %}<a href="mailto:{{ person.email }}" data-no-i18n>{{ person.email }}</a>{% else %}<span class="text-muted">No email</span>{% endif %}</div>
         <div class="pf-line"><i class="bi bi-telephone"></i>{% if person.phone %}<a href="tel:{{ person.phone }}" data-no-i18n>{{ person.phone }}</a>{% else %}<span class="text-muted">No phone</span>{% endif %}</div>
+        {% set seeing = sees_by_id.get(person.id) %}
+        {% if seeing %}<a class="pf-line pf-sees" href="#sees-{{ person.id }}"><i class="bi bi-eye"></i><span>Sees about their candidates: <b>{{ seeing.label }}</b>{% if seeing.own %} · their own choice{% endif %}</span></a>{% endif %}
         {% if row.away %}<div class="pf-away">{% for item in row.away %}<a class="ui-chip {{ 'warn' if item.state == 'accepted' else 'bad' }}" href="/professors?absence={{ item.absence.id }}#absences" style="text-decoration:none;"><i class="bi bi-calendar-x"></i>{% if item.state != 'accepted' %}Asks {% else %}Away {% endif %}<span data-no-i18n>{{ item.period }}</span></a>{% endfor %}</div>{% endif %}
       </div>
       <div class="pf-stats">
@@ -231,6 +307,8 @@
       {% endif %}
       <div class="pf-access {{ 'on' if row.account and row.account.is_active else 'off' }}">
         {% if row.account and row.account.is_active %}<i class="bi bi-key-fill"></i><span>Signs in with <strong data-no-i18n>{{ row.account.email }}</strong>{% if row.account.last_login_at %} · last time {{ row.account.last_login_at.strftime('%d %b') }}{% else %} · never signed in yet{% endif %}</span>
+        {% for role in row.also %}<span class="ui-chip {{ 'brand' if role == 'Admin' else 'warn' }}" title="Their account has this role too">{{ role }}</span>{% endfor %}
+        {% if is_admin or (current_user.permissions and current_user.permissions.get('team') == 'edit') %}<a class="pf-roles" href="/settings/team#person-{{ row.account.id }}"><i class="bi bi-person-gear"></i><span>{{ 'Change their roles' if row.also else 'Give them more roles' }}</span></a>{% endif %}
         {% else %}<i class="bi bi-key"></i><span>No access yet: cannot sign in.</span>{% endif %}
       </div>
       <div class="pf-foot">
@@ -257,7 +335,7 @@
 {# ================= Absences ================= #}
 <section id="absences" data-tab-of="pf" data-tab-panel="absences">
   <div class="ab-how" aria-label="How an absence goes">
-    <div class="ab-step"><span class="ab-ico"><i class="bi bi-calendar-plus"></i></span><b>1. The professor asks</b>From their space: from a day to a day, the whole day or some hours, and why.</div>
+    <div class="ab-step"><span class="ab-ico"><i class="bi bi-calendar-plus"></i></span><b>1. The professor asks</b>From their space, or simply by writing it: by email, WhatsApp, SMS or a message in the application. The days are read in their words; a request read from a message always waits for you.</div>
     <div class="ab-step"><span class="ab-ico"><i class="bi bi-search"></i></span><b>2. Who could replace them?</b>For each session in that period: a professor who teaches its program, is not away, and has no class at those hours.</div>
     <div class="ab-step"><span class="ab-ico"><i class="bi bi-check2-circle"></i></span><b>3. {{ 'Accepted alone, or you decide' if absence_decision == 'nobody' else 'You decide' }}</b>{% if absence_decision == 'nobody' %}Someone free for every session: accepted, and they are asked. Nobody free for a session: it waits for you, here.{% else %}Every request waits for you, here.{% endif %} <a href="/settings#absence-decision" class="ui-link">Change</a></div>
   </div>
@@ -277,6 +355,26 @@
       {% else %}<span class="ui-chip muted">No session in that period</span>{% endif %}
     </div>
     {% if item.state == 'insists' and absence.response %}<div class="ab-said"><b>Their answer to your refusal:</b> <span data-no-i18n>{{ absence.response }}</span></div>{% endif %}
+    {% if item.from_message %}
+    <div class="ab-read">
+      <div class="ab-read-head"><i class="bi {{ {'email': 'bi-envelope', 'whatsapp': 'bi-whatsapp', 'sms': 'bi-phone', 'app': 'bi-chat-dots'}[absence.came_by] }}"></i>
+        <b>{{ {'email': 'Read in their email', 'whatsapp': 'Read in their WhatsApp message', 'sms': 'Read in their SMS', 'app': 'Read in their message in the application'}[absence.came_by] }}</b>
+        {% if absence.team_message_id %}<a class="ui-link" href="/inbox/team?person=professor:{{ item.professor.id }}">Their conversation</a>{% endif %}</div>
+      {% if absence.words %}<blockquote class="ab-words" data-no-i18n>{{ absence.words }}</blockquote>{% endif %}
+      <details class="ab-fix">
+        <summary><i class="bi bi-pencil"></i>Not these days? Correct them</summary>
+        <form method="post" action="/professors/absences/{{ absence.id }}/period" class="ab-fix-form" data-away-pair>
+          <input type="hidden" name="back" value="/professors?absence={{ absence.id }}#absences">
+          <label>First day<input type="date" name="absence_date" class="form-control form-control-sm" required min="{{ today.isoformat() }}" value="{{ absence.absence_date.isoformat() }}"></label>
+          <label>Last day<input type="date" name="end_date" class="form-control form-control-sm" min="{{ today.isoformat() }}" value="{{ absence.last_day.isoformat() }}"></label>
+          <label>From<input type="time" name="start_time" class="form-control form-control-sm" value="{{ absence.start_time.strftime('%H:%M') if absence.start_time else '' }}"></label>
+          <label>To<input type="time" name="end_time" class="form-control form-control-sm" value="{{ absence.end_time.strftime('%H:%M') if absence.end_time else '' }}"></label>
+          <button class="ui-btn sm"><i class="bi bi-check2"></i>Correct the days</button>
+          <div class="small text-muted w-100">Leave the hours empty for whole days. The sessions and who is free are looked at again.</div>
+        </form>
+      </details>
+    </div>
+    {% endif %}
     {% if item.check.sessions %}
     <div class="ab-sessions">
       {% for line in item.check.sessions %}
@@ -555,6 +653,17 @@
   // ---------- An absence asked about in the address opens in view ----------
   const opened = document.querySelector(".ab-card.is-open");
   if (opened) setTimeout(() => opened.scrollIntoView({ block: "center" }), 120);
+
+  // ---------- What one professor sees: their own choice opens the parts, "like every professor" closes them ----------
+  document.querySelectorAll("[data-sv-row]").forEach(row => {
+    const mode = row.querySelector("[data-sv-mode]");
+    const sync = () => {
+      const own = mode.value === "own";
+      row.classList.toggle("is-own", own);
+      row.querySelectorAll('input[name="parts"]').forEach(box => { box.disabled = !own; });
+    };
+    mode.addEventListener("change", sync);
+  });
 
   // ---------- One form to add or edit, one for access, one for absences, one to delete ----------
   document.addEventListener("click", event => {

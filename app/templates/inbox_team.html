@@ -57,6 +57,15 @@
   .tm-found { margin-top:8px; border:1px dashed #c7d2fe; background:#f5f7ff; border-radius:14px; padding:10px 12px; font-size:.8rem; }
   .tm-found b { color:#4338ca; font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; }
   .tm-found p { margin:4px 0 8px; white-space:pre-wrap; }
+  /* An absence read in their message: what was read, who is free, and the decision in one tap. */
+  .tm-absence { margin-top:8px; border:1px solid #fde68a; background:#fffbeb; border-radius:14px; padding:10px 12px; font-size:.8rem; }
+  .tm-absence.is-done { border-color:var(--border-color); background:#f8f7fb; }
+  .tm-absence-head { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .tm-absence-head b { color:#92400e; }
+  .tm-absence.is-done .tm-absence-head b { color:var(--ink-text); }
+  .tm-absence-line { margin-top:5px; color:#5b5670; }
+  .tm-absence-do { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:8px; }
+  .tm-absence-do form { margin:0; }
   .tm-empty { text-align:center; color:var(--muted); padding:40px 10px; font-size:.88rem; }
   .tm-empty i { font-size:2rem; color:var(--primary-berry); display:block; margin-bottom:8px; }
 
@@ -156,6 +165,31 @@
           </span>
           {% endfor %}
         </div>
+        {% elif item.absence_id and absence_views.get(item.absence_id) %}
+        {% set ab = absence_views[item.absence_id] %}
+        {% set deciding = ab.state in ('requested', 'insists') %}
+        <div class="tm-absence {{ '' if deciding else 'is-done' }}">
+          <div class="tm-absence-head"><i class="bi bi-calendar-x"></i><b>An absence read in this message</b>
+            <span class="ui-chip {{ 'warn' if deciding else 'ok' if ab.state == 'accepted' else 'muted' }}" data-no-i18n>{{ ab.period }}</span>
+            <span class="ui-chip {{ 'warn' if deciding else 'ok' if ab.state == 'accepted' else 'bad' if ab.state == 'refused' else 'muted' }}">{{ absence_states[ab.state] }}</span></div>
+          {% if ab.check %}
+          <div class="tm-absence-line">
+            {% if not ab.check.count %}No session in that period.
+            {% elif ab.check.nobody %}{{ ab.check.count }} session(s) · nobody free for {{ ab.check.nobody }}.
+            {% else %}{{ ab.check.count }} session(s) · free to replace them: <span data-no-i18n>{{ ab.free[:3] | join(', ') }}</span>.{% endif %}
+          </div>
+          {% endif %}
+          {% if deciding %}
+          <div class="tm-absence-do">
+            <form method="post" action="/professors/absences/{{ ab.absence.id }}/accept"><input type="hidden" name="back" value="/inbox/team?person=professor:{{ ab.professor.id }}"><button class="ui-btn primary sm"><i class="bi bi-check2"></i>Accept</button></form>
+            <form method="post" action="/professors/absences/{{ ab.absence.id }}/refuse"><input type="hidden" name="back" value="/inbox/team?person=professor:{{ ab.professor.id }}"><button class="ui-btn sm danger"><i class="bi bi-x-lg"></i>Refuse</button></form>
+            <a class="ui-link" href="/professors?absence={{ ab.absence.id }}#absences">Correct the days, or answer with a word</a>
+          </div>
+          {% endif %}
+        </div>
+        {% elif item.absence_state == 'asked_when' %}
+        <div class="tm-absence is-done"><div class="tm-absence-head"><i class="bi bi-question-circle"></i><b>An absence without a day</b></div>
+          <div class="tm-absence-line">They were asked which day; their answer is read for it.</div></div>
         {% elif item.suggestion and item is sameas last_in %}
         <div class="tm-found">
           <b><i class="bi bi-stars"></i> The assistant found an answer{{ " you taught" if item.suggestion_source == "taught" else " on the website" if item.suggestion_source == "website" else "" }}</b>

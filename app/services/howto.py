@@ -277,6 +277,8 @@ def _role(user) -> str:
 
 def _may(user, who, part) -> bool:
     role = _role(user)
+    if role == PROFESSOR and role not in who and getattr(user, "permissions", None) is not None:
+        role = STAFF                    # a professor given parts: the team's tasks of those parts too
     if role not in who:
         return False
     if role == STAFF and part:

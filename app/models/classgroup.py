@@ -113,6 +113,11 @@ class ClassGroup(Base):
     meeting_url = Column(String, nullable=True)        # the private meeting its professor gives before it starts (online, mixed)
     link_asked_at = Column(DateTime, nullable=True)    # when its professor was asked for that link
     closed_note = Column(String, nullable=True)        # ended early by itself, nobody left: when and why (services/empty_classes)
+    # The admin's switch at the top of the course page: its candidates receive the files of the course (asked by
+    # email, or attached by the professor to an answer) only once it is on (services/course_requests.allowed).
+    files_to_candidates = Column(Boolean, nullable=True, default=False)
+    files_allowed_at = Column(DateTime, nullable=True)
+    files_allowed_by = Column(String, nullable=True)
 
     created_at = Column(
         DateTime, 

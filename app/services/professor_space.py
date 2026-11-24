@@ -292,6 +292,7 @@ def cards(db: Session) -> list[dict]:
                       "specialties": [item.strip() for item in (professor.specialties or "").split(",") if item.strip()],
                       "classes": mine, "looks": {group.id: class_looks.look(group) for group in mine},
                       "account": accounts.get(professor.id), "availability": availability,
+                      "also": __import__("app.services.access", fromlist=["other_roles"]).other_roles(accounts.get(professor.id)),
                       "away": [{"absence": item, "state": absences.state(item), "period": absences.period_label(item)} for item in away[:3]],
                       "teaching": any(group.status == ClassStatus.ONGOING for group in mine)})
     found.sort(key=lambda item: (-item["bad"], -len(item["problems"]), item["professor"].name))

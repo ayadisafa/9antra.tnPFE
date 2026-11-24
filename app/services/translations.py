@@ -31,10 +31,11 @@ TARGETS = {"fr": "French", "ar": "Arabic"}
 BATCH = 25                      # texts translated for one language in one pass of the job
 TEMPLATES = Path("app/templates")
 # Pages written for candidates, already in French, and the emails: not part of the interface.
-_NOT_INTERFACE = ("level_check", "join", "opinion", "learn", "setup", "email", "quiz_take", "public", "session_rate", "certificate_check")
+_NOT_INTERFACE = ("level_check", "join", "opinion", "learn", "setup", "email", "quiz_take", "public", "session_rate", "certificate_check",
+                  "start_calendar")
 # Services whose sentences do not appear on the pages: what candidates receive (written in French), what the model is
 # asked, what the assistant answers in the language it is asked in. Every other service's sentences are collected.
-_SILENT = ("answer_sync", "background", "brand", "digest", "grand_tour", "summarize", "brief", "pictures", "lookups", "cloud_answer",
+_SILENT = ("absence_messages", "answer_sync", "background", "brand", "digest", "grand_tour", "summarize", "brief", "pictures", "lookups", "cloud_answer",
            "cloud_model", "cloud_reply", "catalogue_reader", "chatbot", "chatbot_actions", "chatbot_data", "chatbot_send",
            "chatbot_sources", "class_emails", "course_questions", "derja", "document_pdf", "email_account", "email_assistant",
            "email_composer", "email_files", "email_layout", "email_service", "email_templates", "email_threads", "embedding_service",
@@ -44,7 +45,9 @@ _SILENT = ("answer_sync", "background", "brand", "digest", "grand_tour", "summar
            "emotions", "finder", "derja", "howto_tn", "howto_examples", "meaning", "prospects", "course_requests", "dynamic_words", "program_match", "program_reader", "program_files", "password_reset", "social_tn", "small_talk",
            "navigate", "abilities", "conversation", "cards", "reminder_writer", "professor_space", "page_help", "phone_push", "phone_sms",
            # Shown in the page's language by themselves (hand-written French and Arabic, or _t), or written for candidates and models:
-           "test_book", "control_room", "discussion_help", "rewording", "enhancements", "faq", "faq_posts", "after_sessions", "certificates", "qr_codes")       # (the last ones: lists of words to recognise, not words to show)
+           "test_book", "control_room", "discussion_help", "rewording", "enhancements", "faq", "faq_posts", "after_sessions", "certificates", "qr_codes",
+           # What candidates are told of how things work, of their registration request, of the month their next program starts:
+           "how_it_works", "registration_requests", "next_start")       # (the last ones: lists of words to recognise, not words to show)
 # What the routes say back on the page (“Saved.”, “The class is full.”): the words given as these.
 _SAID = {"notice", "error", "detail", "message", "label", "title", "reply"}
 RETRY_TRIES = 4                 # a text the model could not translate is tried again, with an example, up to this

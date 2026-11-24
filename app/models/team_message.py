@@ -30,3 +30,8 @@ class TeamMessage(Base):
     answered_at = Column(DateTime, nullable=True)
     reminded_at = Column(DateTime, nullable=True)
     admin_told_at = Column(DateTime, nullable=True)
+    # A professor's message about an absence (services/absence_messages.py): the request it gave, and what was done:
+    # read (a request waits for the admin) | asked_when (no day said: they were asked which) | answered (their answer
+    # to a refusal) | taken_back (they will come after all).
+    absence_id = Column(String, nullable=True, index=True)
+    absence_state = Column(String, nullable=True)

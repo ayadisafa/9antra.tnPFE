@@ -132,8 +132,14 @@ delivered.clear()
 out = ea.ingest_inbound(db, sender=learner.email, subject="Support", body="Bonjour, pouvez-vous m'envoyer le support de la semaine 2 ? Merci",
                         message_id=f"<course-2-{datetime.utcnow().timestamp()}@example.com>")
 mail = [item for item in delivered if item["to"] == learner.email]
-check("sent at once, attached", out.get("status") in ("received", "stored") and mail and "cours-semaine-2.txt" in mail[-1]["files"]
-      and "semaine 2" in mail[-1]["text"], (out, mail[-1] if mail else None))
+check("until the admin allows the class's files, the request waits and the candidate is told so", out.get("status") in ("received", "stored")
+      and mail and not mail[-1]["files"] and "partagés quand l'équipe les ouvre" in mail[-1]["text"], (out, mail[-1] if mail else None))
+delivered.clear()
+admin.post(f"/classes/{group.id}/course/files-allowed", data={"on": "1", "week": "2"})
+db.expire_all()
+mail = [item for item in delivered if item["to"] == learner.email]
+check("sent at once, attached, as soon as the admin allows them", mail and "cours-semaine-2.txt" in mail[-1]["files"]
+      and "semaine 2" in mail[-1]["text"], mail[-1] if mail else None)
 
 # ---- E. Not there yet: their professor and the admin are asked; it goes by itself once added ----
 delivered.clear()

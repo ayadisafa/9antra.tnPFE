@@ -785,6 +785,12 @@
         <div class="cd-card-sub">{% if after.on.session_qr %}After each session, its candidates get a QR code to rate it: their stars show here.{% else %}Switch on “After each session: rate it (QR code)” in Reminders: each session's stars show here.{% endif %}
           <a href="/reminders#auto-session_qr">Reminders</a></div>
         {% endfor %}
+        {% if after.held %}
+        <form method="post" action="/classes/{{ cls.id }}/session-qr" class="m-0"
+              data-confirm="Send the rating QR code of the session of {{ after.held.session_date.strftime('%d/%m') }} now, to the candidates of {{ cls.name }} who were there?">
+          <button class="btn btn-sm btn-light border fw-semibold text-nowrap"><i class="bi bi-qr-code me-1"></i>Send the rating QR code of the last session now</button>
+        </form>
+        {% endif %}
       </div>
       <style>
         .cd-sess-rates { display:grid; gap:8px; }

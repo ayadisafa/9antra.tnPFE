@@ -122,10 +122,11 @@ COVERED = {"_price", "_start", "_duration", "_schedule", "_online", "_onsite", "
 
 def uncovered(text: str) -> list[str]:
     """The concepts a message asks that the facts do not answer (trainers, one's own payment, certificates, refunds…)."""
-    from app.services import derja, knowledge_service
+    from app.services import derja, how_it_works, knowledge_service
 
     tokens = knowledge_service.tokenize(f"{text} {derja.to_french(text or '')}")
-    return sorted(token for token in tokens if token.startswith("_") and token not in COVERED)
+    covered = COVERED | how_it_works.concepts(how_it_works.topics(text or ""))      # how things work, when it is asked
+    return sorted(token for token in tokens if token.startswith("_") and token not in covered)
 
 
 def _plain(text: str) -> str:
@@ -199,8 +200,11 @@ def reply_for(db: Session, text: str, lang: str | None = None, *, registered: bo
     from app.services import enrollment_service, program_documents, registration_form
     from app.services.settings_service import get_settings
 
+    from app.services import how_it_works
+
     wanted = asks(text)
-    if not wanted:
+    how = how_it_works.topics(text or "")              # how registering, paying, the placement or the course work
+    if not wanted and not how:
         return None
     lang = lang if lang in LANGS else language_of(text)
     say = _SAY[lang]
@@ -248,9 +252,11 @@ def reply_for(db: Session, text: str, lang: str | None = None, *, registered: bo
         lines.append(say["which"])
     if "location" in wanted:
         lines.append(say["where"].format(places=places) if places else say["where_unknown"])
+    if how:
+        lines.extend(how_it_works.paragraphs(db, how, lang))
     if not lines and "register" not in wanted:
         return None
-    if not registered or "register" in wanted:
+    if (not registered or "register" in wanted) and "registration" not in how:      # the steps already give the form's link
         lines.append(say["register"].format(link=registration_form.url(db)))
     settings = get_settings(db)
     phone = (getattr(settings, "centre_phone", None) or "").strip()
@@ -259,7 +265,8 @@ def reply_for(db: Session, text: str, lang: str | None = None, *, registered: bo
         lines.append(say["contact"].format(phone=phone or whatsapp, wa=say["wa"].format(wa=whatsapp) if phone and whatsapp and whatsapp != phone else ""))
     head = [] if registered else [say["hello_name"].format(name=name) if name else say["hello"]]
     tail = [] if registered or not signed else [say["sign"]]
-    return {"text": "\n\n".join(head + lines + tail), "lang": lang, "asks": sorted(wanted), "program_ids": [item.id for item in programs]}
+    return {"text": "\n\n".join(head + lines + tail), "lang": lang, "asks": sorted(wanted) + [f"how:{topic}" for topic in how],
+            "program_ids": [item.id for item in programs]}
 
 
 def answer_stranger(db: Session, *, channel: str, to: str, text: str, subject: str = "", name: str = "") -> dict | None:

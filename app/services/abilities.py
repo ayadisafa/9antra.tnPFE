@@ -178,8 +178,8 @@ def _for(user, who: str) -> bool:
     """Whether this person has that ability: admin-only ones, the team's, everyone's."""
     if user is None or getattr(user, "is_admin", False):
         return True
-    if getattr(user, "is_professor", False):
-        return who == "all"
+    if getattr(user, "is_professor", False) and getattr(user, "permissions", None) is None:
+        return who == "all"             # only a professor; one given parts has the team's abilities too
     return who in ("all", "staff")
 
 

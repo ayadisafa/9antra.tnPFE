@@ -42,7 +42,7 @@
     <h2>Hello {{ professor.name.split()[0] }}</h2>
     <p>Your classes. For each one you add the week's course and mark who was there.</p>
   </div>
-  <div class="ui-actions"><a class="ui-btn" href="/teacher/profile"><i class="bi bi-person-badge"></i>My profile</a></div>
+  <div class="ui-actions"><a class="ui-btn" href="/teacher/candidates"><i class="bi bi-people"></i>My candidates</a><a class="ui-btn" href="/teacher/profile"><i class="bi bi-person-badge"></i>My profile</a></div>
 </div>
 
 <div class="ui-stats mb-3" id="tc-stats" data-live-region>
@@ -81,6 +81,10 @@
         <a class="tc-big" href="/classes/{{ cls.id }}/attendance">
           <i class="bi bi-person-check"></i>
           <div><b>Presence</b><span>{{ card.presence.sessions_marked }} session{{ 's' if card.presence.sessions_marked != 1 }} marked</span></div>
+        </a>
+        <a class="tc-big" href="/teacher/candidates#class-{{ cls.id }}">
+          <i class="bi bi-people"></i>
+          <div><b>Candidates</b><span>Their level and their results</span></div>
         </a>
       </div>
     </article>

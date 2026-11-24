@@ -40,6 +40,7 @@ from app.api.website import router as website_router
 from app.api.opinion import router as opinion_router
 from app.api.replace import router as replace_router
 from app.api.month_choice import router as month_choice_router
+from app.api.next_start import router as next_start_router
 from app.api.after_sessions import router as after_sessions_router
 from app.api.system import router as system_router
 from app.api.control import router as control_router
@@ -212,6 +213,7 @@ app.include_router(course_router)
 app.include_router(website_router)
 app.include_router(opinion_router)
 app.include_router(month_choice_router)     # /month: a candidate says whether they continue with the next month
+app.include_router(next_start_router)       # /start: a second program, the month it starts chosen on a calendar
 app.include_router(after_sessions_router)   # /rate, /certificate: a session's rating, a certificate checked; a class's QR codes and certificates
 app.include_router(replace_router)          # /replace: a professor confirms they replace a colleague that day
 app.include_router(control_router)     # /system/control: the live map, tracking, ideas, what is new and how to test it

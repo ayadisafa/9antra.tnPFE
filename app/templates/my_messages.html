@@ -35,6 +35,9 @@
   .mm-ways { display:flex; flex-wrap:wrap; gap:6px 12px; font-size:.78rem; align-items:center; }
   .mm-ways > b { font-size:.74rem; color:var(--muted); }
   .mm-ways label { align-items:center; }
+  .mm-answer label.mm-file { flex-wrap:wrap; align-items:center; border:1px dashed var(--border-color); border-radius:12px; padding:7px 10px; color:var(--muted); }
+  .mm-file input { font-size:.76rem; max-width:100%; }
+  .mm-nofile { display:flex; gap:6px; align-items:center; font-size:.74rem; color:var(--muted); }
   .mm-empty i { font-size:2rem; color:var(--primary-berry); display:block; margin-bottom:8px; }
   .mm-write { border-top:1px solid var(--border-color); padding:12px 16px; display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; position:sticky; bottom:0; background:#fff; border-radius:0 0 20px 20px; }
   @media (max-width: 991px) { .mm-write { bottom:calc(76px + env(safe-area-inset-bottom, 0px)); } }
@@ -58,7 +61,7 @@
       {% set question_id = questions.get(item.batch) or questions.get(item.id) %}
       {% if question_id %}
       {% set help = helps.get(question_id) %}
-      <form class="mm-answer" method="post" action="/account/messages/question/{{ question_id }}/answer" id="q-{{ question_id }}">
+      <form class="mm-answer" method="post" action="/account/messages/question/{{ question_id }}/answer" id="q-{{ question_id }}" enctype="multipart/form-data">
         {% if help %}<div class="mm-who"><i class="bi bi-person"></i><span data-no-i18n>{{ help.candidate.full_name or help.candidate.email }}</span>{% if help.class %} · <span data-no-i18n>{{ help.class.name }}</span>{% endif %}{% if help.program %} · <span data-no-i18n>{{ help.program }}</span>{% endif %}</div>{% endif %}
         {% if help and help.alike %}
         <div class="mm-earlier" data-earlier>
@@ -77,6 +80,11 @@
         <div class="mm-ways"><b>It goes</b>
           {% for way in help.ways %}<label><input type="radio" name="ways" value="{{ way }}" {{ 'checked' if loop.first }}> {% if way == 'asked' %}the way they asked ({{ 'WhatsApp' if help.asked == 'whatsapp' else 'SMS' if help.asked == 'sms' else 'email' }}){% elif way == 'email' %}by email{% elif way == 'whatsapp' %}on WhatsApp{% else %}by email and on WhatsApp{% endif %}</label>{% endfor %}
         </div>
+        {% endif %}
+        {% if help and help.files_ok %}
+        <label class="mm-file"><i class="bi bi-paperclip"></i><span>Attach a file (PDF, picture, Word, PowerPoint): it goes by email</span><input type="file" name="files" multiple accept="{{ accept_files }}"></label>
+        {% elif help and help.class %}
+        <small class="mm-nofile"><i class="bi bi-lock"></i><span>Files to this class's candidates: not allowed by the admin yet.</span></small>
         {% endif %}
         <button class="ui-btn primary sm"><i class="bi bi-reply-fill"></i>Answer the candidate</button>
         <span class="mm-learnt"><i class="bi bi-eye"></i>The centre sees your answers to candidates.</span>

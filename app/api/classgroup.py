@@ -412,8 +412,13 @@ def give_professor_access(
 
 @router.post("/professors/{professor_id}/access/remove")
 def remove_professor_access(professor_id: str, db: Session = Depends(get_db)):
+    from app.services import access
+
     professor = _get_professor(db, professor_id)
     account = db.query(User).filter(User.professor_id == professor.id).first()
+    if account is not None and access.keep_other_roles(account):
+        db.commit()           # an admin, or someone given other parts: only the professor's space goes
+        return _redirect("/professors", notice=f"{professor.name} no longer has a professor's space; their other roles stay (Team and access).")
     if account is not None:
         db.delete(account)
         db.commit()

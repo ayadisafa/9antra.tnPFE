@@ -4,6 +4,10 @@ The admin sees and changes everything. A professor has their own space (see
 auth.professor_may_open). A team member ("staff") gets, for each part, one of:
 not shown, can look, can change. Looking is opening pages; changing is any
 form or button that writes. Managing the team itself stays with the admin.
+
+One account can hold more than one role: a professor can also be given parts, as
+a team member is (their own space stays theirs), or be an admin; a team member or
+an admin can also teach, when their account is linked to a professor.
 """
 from __future__ import annotations
 
@@ -65,12 +69,46 @@ def everything() -> dict[str, str]:
     return {**{key: "edit" for key, *_ in SECTIONS}, **{key: "edit" for key, *_ in RIGHTS}}
 
 
+def gives_any(permissions: dict | None) -> bool:
+    """Whether some part or some right is given: a professor's account with none of them is only a professor."""
+    return any(level in ("view", "edit") for level in (permissions or {}).values())
+
+
+def given(permissions: dict | None) -> list[dict]:
+    """The parts and the rights given, in order: [{"key", "name", "icon", "level"}] (for the cards and the chips)."""
+    permissions = permissions or {}
+    found = [{"key": key, "name": name, "icon": icon, "level": permissions.get(key)}
+             for key, name, icon, *_ in SECTIONS if permissions.get(key) in ("view", "edit")]
+    return found + [{"key": key, "name": name, "icon": icon, "level": "edit"} for key, name, icon, _ in RIGHTS if permissions.get(key) == "edit"]
+
+
+def other_roles(account) -> list[str]:
+    """What a professor's account is besides a professor: ["Admin"], ["Team member"] or nothing."""
+    if account is None:
+        return []
+    if account.role == "admin":
+        return ["Admin"]
+    return ["Team member"] if gives_any(clean(account.permissions)) else []
+
+
+def keep_other_roles(account) -> bool:
+    """A professor's space taken away (their access, or the professor removed): an account with another role stays, without
+    it (True); one that was only a professor's is for the caller to remove (False)."""
+    if not other_roles(account):
+        return False
+    account.professor_id = None
+    if account.role == "professor":
+        account.role = "staff"
+    return True
+
+
 def can_manage_team(user) -> bool:
     if user is None:
         return False
     if getattr(user, "is_admin", False):
         return True
-    return bool(getattr(user, "is_staff", False) and (getattr(user, "permissions", None) or {}).get("team") == "edit")
+    # A team member, or a professor who was also given the team.
+    return (getattr(user, "permissions", None) or {}).get("team") == "edit"
 
 
 def dump(value) -> str:

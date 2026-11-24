@@ -16,6 +16,9 @@ class Professor(Base):
     is_available = Column(Boolean, default=True, nullable=False)
     available_from = Column(Date, nullable=True)
     available_until = Column(Date, nullable=True)
+    # What they see about the candidates of their classes (services/professor_sees.py): a JSON list of parts, or empty
+    # to see what every professor sees.
+    sees = Column(Text, nullable=True)
     skills = relationship("Skill", secondary=professor_skills, back_populates="professors")
     availability_slots = relationship("ProfessorAvailability", back_populates="professor", cascade="all, delete-orphan")
     absences = relationship("ProfessorAbsence", back_populates="professor", cascade="all, delete-orphan")

@@ -283,6 +283,10 @@
 "(non cochée : la question porte sur son propre travail)",
 "(غير محددة: السؤال عن عمله الخاص)"
 ],
+"+ their own space": [
+"+ son propre espace",
+"+ فضاؤه الخاص"
+],
 ". A candidate who stops answering often stopped following.": [
 ". Un candidat qui arrête de répondre a souvent arrêté de suivre.",
 ". المترشح الذي يتوقف عن الإجابة غالبا ما توقف عن المتابعة."
@@ -446,6 +450,10 @@
 ". Payment and class assignment remain separate administrative steps.": [
 ". Le paiement et l'affectation à une classe restent des étapes administratives séparées.",
 ". يبقى الدفع والإسناد إلى قسم خطوتين إداريتين منفصلتين."
+],
+". Professor": [
+". Formateur",
+". المكوّن"
 ],
 ". Professors get their own access from the Professors page: each one then sees only their classes.": [
 ". Les formateurs reçoivent leur propre accès depuis la page Formateurs : chacun ne voit alors que ses classes.",
@@ -2419,6 +2427,18 @@
 "Tout le travail et toutes les connexions sont en ordre.",
 "كل الأعمال وكل الاتصالات على ما يرام."
 ],
+"Allow candidates to receive them": [
+"Autoriser les candidats à les recevoir",
+"اسمح للمترشحين بتلقيها"
+],
+"Allow the files for": [
+"Autoriser les fichiers pour",
+"اسمح بالملفات لـ"
+],
+"Allowed: the candidates who ask for the course files receive them, and the professor can attach files to answers.": [
+"Autorisé : les candidats qui demandent les fichiers du cours les reçoivent, et le formateur peut joindre des fichiers à ses réponses.",
+"تم السماح: يتلقى المترشحون الذين يطلبون ملفات الدرس، ويمكن للمكوّن إرفاق ملفات بإجاباته."
+],
 "Alone when it is sure": [
 "Seul quand il est sûr",
 "وحده عندما يكون متأكدا"
@@ -2474,6 +2494,14 @@
 "Also apply the start rule and reminder days to the": [
 "Appliquer aussi la règle de démarrage et les jours de rappel aux",
 "تطبيق قاعدة البدء وأيام التذكير أيضا على"
+],
+"Also give them parts of the application (below)": [
+"Lui donner aussi des parties de l'application (ci-dessous)",
+"أعطه أيضا أجزاء من التطبيق (أدناه)"
+],
+"Also given to you": [
+"Aussi ouvert pour vous",
+"مفتوح لك أيضا"
 ],
 "Also on": [
 "Aussi le",
@@ -2550,6 +2578,14 @@
 "An Android phone with a SIM sends and receives the SMS, from its own number, with the free app": [
 "Un téléphone Android avec une carte SIM envoie et reçoit les SMS, depuis son propre numéro, avec l'application gratuite",
 "هاتف Android بشريحة SIM يرسل ويستقبل الـSMS، من رقمه الخاص، بالتطبيق المجاني"
+],
+"An absence read in this message": [
+"Une absence lue dans ce message",
+"غياب قُرئ في هذه الرسالة"
+],
+"An absence without a day": [
+"Une absence sans jour",
+"غياب دون يوم"
 ],
 "An absence without a replacement, presence sheets not filled, questions waiting, a meeting link missing, low reviews: each one opens the place to solve it.": [
 "Une absence sans remplaçant, des feuilles de présence non remplies, des questions en attente, un lien de réunion manquant, des avis faibles : chaque ligne ouvre l'endroit où le régler.",
@@ -3211,6 +3247,10 @@
 "Demandez à vous absenter un jour ou une période. Quand un collègue qui l'enseigne est libre pour chacune de vos séances, c'est accepté tout de suite et il est sollicité pour vous remplacer ; sinon l'administration vous répond ici, par email et dans vos messages.",
 "اطلب الغياب يوما أو فترة. إذا كان زميل يدرّسه متاحا لكل حصة من حصصك، يُقبل فورا ويُطلب منه تعويضك؛ وإلا تجيبك الإدارة هنا وعبر البريد الإلكتروني وفي رسائلك."
 ],
+"Ask to be away for a day or a period. When a colleague who teaches it is free for each of your sessions, it is accepted at once and they are asked to replace you; otherwise the admin answers you here, by email and in your messages. You can also simply write it to the centre (email, WhatsApp, SMS or Messages): the days are read in your words and the admin answers.": [
+"Demandez à être absent un jour ou une période. Quand un collègue qui l'enseigne est libre pour chacune de vos séances, c'est accepté tout de suite et on lui demande de vous remplacer ; sinon l'administrateur vous répond ici, par email et dans vos messages. Vous pouvez aussi simplement l'écrire au centre (email, WhatsApp, SMS ou Messages) : les jours sont lus dans vos mots et l'administrateur répond.",
+"اطلب الغياب ليوم أو لفترة. إذا كان زميل يدرّس المادة متاحا لكل حصصك، يُقبل الطلب فورا ويُطلب منه تعويضك؛ وإلا يجيبك المدير هنا وبالبريد وفي رسائلك. يمكنك أيضا أن تكتبه ببساطة للمركز (بريد، واتساب، رسالة قصيرة أو الرسائل): تُقرأ الأيام من كلماتك ويجيبك المدير."
+],
 "Ask to teach a program": [
 "Demander à enseigner une formation",
 "طلب تدريس برنامج"
@@ -3418,6 +3458,10 @@
 "Attach a file": [
 "Joindre un fichier",
 "إرفاق ملف"
+],
+"Attach a file (PDF, picture, Word, PowerPoint): it goes by email": [
+"Joindre un fichier (PDF, image, Word, PowerPoint) : il part par email",
+"أرفق ملفا (PDF، صورة، Word، PowerPoint): يُرسل بالبريد"
 ],
 "Attach files": [
 "Joindre des fichiers",
@@ -4119,6 +4163,14 @@
 "Les candidats ne voient jamais cette adresse : chacun reçoit son propre lien, qui le laisse entrer 30 minutes avant la séance et note son arrivée.",
 "لا يرى المترشحون هذا العنوان أبدا: يحصل كل واحد على رابطه الخاص، الذي يسمح له بالدخول قبل 30 دقيقة من الحصة ويسجّل وقت وصوله."
 ],
+"Candidates receive the course files": [
+"Les candidats reçoivent les fichiers du cours",
+"يتلقى المترشحون ملفات الدرس"
+],
+"Candidates receive them only once the admin allows it.": [
+"Les candidats ne les reçoivent qu'une fois que l'administrateur l'autorise.",
+"لا يتلقاها المترشحون إلا بعد أن يسمح المدير بذلك."
+],
 "Candidates see your name in the emails about their class.": [
 "Les candidats voient votre nom dans les emails concernant leur classe.",
 "يرى المترشحون اسمك في الرسائل الخاصة بقسمهم."
@@ -4394,6 +4446,10 @@
 "Change their details": [
 "Modifier ses informations",
 "تعديل معلوماته"
+],
+"Change their roles": [
+"Changer ses rôles",
+"غيّر أدواره"
 ],
 "Change view": [
 "Changer de vue",
@@ -5567,6 +5623,14 @@
 "La corriger : écrivez la bonne réponse, l'assistant l'apprend",
 "صحّحها: اكتب الإجابة الصحيحة، يتعلّمها المساعد"
 ],
+"Correct the days": [
+"Corriger les jours",
+"صحّح الأيام"
+],
+"Correct the days, or answer with a word": [
+"Corriger les jours, ou répondre avec un mot",
+"صحّح الأيام، أو أجب بكلمة"
+],
 "Correct the questions together": [
 "Corriger les questions ensemble",
 "تصحيح الأسئلة معا"
@@ -5634,6 +5698,10 @@
 "Counted from what each one does: presence, the weekly questions, how their week went, and how they answer you (which way, how fast, at what hour). Each suggestion says what to send, what to watch, why, and when. Nothing is sent from here.": [
 "Compté d'après ce que fait chacun : présence, questions de la semaine, comment s'est passée sa semaine, et comment il vous répond (par quel moyen, à quelle vitesse, à quelle heure). Chaque suggestion dit quoi envoyer, quoi surveiller, pourquoi, et quand. Rien n'est envoyé d'ici.",
 "محسوب مما يفعله كل واحد: الحضور، أسئلة الأسبوع، كيف مر أسبوعه، وكيف يرد عليك (بأي وسيلة، بأي سرعة، في أي ساعة). كل اقتراح يقول ماذا ترسل، وماذا تراقب، ولماذا، ومتى. لا يُرسل شيء من هنا."
+],
+"Counted from what the application measured.": [
+"Calculé à partir de ce que l'application a mesuré.",
+"محسوب مما قاسه التطبيق."
 ],
 "Counted from what the application measured: nothing here is an opinion, and each parameter is shown with its rule.": [
 "Compté à partir de ce que l'application a mesuré : rien ici n'est une opinion, et chaque paramètre est montré avec sa règle.",
@@ -6303,6 +6371,10 @@
 "Documents, requêtes, index, agrégation, schémas avec Mongoose. Pratique : modéliser les données du projet et répondre à cinq questions.",
 "المستندات، الاستعلامات، الفهارس، التجميع، المخططات مع Mongoose. تطبيق: نمذجة بيانات المشروع والإجابة عن خمسة أسئلة."
 ],
+"Doesn't know yet": [
+"Ne sait pas encore",
+"لا يعرف بعد"
+],
 "Doing fine": [
 "Va bien",
 "بخير"
@@ -6535,6 +6607,10 @@
 "Chaque candidat reçoit sa propre copie, avec son nom, sa classe et ses dates.",
 "يستلم كل مترشح نسخته الخاصة، باسمه وقسمه وتواريخه."
 ],
+"Each candidate's result stays with the admin": [
+"Le résultat de chaque candidat reste chez l'administrateur",
+"تبقى نتيجة كل مترشح عند المدير"
+],
 "Each card is a class: its symbol, professor, hours and seats. “Parameters” changes everything in one form.": [
 "Chaque carte est une classe : son symbole, son formateur, ses heures et ses places. « Paramètres » change tout dans un seul formulaire.",
 "كل بطاقة قسم: رمزه ومكوّنه وساعاته وأماكنه. «الإعدادات» تغيّر كل شيء في استمارة واحدة."
@@ -6670,6 +6746,10 @@
 "Each professor sees only their own classes": [
 "Chaque professeur ne voit que ses propres classes",
 "لا يرى كل أستاذ إلا أقسامه"
+],
+"Each professor sees the candidates of their own classes, never the others. Choose what they see about them: for every professor, then, if you want, one by one.": [
+"Chaque formateur voit les candidats de ses propres classes, jamais les autres. Choisissez ce qu'il voit d'eux : pour tous les formateurs, puis, si vous voulez, un par un.",
+"يرى كل مكوّن مترشحي أقسامه فقط، ولا يرى غيرهم أبدا. اختر ما يراه عنهم: لكل المكوّنين، ثم إن شئت لكل واحد على حدة."
 ],
 "Each professor, at a glance": [
 "Chaque formateur, d'un coup d'œil",
@@ -6810,6 +6890,10 @@
 "Email and newsletters": [
 "Email et newsletters",
 "البريد والنشرات"
+],
+"Email and phone": [
+"Email et téléphone",
+"البريد والهاتف"
 ],
 "Email assistant": [
 "Assistant des emails",
@@ -7099,6 +7183,10 @@
 "Engagement = réactions, commentaires, partages, enregistrements et clics pour 100 personnes touchées (ou 100 abonnés quand la portée n'est pas connue). Comparé par type, sujet, réseau, jour et heure ; les conseils viennent de ces chiffres.",
 "التفاعل = تفاعلات وتعليقات ومشاركات وحفظ ونقرات لكل 100 شخص وصل إليهم (أو 100 متابع حين لا يُعرف الوصول). مقارن حسب النوع والموضوع والشبكة واليوم والساعة؛ والنصائح تأتي من هذه الأرقام."
 ],
+"Engagement score": [
+"Score d'engagement",
+"درجة الانخراط"
+],
 "English": [
 "English",
 "English"
@@ -7382,6 +7470,10 @@
 "Every professor in one place: their cards, their absences and the requests to decide, who teaches each program, and the reminders to add resources.": [
 "Tous les formateurs au même endroit : leurs fiches, leurs absences et les demandes à trancher, qui enseigne chaque formation, et les rappels pour ajouter des ressources.",
 "كل المكوّنين في مكان واحد: بطاقاتهم وغياباتهم والطلبات التي تنتظر قرارك، ومن يدرّس كل برنامج، والتذكيرات بإضافة الموارد."
+],
+"Every professor sees": [
+"Chaque formateur voit",
+"يرى كل مكوّن"
 ],
 "Every professor, each with their own space: classes, what candidates think, messages and what waits for them.": [
 "Chaque formateur, avec son propre espace : classes, ce qu'en pensent les candidats, messages et ce qui l'attend.",
@@ -7987,6 +8079,10 @@
 "Fichiers de",
 "ملفات"
 ],
+"Files to this class's candidates: not allowed by the admin yet.": [
+"Fichiers aux candidats de cette classe : pas encore autorisés par l'administrateur.",
+"الملفات لمترشحي هذا القسم: لم يسمح بها المدير بعد."
+],
 "Filled from a smart suggestion: the day and hour are when they usually write.": [
 "Rempli d'après une suggestion judicieuse : le jour et l'heure sont ceux où il écrit d'habitude.",
 "مُعبّأ من اقتراح مناسب: اليوم والساعة هما حين يكتب عادة."
@@ -8579,6 +8675,10 @@
 "D'après sa présence, ses questions de la semaine, comment s'est passée sa semaine et comment il vous répond : quoi envoyer, par quel moyen, à quelle heure, et quoi surveiller ensuite. Le formulaire se remplit tout seul à partir d'une suggestion.",
 "من حضوره، وأسئلة أسبوعه، وكيف مر أسبوعه، وكيف يرد عليك: ماذا ترسل، بأي وسيلة، في أي ساعة، وماذا تراقب بعد ذلك. تُعبّأ الاستمارة وحدها من الاقتراح."
 ],
+"From their space, or simply by writing it: by email, WhatsApp, SMS or a message in the application. The days are read in their words; a request read from a message always waits for you.": [
+"Depuis son espace, ou simplement en l'écrivant : par email, WhatsApp, SMS ou un message dans l'application. Les jours sont lus dans ses mots ; une demande lue dans un message vous attend toujours.",
+"من فضائه، أو بكتابته ببساطة: بالبريد أو واتساب أو رسالة قصيرة أو رسالة في التطبيق. تُقرأ الأيام من كلماته، والطلب المقروء من رسالة ينتظرك دائما."
+],
 "From their space: from a day to a day, the whole day or some hours, and why.": [
 "Depuis son espace : d'un jour à un jour, toute la journée ou quelques heures, et pourquoi.",
 "من فضائه: من يوم إلى يوم، اليوم كله أو بعض الساعات، ولماذا."
@@ -8731,6 +8831,10 @@
 "Donner plus de place à",
 "منح مساحة أكبر لـ"
 ],
+"Give one professor more, or less, than every professor.": [
+"Donnez à un formateur plus, ou moins, qu'à tous les formateurs.",
+"أعط مكوّنا واحدا أكثر أو أقل مما يراه كل المكوّنين."
+],
 "Give rights": [
 "Donner des droits",
 "امنح الصلاحيات"
@@ -8742,6 +8846,10 @@
 "Give them access": [
 "Leur donner un accès",
 "منحهم حق الدخول"
+],
+"Give them more roles": [
+"Lui donner d'autres rôles",
+"أعطه أدوارا أخرى"
 ],
 "Give them their first password yourself.": [
 "Donnez-lui vous-même son premier mot de passe.",
@@ -9415,6 +9523,10 @@
 "Comment se sont passées les semaines pour",
 "كيف مرّت الأسابيع على"
 ],
+"How the weeks went for them": [
+"Comment se sont passées leurs semaines",
+"كيف مرت أسابيعهم"
+],
 "How these recommendations are made": [
 "Comment ces recommandations sont faites",
 "كيف تُعدّ هذه التوصيات"
@@ -9794,6 +9906,10 @@
 "In your posts": [
 "Dans vos publications",
 "في منشوراتك"
+],
+"In “My candidates” and each candidate's file in their space, on the course page, on the presence sheet, and in what Yasmine tells them. An amount paid is never shown.": [
+"Dans « Mes candidats » et la fiche de chaque candidat dans son espace, sur la page du cours, sur la feuille de présence, et dans ce que Yasmine lui dit. Un montant payé n'est jamais montré.",
+"في «مترشحيّ» وملف كل مترشح في فضائه، وفي صفحة الدرس، وفي ورقة الحضور، وفيما تقوله له ياسمين. لا يظهر أي مبلغ مدفوع أبدا."
 ],
 "In “Security”, under “How you sign in to Google”. Google only gives app passwords to accounts that have it.": [
 "Dans « Sécurité », sous « Comment vous connecter à Google ». Google ne donne des mots de passe d'application qu'aux comptes qui l'ont activée.",
@@ -10587,6 +10703,10 @@
 "Gardé à titre d'information seulement : aucune formation ne la suit.",
 "محفوظ للعلم فقط: لا يتبعه أي برنامج."
 ],
+"Kept by the admin": [
+"Gardé par l'administrateur",
+"يحتفظ به المدير"
+],
 "Kept for Monday's letter": [
 "Gardé pour la lettre de lundi",
 "محفوظ لرسالة يوم الاثنين"
@@ -10787,6 +10907,14 @@
 "Objectifs / programme du jour",
 "الأهداف / برنامج اليوم"
 ],
+"Learning and profile": [
+"Apprentissage et profil",
+"التعلّم والملف"
+],
+"Learning results": [
+"Les résultats d'apprentissage",
+"نتائج التعلّم"
+],
 "Learnt by itself from your answer: a draft until you send it once": [
 "Appris tout seul à partir de votre réponse : un brouillon tant que vous ne l'avez pas envoyé une fois",
 "تعلّمه من تلقاء نفسه من إجابتك: مسودة إلى أن ترسلها مرة واحدة"
@@ -10806,6 +10934,10 @@
 "Leave it free": [
 "Le laisser gratuit",
 "تركه مجانيا"
+],
+"Leave the hours empty for whole days. The sessions and who is free are looked at again.": [
+"Laissez les heures vides pour des journées entières. Les séances et qui est libre sont revus.",
+"اترك الساعات فارغة للأيام الكاملة. تُراجع الحصص ومن هو متاح من جديد."
 ],
 "Left": [
 "À gauche",
@@ -10839,6 +10971,10 @@
 "Laisser l'assistant écrire un premier brouillon",
 "اترك المساعد يكتب مسودة أولى"
 ],
+"Let the candidates of": [
+"Laisser les candidats de",
+"السماح لمترشحي"
+],
 "Let the system choose": [
 "Laisser le système choisir",
 "اترك النظام يختار"
@@ -10870,6 +11006,10 @@
 "Level check not found": [
 "Test de niveau introuvable",
 "اختبار المستوى غير موجود"
+],
+"Level check results": [
+"Résultats du test de niveau",
+"نتائج اختبار المستوى"
 ],
 "Level check sent to": [
 "Test de niveau envoyé à",
@@ -10919,6 +11059,10 @@
 "Léger et sobre, comme une lettre. Bien pour les messages personnels.",
 "خفيف وهادئ، كرسالة. مناسب للرسائل الفردية."
 ],
+"Like every professor": [
+"Comme tous les formateurs",
+"مثل كل المكوّنين"
+],
 "Likely": [
 "Probable",
 "مرجّح"
@@ -10938,6 +11082,10 @@
 "Link to the session": [
 "Lien vers la séance",
 "رابط الحصة"
+],
+"Link to this professor": [
+"Lier à ce formateur",
+"اربطه بهذا المكوّن"
 ],
 "Linked to": [
 "Lié à",
@@ -11218,6 +11366,10 @@
 "Make an admin": [
 "En faire un administrateur",
 "اجعله مديرا"
+],
+"Make an admin too (keeps their classes)": [
+"En faire aussi un administrateur (garde ses classes)",
+"اجعله مديرا أيضا (يحتفظ بأقسامه)"
 ],
 "Make it": [
 "Le faire",
@@ -11915,6 +12067,10 @@
 "Mes suggestions, chacune avec pourquoi et ce qu'il faut. Dites à Yasmine ou à moi laquelle vous voulez.",
 "اقتراحاتي، كل واحد مع السبب وما يحتاجه. قل لياسمين أو لي أيها تريد."
 ],
+"My teaching": [
+"Mon enseignement",
+"تدريسي"
+],
 "My voice": [
 "Ma voix",
 "صوتي"
@@ -11982,6 +12138,10 @@
 "Names a cheque or a transfer may be made out to (one per line": [
 "Noms à l'ordre desquels un chèque ou un virement peut être fait (un par ligne",
 "الأسماء التي يمكن صرف شيك أو تحويل لها (اسم في كل سطر"
+],
+"Names only": [
+"Les noms seulement",
+"الأسماء فقط"
 ],
 "Names, prices and weeks read from the file": [
 "Noms, prix et semaines lus dans le fichier",
@@ -12303,6 +12463,10 @@
 "Pas encore de candidat dans cette classe",
 "لا يوجد مترشح في هذا القسم بعد"
 ],
+"No candidate in this class yet.": [
+"Pas encore de candidat dans cette classe.",
+"لا مترشح في هذا القسم بعد."
+],
 "No candidate is in this state right now.": [
 "Aucun candidat n'est dans cet état en ce moment.",
 "لا يوجد مترشح في هذه الحالة الآن."
@@ -12475,6 +12639,10 @@
 "Aucun élément n'a été sélectionné pour l'import.",
 "لم يُحدَّد أي عنصر للاستيراد."
 ],
+"No level check for them yet.": [
+"Pas encore de test de niveau pour lui.",
+"لا اختبار مستوى له بعد."
+],
 "No level check is waiting for its day.": [
 "Aucun test de niveau n'attend son jour.",
 "لا يوجد اختبار مستوى ينتظر يومه."
@@ -12498,6 +12666,14 @@
 "No link sent yet": [
 "Pas encore de lien envoyé",
 "لم يُرسل رابط بعد"
+],
+"No longer a professor here": [
+"Ne plus être formateur ici",
+"لم يعد مكوّنا هنا"
+],
+"No longer an admin (keeps their classes)": [
+"Ne plus être administrateur (garde ses classes)",
+"لم يعد مديرا (يحتفظ بأقسامه)"
 ],
 "No longer given by itself": [
 "N'est plus donnée toute seule",
@@ -12554,6 +12730,10 @@
 "No news feed could be reached: is this computer on the internet?": [
 "Aucun fil d'actualité n'a pu être atteint : cet ordinateur est-il connecté à internet ?",
 "تعذّر الوصول إلى أي مصدر أخبار: هل هذا الحاسوب متصل بالإنترنت؟"
+],
+"No note.": [
+"Aucune note.",
+"لا ملاحظة."
 ],
 "No notifications available.": [
 "Aucune notification.",
@@ -12815,6 +12995,10 @@
 "Aucune séance pendant cette période",
 "لا حصة في تلك الفترة"
 ],
+"No session in that period.": [
+"Aucune séance dans cette période.",
+"لا حصة في هذه الفترة."
+],
 "No session in the next 7 days": [
 "Aucune séance dans les 7 prochains jours",
 "لا توجد حصة في الأيام 7 القادمة"
@@ -12955,6 +13139,10 @@
 "Pas encore de questions hebdomadaires",
 "لا توجد أسئلة أسبوعية بعد"
 ],
+"No weekly questions yet.": [
+"Pas encore de questions de la semaine.",
+"لا أسئلة أسبوعية بعد."
+],
 "Nobody": [
 "Personne",
 "لا أحد"
@@ -13094,6 +13282,10 @@
 "Normally empty: paying gives a class at once. A registration lands here when its program is not linked yet, when automatic class creation is off, or after you remove a candidate from a class.": [
 "Normalement vide : payer donne une classe tout de suite. Une inscription arrive ici quand sa formation n'est pas encore liée, quand la création automatique de classes est désactivée, ou après que vous avez retiré un candidat d'une classe.",
 "فارغ عادة: الدفع يمنح قسما فورا. يصل التسجيل إلى هنا عندما لا يكون برنامجه مرتبطا بعد، أو عندما يكون الإنشاء التلقائي للأقسام معطّلا، أو بعد إخراجك مترشحا من قسم."
+],
+"Not a candidate of your classes": [
+"Pas un candidat de vos classes",
+"ليس مترشحا في أقسامك"
 ],
 "Not a phone subscription": [
 "Pas un abonnement de téléphone",
@@ -13279,6 +13471,10 @@
 "Pas envoyé tout seul : relisez-le, puis « Envoyer tel quel ».",
 "لم يُرسل وحده: اقرأه، ثم «إرسال كما هو»."
 ],
+"Not sent yet": [
+"Pas encore envoyé",
+"لم يُرسل بعد"
+],
 "Not sent yet. Each of the": [
 "Pas encore envoyé. Chacun des",
 "لم يُرسل بعد. كل واحد من"
@@ -13323,6 +13519,10 @@
 "À retester",
 "لم يُختبر من جديد"
 ],
+"Not these days? Correct them": [
+"Pas ces jours-là ? Corrigez-les",
+"ليست هذه الأيام؟ صحّحها"
+],
 "Not translated yet": [
 "Pas encore traduites",
 "لم تُترجم بعد"
@@ -13330,6 +13530,10 @@
 "Not understood well": [
 "Mal compris",
 "غير مفهوم جيدا"
+],
+"Not up to date": [
+"Pas à jour",
+"ليس محيّنا"
 ],
 "Not written in Settings › Your centre": [
 "Pas écrit dans Paramètres › Votre centre",
@@ -13610,6 +13814,10 @@
 "Nothing yet": [
 "Rien pour l'instant",
 "لا شيء بعد"
+],
+"Nothing yet.": [
+"Rien pour l'instant.",
+"لا شيء بعد."
 ],
 "Nothing yet. Each answer you send to a question from the inbox is added here by itself, and you can write one on the right.": [
 "Rien pour l'instant. Chaque réponse que vous envoyez à une question de la boîte de réception est ajoutée ici toute seule, et vous pouvez en écrire une à droite.",
@@ -14139,6 +14347,10 @@
 "Un rappel de paiement part de lui-même, 24 heures après l'inscription ; l'application n'en envoie jamais un deuxième d'elle-même.",
 "يُرسل تذكير واحد بالدفع من تلقاء نفسه، بعد 24 ساعة من التسجيل؛ ولا يرسل التطبيق أبدا تذكيرا ثانيا من تلقاء نفسه."
 ],
+"One person can hold more than one role: give a professor parts of the application too, or make them an admin; link a team member or an admin to a professor when they also teach.": [
+"Une personne peut avoir plusieurs rôles : donnez aussi à un formateur des parties de l'application, ou faites-en un administrateur ; liez un membre de l'équipe ou un administrateur à un formateur quand il enseigne aussi.",
+"يمكن لشخص واحد أن يجمع أكثر من دور: أعط المكوّن أيضا أجزاء من التطبيق أو اجعله مديرا؛ واربط عضو الفريق أو المدير بمكوّن إذا كان يدرّس أيضا."
+],
 "One person, a class, everyone of a program, those who still owe something, or everybody.": [
 "Une personne, une classe, tous les inscrits d'une formation, ceux qui doivent encore quelque chose, ou tout le monde.",
 "شخص، قسم، كل مسجّلي برنامج، من بقي عليهم شيء، أو الجميع."
@@ -14355,6 +14567,10 @@
 "Seule l'administration ajoute une formation que vous enseignez : écrivez-lui dans Messages.",
 "الإدارة وحدها تضيف برنامجا تدرّسه: اكتب إليها في الرسائل."
 ],
+"Only the admin decides whether the candidates receive the course files.": [
+"Seul l'administrateur décide si les candidats reçoivent les fichiers du cours.",
+"المدير وحده يقرر إن كان المترشحون يتلقون ملفات الدرس."
+],
 "Only the admin decides whether this file is part of the course.": [
 "Seul l'admin décide si ce fichier fait partie du cours.",
 "المسؤول وحده يقرّر إن كان هذا الملف جزءا من الدرس."
@@ -14398,6 +14614,14 @@
 "Only the programs with candidates waiting for a class.": [
 "Seulement les formations avec des candidats en attente d'une classe.",
 "فقط البرامج التي لها مترشحون ينتظرون قسما."
+],
+"Only up to date or late: never an amount.": [
+"Seulement à jour ou en retard : jamais un montant.",
+"فقط محيّن أو متأخر: أبدا لا مبلغ."
+],
+"Only whether they are up to date: the amounts stay with the admin.": [
+"Seulement s'ils sont à jour : les montants restent chez l'administrateur.",
+"فقط هل هم محيّنون: تبقى المبالغ عند المدير."
 ],
 "Only with an answer you taught, when the question is surely the same. Everything else waits for you, with the answer it found.": [
 "Seulement avec une réponse que vous avez apprise, quand la question est sûrement la même. Tout le reste vous attend, avec la réponse qu'il a trouvée.",
@@ -15275,6 +15499,10 @@
 "État du paiement mis à jour",
 "تم تحديث حالة الدفع"
 ],
+"Payment up to date or not": [
+"Paiement à jour ou non",
+"الدفع محيّن أم لا"
+],
 "Payment).": [
 "Paiement).",
 "الدفع)."
@@ -15731,6 +15959,10 @@
 "Présence de",
 "حضور"
 ],
+"Presence sheet": [
+"Feuille de présence",
+"ورقة الحضور"
+],
 "Presence sheet to print": [
 "Feuille de présence à imprimer",
 "ورقة الحضور للطباعة"
@@ -15754,6 +15986,10 @@
 "Present at the next session.": [
 "Présent à la prochaine séance.",
 "حاضر في الحصة القادمة."
+],
+"Present, late or absent in the sessions.": [
+"Présent, en retard ou absent aux séances.",
+"حاضر أو متأخر أو غائب في الحصص."
 ],
 "Press ? at the top to see it again.": [
 "Appuyez sur ? en haut pour la revoir.",
@@ -16439,6 +16675,10 @@
 "Questions qui attendent votre réponse",
 "أسئلة تنتظر إجابتك"
 ],
+"Quick choices": [
+"Choix rapides",
+"اختيارات سريعة"
+],
 "Quiet": [
 "Silencieuse",
 "صامتة"
@@ -16598,6 +16838,30 @@
 "Read in": [
 "Lu dans",
 "مقروء في"
+],
+"Read in their SMS": [
+"Lue dans son SMS",
+"قُرئ في رسالته القصيرة"
+],
+"Read in their WhatsApp message": [
+"Lue dans son message WhatsApp",
+"قُرئ في رسالته على واتساب"
+],
+"Read in their email": [
+"Lue dans son email",
+"قُرئ في بريده"
+],
+"Read in their message": [
+"Lue dans son message",
+"قُرئ في رسالته"
+],
+"Read in their message in the application": [
+"Lue dans son message dans l'application",
+"قُرئ في رسالته داخل التطبيق"
+],
+"Read in your message": [
+"Lue dans votre message",
+"قُرئ في رسالتك"
 ],
 "Read it": [
 "Le lire",
@@ -17727,6 +17991,10 @@
 "Enregistrer les réglages de l'assistant",
 "حفظ إعدادات المساعد"
 ],
+"Save for every professor": [
+"Enregistrer pour tous les formateurs",
+"احفظ لكل المكوّنين"
+],
 "Save it": [
 "L'enregistrer",
 "حفظها"
@@ -18239,6 +18507,10 @@
 "Semble démotivé",
 "يبدو فاقدا للحماس"
 ],
+"Sees about their candidates": [
+"Voit de ses candidats",
+"يرى عن مترشحيه"
+],
 "Select All": [
 "Tout sélectionner",
 "تحديد الكل"
@@ -18439,6 +18711,10 @@
 "Envoyer les questions de la semaine",
 "إرسال أسئلة الأسبوع"
 ],
+"Send the rating QR code of the last session now": [
+"Envoyer maintenant le QR code pour noter la dernière séance",
+"أرسل الآن رمز QR لتقييم آخر حصة"
+],
 "Send the report now to": [
 "Envoyer le rapport maintenant à",
 "إرسال التقرير الآن إلى"
@@ -18635,6 +18911,10 @@
 "Envoyé une fois à un candidat qui paie une formation alors qu'il suit déjà une classe : une formation à la fois, il commence donc la nouvelle dans une classe quelques jours après la fin de la sienne (Paramètres, Classes), et on lui demande si cela lui convient. Sa réponse arrive dans la boîte de réception.",
 "يُرسل مرة واحدة إلى مترشح يدفع ثمن برنامج وهو يتابع قسما آخر: برنامج واحد في كل مرة، فيبدأ الجديد في قسم بعد بضعة أيام من نهاية قسمه (الإعدادات، الأقسام)، ويُسأل إن كان ذلك يناسبه. تصل إجابته إلى البريد الوارد."
 ],
+"Sent once to a candidate who pays for a program while they follow another class: one program at a time, so they start the new one in a class some days after their class ends (Settings, Classes), and are asked whether that suits them. Their answer arrives in the Inbox. When they are in the first month of the program they follow, it also links to a calendar where they choose the month the new one starts.": [
+"Envoyé une fois à un candidat qui paie une formation alors qu'il suit déjà une classe : une formation à la fois, il commence donc la nouvelle dans une classe quelques jours après la fin de la sienne (Paramètres, Classes), et on lui demande si cela lui convient. Sa réponse arrive dans la boîte de réception. Quand il est dans le premier mois de la formation qu'il suit, l'email mène aussi à un calendrier où il choisit le mois où commence la nouvelle.",
+"يُرسل مرة واحدة إلى مترشح يدفع ثمن برنامج وهو يتابع قسما آخر: برنامج واحد في كل مرة، فيبدأ الجديد في قسم بعد بضعة أيام من نهاية قسمه (الإعدادات، الأقسام)، ويُسأل إن كان ذلك يناسبه. تصل إجابته إلى البريد الوارد. وإن كان في الشهر الأول من البرنامج الذي يتابعه، يقوده البريد أيضا إلى رزنامة يختار فيها الشهر الذي يبدأ فيه الجديد."
+],
 "Sent once when a month of the program is still not paid some days after it started (Settings › Classes › Monthly payments): their session links and their professor's follow-up wait for the payment.": [
 "Envoyé une fois quand un mois de la formation n'est toujours pas payé quelques jours après son début (Paramètres › Classes › Paiements mensuels) : leurs liens de séance et le suivi de leur professeur attendent le paiement.",
 "يُرسل مرة واحدة عندما يبقى شهر من البرنامج غير مدفوع بعد بضعة أيام من بدايته (الإعدادات › الأقسام › الدفع الشهري): روابط حصصهم ومتابعة أستاذهم تنتظر الدفع."
@@ -18730,6 +19010,10 @@
 "Sent, no answer yet": [
 "Envoyé, pas encore de réponse",
 "أُرسل، لا إجابة بعد"
+],
+"Sent, not answered yet": [
+"Envoyé, pas encore de réponse",
+"أُرسل، ولا إجابة بعد"
 ],
 "Sep": [
 "sept.",
@@ -19707,6 +19991,10 @@
 "Ne plus donner cette réponse toute seule",
 "أوقف إعطاء هذه الإجابة وحدها"
 ],
+"Stop sending them": [
+"Ne plus les envoyer",
+"أوقف إرسالها"
+],
 "Stop the application.": [
 "Arrêtez l'application.",
 "أوقف التطبيق."
@@ -19782,6 +20070,14 @@
 "Struggling, and knows it": [
 "En difficulté, et le sait",
 "يعاني ويعرف ذلك"
+],
+"Studies": [
+"Études",
+"الدراسة"
+],
+"Studies and city": [
+"Études et ville",
+"الدراسة والمدينة"
 ],
 "Subject and headline": [
 "Objet et titre",
@@ -20475,6 +20771,18 @@
 "L'administration a déjà répondu à cette demande.",
 "أجابت الإدارة عن هذا الطلب من قبل."
 ],
+"The admin gives you a class from the Classes page: its candidates then appear here.": [
+"L'administrateur vous donne une classe depuis la page Classes : ses candidats apparaissent alors ici.",
+"يعطيك المدير قسما من صفحة الأقسام: يظهر مترشحوه هنا عندها."
+],
+"The admin has not allowed files for this class's candidates: send your answer without the file.": [
+"L'administrateur n'a pas autorisé les fichiers pour les candidats de cette classe : envoyez votre réponse sans le fichier.",
+"لم يسمح المدير بالملفات لمترشحي هذا القسم: أرسل إجابتك دون الملف."
+],
+"The admin's notes": [
+"Les notes de l'administrateur",
+"ملاحظات المدير"
+],
 "The agent of their program answers": [
 "L'agent de leur formation répond",
 "وكيل برنامجهم يجيب"
@@ -20867,6 +21175,10 @@
 "Les candidats sont prévenus dans les deux cas.",
 "يتم إعلام المترشحين في الحالتين."
 ],
+"The candidates of your classes. Open one to see their file.": [
+"Les candidats de vos classes. Ouvrez-en un pour voir sa fiche.",
+"مترشحو أقسامك. افتح أحدهم لترى ملفه."
+],
 "The candidates' SMS to your iPhone then arrive in the inbox (SMS) and the assistant reads them, like emails. Apple gives a shortcut the SMS and iMessages only, not WhatsApp. The computer must be on, with Tailscale.": [
 "Les SMS des candidats vers votre iPhone arrivent alors dans la boîte de réception (SMS) et l'assistant les lit, comme les emails. Apple ne donne à un raccourci que les SMS et iMessages, pas WhatsApp. L'ordinateur doit être allumé, avec Tailscale.",
 "تصل حينها رسائل SMS التي يرسلها المترشحون إلى آيفونك إلى صندوق الوارد (SMS) ويقرؤها المساعد، مثل البريد. لا تعطي Apple للاختصار إلا رسائل SMS و iMessage، لا واتساب. يجب أن يكون الحاسوب يعمل، مع Tailscale."
@@ -21106,6 +21418,14 @@
 "The course content": [
 "Le contenu du cours",
 "محتوى الدرس"
+],
+"The course files stay here": [
+"Les fichiers du cours restent ici",
+"تبقى ملفات الدرس هنا"
+],
+"The course files stay here: candidates who ask are told they wait for you.": [
+"Les fichiers du cours restent ici : les candidats qui les demandent apprennent qu'ils vous attendent.",
+"تبقى ملفات الدرس هنا: يُقال لمن يطلبها من المترشحين إنها تنتظرك."
 ],
 "The course of the class": [
 "Le cours de la classe",
@@ -21611,6 +21931,10 @@
 "Les tests de niveau de vos candidats",
 "اختبارات مستوى مترشحيك"
 ],
+"The level checks of your candidates stay with the admin: ask them if you need one.": [
+"Les tests de niveau de vos candidats restent chez l'administrateur : demandez-lui si vous en avez besoin.",
+"تبقى اختبارات مستوى مترشحيك عند المدير: اطلبها منه إن احتجت إليها."
+],
 "The level of your candidates, from their level check": [
 "Le niveau de vos candidats, d'après leur test de niveau",
 "مستوى مترشحيك، حسب اختبار مستواهم"
@@ -21918,6 +22242,10 @@
 "The original": [
 "L'original",
 "الأصل"
+],
+"The other parts the admin opened to you are under “Also given to you”, in the menu.": [
+"Les autres parties que l'administrateur vous a ouvertes sont sous « Aussi ouvert pour vous », dans le menu.",
+"الأجزاء الأخرى التي فتحها لك المدير موجودة تحت «مفتوح لك أيضا» في القائمة."
 ],
 "The pace": [
 "Le rythme",
@@ -22499,6 +22827,10 @@
 "L'analyse a échoué",
 "فشل الفحص"
 ],
+"The score out of 100 and what it comes from.": [
+"Le score sur 100 et d'où il vient.",
+"الدرجة من 100 ومن أين تأتي."
+],
 "The search box at the top, or Ctrl+K on any page.": [
 "La barre de recherche en haut, ou Ctrl+K sur n'importe quelle page.",
 "خانة البحث في الأعلى، أو Ctrl+K في أي صفحة."
@@ -23035,6 +23367,10 @@
 "Leur compte",
 "حسابهم"
 ],
+"Their account has this role too": [
+"Son compte a aussi ce rôle",
+"لحسابه هذا الدور أيضا"
+],
 "Their answer": [
 "Sa réponse",
 "رده"
@@ -23058,6 +23394,10 @@
 "Their answers to the questions about what they studied, each one set against the right answer. Choose below how often they go and how candidates answer.": [
 "Leurs réponses aux questions sur ce qu'ils ont étudié, chacune face à la bonne réponse. Choisissez ci-dessous à quelle fréquence elles partent et comment les candidats répondent.",
 "إجاباتهم عن الأسئلة حول ما درسوه، كل إجابة مقابل الإجابة الصحيحة. اختر أدناه كم مرة تُرسل الأسئلة وكيف يجيب المترشحون."
+],
+"Their answers to the questions sent after each week of your class.": [
+"Leurs réponses aux questions envoyées après chaque semaine de votre classe.",
+"إجاباتهم عن الأسئلة المرسلة بعد كل أسبوع من قسمك."
 ],
 "Their answers, one by one": [
 "Ses réponses, une par une",
@@ -23087,6 +23427,10 @@
 "Leurs classes, candidats, présence, étoiles et les premières choses qui attendent. Ouvrez-en un pour tout son espace.",
 "أقسامهم، ومترشحوهم، والحضور، والنجوم، وأول ما ينتظر. افتح أحدهم لترى فضاءه كاملا."
 ],
+"Their classes, the course, the presence and their messages stay theirs; what you open below is added to it.": [
+"Ses classes, le cours, la présence et ses messages restent à lui ; ce que vous ouvrez ci-dessous s'y ajoute.",
+"تبقى له أقسامه والدرس والحضور ورسائله؛ وما تفتحه أدناه يُضاف إليها."
+],
 "Their classes, their candidates and the course, nothing else.": [
 "Leurs classes, leurs candidats et le cours, rien d'autre.",
 "أقسامهم ومترشحوهم والدرس، لا شيء غير ذلك."
@@ -23102,6 +23446,10 @@
 "Their contact details and payments stay with the admin.": [
 "Leurs coordonnées et leurs paiements restent chez l'admin.",
 "بيانات الاتصال بهم ودفعاتهم تبقى عند المدير."
+],
+"Their conversation": [
+"Sa conversation",
+"محادثته"
 ],
 "Their description, hours or weekly plan were missing. The system prepared them; nothing is saved until you accept": [
 "Leur description, leurs heures ou leur plan hebdomadaire manquaient. Le système les a préparés ; rien n'est enregistré avant que vous acceptiez",
@@ -23143,6 +23491,18 @@
 "Leur dossier, en onglets",
 "ملفهم في علامات تبويب"
 ],
+"Their first class ended · placed in a class": [
+"Leur première classe est terminée · placé dans une classe",
+"انتهى قسمه الأول · وُضع في قسم"
+],
+"Their level and their results": [
+"Leur niveau et leurs résultats",
+"مستواهم ونتائجهم"
+],
+"Their level before the start, topic by topic, and the check questions.": [
+"Leur niveau avant le début, thème par thème, et les questions de contrôle.",
+"مستواهم قبل البداية، محورا محورا، وأسئلة التحقق."
+],
 "Their message comes to you, never answered alone: answer them yourself soon, a call often does better. A review of 1 to 3 stars stays private and you are told to call them.": [
 "Son message vous arrive, jamais répondu seul : répondez-lui vous-même vite, un appel fait souvent mieux. Un avis de 1 à 3 étoiles reste privé et on vous dit de l'appeler.",
 "تصلك رسالته، ولا يُجاب عنها أبدا آليا: أجبه بنفسك سريعا، فالمكالمة غالبا أنجع. التقييم من 1 إلى 3 نجوم يبقى خاصا ويُطلب منك الاتصال به."
@@ -23155,6 +23515,10 @@
 "Ses messages (émotions lues avec des listes de mots",
 "رسائله (المشاعر مقروءة بقوائم كلمات"
 ],
+"Their names only": [
+"Seulement leurs noms",
+"أسماؤهم فقط"
+],
 "Their new way": [
 "Leur nouveau mode",
 "طريقتهم الجديدة"
@@ -23166,6 +23530,14 @@
 "Their opinion": [
 "Son avis",
 "رأيه"
+],
+"Their own choice": [
+"Son propre choix",
+"اختياره الخاص"
+],
+"Their own space as a professor:": [
+"Son propre espace de formateur :",
+"فضاؤه الخاص كمكوّن:"
 ],
 "Their own space: their classes, the course, the presence and their messages": [
 "Son propre espace : ses classes, le cours, la présence et ses messages",
@@ -23182,6 +23554,10 @@
 "Their professor is reminded after": [
 "Leur professeur reçoit un rappel après",
 "يُذكَّر أستاذهم بعد"
+],
+"Their professor's space": [
+"Son espace de formateur",
+"فضاؤه كمكوّن"
 ],
 "Their professor, after": [
 "Leur professeur, après",
@@ -23214,6 +23590,10 @@
 "Their rights, part by part": [
 "Leurs droits, partie par partie",
 "صلاحياتهم جزءا بجزء"
+],
+"Their score each week and what they missed.": [
+"Leur score chaque semaine et ce qu'ils ont manqué.",
+"نتيجتهم كل أسبوع وما أخطؤوا فيه."
 ],
 "Their sessions, payments, files, questions and certificate in one page, opened from a personal link.": [
 "Ses séances, paiements, fichiers, questions et certificat sur une page, ouverte par un lien personnel.",
@@ -23250,6 +23630,10 @@
 "Their title, their first sentences and the words of their field.": [
 "Leur titre, leurs premières phrases et les mots de leur domaine.",
 "عنوانها وجملها الأولى وكلمات مجالها."
+],
+"Their university and their city.": [
+"Leur université et leur ville.",
+"جامعتهم ومدينتهم."
 ],
 "Their week": [
 "Sa semaine",
@@ -23338,6 +23722,10 @@
 "They already follow another class: one program at a time. They start this program in a class some days after it ends (Settings, Classes). To start them now anyway, choose a class or create a new one.": [
 "Il suit déjà une autre classe : une formation à la fois. Il commencera cette formation dans une classe quelques jours après la fin de celle-ci (Paramètres, Classes). Pour le faire commencer maintenant quand même, choisissez une classe ou créez-en une nouvelle.",
 "يتابع قسما آخر بالفعل: برنامج واحد في كل مرة. سيبدأ هذا البرنامج في قسم بعد بضعة أيام من نهايته (الإعدادات، الأقسام). لبدئه الآن رغم ذلك، اختر قسما أو أنشئ قسما جديدا."
+],
+"They also teach:": [
+"Il enseigne aussi :",
+"يدرّس أيضا:"
 ],
 "They answer": [
 "Ils répondent",
@@ -23498,6 +23886,10 @@
 "They wait for a class of this program that starts once they are free.": [
 "Il attend une classe de ce programme qui commence quand il sera libre.",
 "ينتظر قسما من هذا البرنامج يبدأ عندما يصبح متفرغا."
+],
+"They were asked which day; their answer is read for it.": [
+"On lui a demandé quel jour ; sa réponse est lue pour le trouver.",
+"سُئل عن اليوم، وتُقرأ إجابته لمعرفته."
 ],
 "They were sent": [
 "Elles ont été envoyées",
@@ -24154,6 +24546,10 @@
 "To teach another one, write to them in": [
 "Pour en enseigner une autre, écrivez-lui dans",
 "لتدريس برنامج آخر، اكتب إليها في"
+],
+"To write to them or call them.": [
+"Pour leur écrire ou les appeler.",
+"لمراسلتهم أو الاتصال بهم."
 ],
 "Today every copy is on the same disk as the application": [
 "Aujourd'hui chaque copie est sur le même disque que l'application",
@@ -25159,6 +25555,10 @@
 "Questions de la semaine sans réponse",
 "أسئلة أسبوعية بلا إجابة"
 ],
+"Weekly questions results": [
+"Résultats des questions de la semaine",
+"نتائج الأسئلة الأسبوعية"
+],
 "Weekly questions sent and answered": [
 "Questions hebdomadaires envoyées et répondues",
 "الأسئلة الأسبوعية المرسلة والمُجاب عنها"
@@ -25418,6 +25818,10 @@
 "What each week teaches, as the website says it.": [
 "Ce que chaque semaine enseigne, comme le dit le site.",
 "ما يدرّسه كل أسبوع، كما يقول الموقع."
+],
+"What else they may see and do, besides their own space": [
+"Ce qu'il peut voir et faire en plus de son propre espace",
+"ما يمكنه رؤيته وفعله إضافة إلى فضائه الخاص"
 ],
 "What employers ask": [
 "Ce que demandent les employeurs",
@@ -25719,6 +26123,10 @@
 "Que doit dire l'email ?",
 "ماذا يجب أن يقول البريد؟"
 ],
+"What the admin opened to you": [
+"Ce que l'administrateur vous a ouvert",
+"ما فتحه لك المدير"
+],
 "What the application does by itself": [
 "Ce que l'application fait d'elle-même",
 "ما يقوم به التطبيق من تلقاء نفسه"
@@ -25923,6 +26331,10 @@
 "Ce qu'il a dit avec ses réponses hebdomadaires, lu à côté de ses résultats.",
 "ما قاله مع إجاباته الأسبوعية، مقروءا بجانب نتائجه."
 ],
+"What they said with their weekly answers.": [
+"Ce qu'ils ont dit avec leurs réponses de la semaine.",
+"ما قالوه مع إجاباتهم الأسبوعية."
+],
 "What they said, in a few words": [
 "Ce qu'ils ont dit, en quelques mots",
 "ما قالوه، في كلمات قليلة"
@@ -25934,6 +26346,14 @@
 "What they say was hard": [
 "Ce qu'ils disent avoir trouvé difficile",
 "ما يقولون إنه كان صعبا"
+],
+"What they see": [
+"Ce qu'ils voient",
+"ما يرونه"
+],
+"What they see about their candidates": [
+"Ce qu'ils voient de leurs candidats",
+"ما يرونه عن مترشحيهم"
 ],
 "What they succeeded in": [
 "Ce qu'il ou elle a réussi",
@@ -26135,6 +26555,10 @@
 "Ce dont vous venez de parler",
 "ما تحدثتما عنه للتو"
 ],
+"What you see": [
+"Ce que vous voyez",
+"ما تراه"
+],
 "What you taught": [
 "Ce que vous avez appris",
 "ما علّمتَه"
@@ -26158,6 +26582,10 @@
 "What you were talking about, from the conversation she keeps.": [
 "Ce dont vous parliez, d'après la conversation qu'elle garde.",
 "ما كنتما تتحدثان عنه، من المحادثة التي تحتفظ بها."
+],
+"What you wrote in their file.": [
+"Ce que vous avez écrit dans leur fiche.",
+"ما كتبته في ملفهم."
 ],
 "What your website says, kept here": [
 "Ce que dit votre site, gardé ici",
@@ -26471,6 +26899,10 @@
 "Quand ils sont envoyés",
 "متى تُرسل"
 ],
+"When they ask for a week's files by email, and when the professor attaches one to an answer.": [
+"Quand ils demandent les fichiers d'une semaine par email, et quand le formateur en joint un à une réponse.",
+"عندما يطلبون ملفات أسبوع بالبريد، وعندما يرفق المكوّن ملفا بإجابة."
+],
 "When they meet": [
 "Quand elles ont lieu",
 "متى تُقام الحصص"
@@ -26579,6 +27011,10 @@
 "D'où ils sont partis",
 "من أين انطلقوا"
 ],
+"Where they started from, before the first session.": [
+"D'où ils partent, avant la première séance.",
+"من أين انطلقوا، قبل الحصة الأولى."
+],
 "Where to get the app password (Gmail": [
 "Où obtenir le mot de passe d'application (Gmail",
 "أين تحصل على كلمة مرور التطبيق (Gmail"
@@ -26646,6 +27082,10 @@
 "Which professor": [
 "Quel formateur",
 "أي مكوّن"
+],
+"Which professor they are": [
+"Quel formateur il est",
+"أي مكوّن هو"
 ],
 "Which program": [
 "Quelle formation",
@@ -27703,6 +28143,10 @@
 "Vous n'avez pas encore gardé de modèle. Écrivez un email, puis utilisez « Enregistrer le modèle ».",
 "لم تحفظ أي نموذج بعد. اكتب بريدا، ثم استعمل «حفظ النموذج»."
 ],
+"You hold more than one role:": [
+"Vous avez plusieurs rôles :",
+"لديك أكثر من دور:"
+],
 "You said": [
 "Vous avez dit",
 "قلتم"
@@ -27726,6 +28170,14 @@
 "You see exactly their menu and pages; nothing can be changed.": [
 "Vous voyez exactement son menu et ses pages ; rien ne peut être changé.",
 "ترى قائمته وصفحاته بالضبط؛ لا يمكن تغيير أي شيء."
+],
+"You see the class's average and the questions missed most.": [
+"Vous voyez la moyenne de la classe et les questions les plus manquées.",
+"ترى معدل القسم والأسئلة الأكثر خطأ."
+],
+"You see the parts of the application the admin opened to you.": [
+"Vous voyez les parties de l'application que l'administrateur vous a ouvertes.",
+"ترى أجزاء التطبيق التي فتحها لك المدير."
 ],
 "You see what to add": [
 "Vous voyez quoi ajouter",
@@ -27874,6 +28326,10 @@
 "Your classes and professors: who teaches what, when, and with how many seats.": [
 "Vos classes et vos formateurs : qui enseigne quoi, quand, et avec combien de places.",
 "أقسامك ومكوّنوك: من يدرّس ماذا، ومتى، وبكم مقعدا."
+],
+"Your classes are in My teaching, in the menu.": [
+"Vos classes sont dans Mon enseignement, dans le menu.",
+"أقسامك في «تدريسي» في القائمة."
 ],
 "Your classes' sessions": [
 "Les séances de vos classes",
@@ -28038,6 +28494,10 @@
 "Your notes": [
 "Vos notes",
 "ملاحظاتك"
+],
+"Your notes about them": [
+"Vos notes sur eux",
+"ملاحظاتك عنهم"
 ],
 "Your notes about this candidate": [
 "Vos notes sur ce candidat",
@@ -28246,6 +28706,18 @@
 "a certification": [
 "une certification",
 "شهادة"
+],
+"a class was added for them": [
+"une classe a été ajoutée pour lui",
+"أُضيف له قسم"
+],
+"a class was added for them,": [
+"une classe a été ajoutée pour lui,",
+"أُضيف له قسم،"
+],
+"a class where you replace a colleague": [
+"une classe où vous remplacez un collègue",
+"قسم تعوّض فيه زميلا"
 ],
 "a job": [
 "un emploi",
@@ -29487,6 +29959,10 @@
 "jours après la fin, avec un formateur libre à ce moment-là. On le lui a dit par email.",
 "أيام من النهاية، مع مكوّن متاح حينها. أُعلم بذلك بالبريد."
 ],
+"days after it ends, with a professor free then; when its sessions are over, a class is added for them if none is open. They were told by email.": [
+"jours après sa fin, avec un formateur libre à ce moment ; quand ses séances sont finies, une classe est ajoutée pour lui si aucune n'est ouverte. Il a été prévenu par email.",
+"أيام من نهايته، مع مكوّن متاح حينها؛ وعند انتهاء حصصه يُضاف له قسم إن لم يكن هناك قسم مفتوح. أُعلم بالبريد."
+],
 "days after it ends. Professor": [
 "jours après sa fin. Formateur",
 "يوما من نهايته. الأستاذ"
@@ -30583,6 +31059,10 @@
 "test(s) de niveau envoyé(s) sans réponse pour l'instant.",
 "اختبار(ات) مستوى أُرسلت ولم يُجب عنها بعد."
 ],
+"like every professor": [
+"comme tous les formateurs",
+"مثل كل المكوّنين"
+],
 "likely to drop out": [
 "risque fort d'abandonner",
 "مرجّح أن ينقطع"
@@ -30982,6 +31462,10 @@
 "no reminder yet": [
 "pas encore de rappel",
 "لا تذكير بعد"
+],
+"no session in that period": [
+"aucune séance dans cette période",
+"لا حصة في هذه الفترة"
 ],
 "no signal yet": [
 "pas encore de signal",
@@ -31919,6 +32403,10 @@
 "prête à lire.",
 "جاهز للقراءة."
 ],
+"receive the course files? The requests waiting go at once.": [
+"recevoir les fichiers du cours ? Les demandes en attente partent aussitôt.",
+"بتلقي ملفات الدرس؟ تُرسل الطلبات المنتظرة فورا."
+],
 "received in 24 h": [
 "reçus en 24 h",
 "مستلمة في 24 س"
@@ -32002,6 +32490,10 @@
 "replacing a colleague": [
 "remplace un collègue",
 "يعوّض زميلا"
+],
+"request(s) waiting.": [
+"demande(s) en attente.",
+"طلب في الانتظار."
 ],
 "research and many teams moved to PyTorch": [
 "la recherche et beaucoup d'équipes sont passées à PyTorch",
@@ -32179,6 +32671,14 @@
 "séance aujourd'hui",
 "حصة اليوم"
 ],
+"session(s) · free to replace them": [
+"séance(s) · libres pour le remplacer",
+"حصة · متاحون لتعويضه"
+],
+"session(s) · nobody free for": [
+"séance(s) · personne de libre pour",
+"حصة · لا أحد متاح لـ"
+],
 "sessions": [
 "séances",
 "حصص"
@@ -32282,6 +32782,14 @@
 "so they joined": [
 "donc il ou elle a rejoint",
 "لذلك انضم إلى"
+],
+"so they waited for it to end. Its sessions are over": [
+"il a donc attendu qu'elle se termine. Ses séances sont finies",
+"فانتظر نهايته. انتهت حصصه"
+],
+"so they waited for it to end. Its sessions are over:": [
+"il a donc attendu qu'elle se termine. Ses séances sont finies :",
+"فانتظر نهايته. انتهت حصصه:"
 ],
 "solves it from here": [
 "le règle d'ici",
@@ -32587,6 +33095,10 @@
 "son lien",
 "رابطه"
 ],
+"their own choice": [
+"son propre choix",
+"اختياره الخاص"
+],
 "their own link to this session?": [
 "son propre lien vers cette séance ?",
 "رابطه الخاص لهذه الحصة؟"
@@ -32642,6 +33154,10 @@
 "they go a week later by themselves": [
 "elles passent une semaine plus tard d'elles-mêmes",
 "تؤجَّل أسبوعا تلقائيا"
+],
+"they joined": [
+"il a rejoint",
+"التحق بـ"
 ],
 "they waited for this professor's answer. Answer them from the inbox.": [
 "elles attendaient la réponse de ce formateur. Répondez-y depuis la boîte de réception.",
@@ -33174,6 +33690,10 @@
 "which starts about": [
 "qui démarre environ",
 "الذي يبدأ بعد حوالي"
+],
+"while following": [
+"pendant qu'il suivait",
+"وهو يتابع"
 ],
 "who": [
 "qui",

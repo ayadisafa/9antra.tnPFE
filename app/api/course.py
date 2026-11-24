@@ -173,6 +173,11 @@ def course_page(class_id: str, request: Request, db: Session = Depends(get_db)):
             "smtp_ready": email_threads.smtp_configured(),
             "public_url": base_url,
             "public_url_local": weekly_questions.is_local_address(base_url),
+            # The admin's switch: whether its candidates receive the files of the course (services/course_requests.allowed).
+            "files_ok": __import__("app.services.course_requests", fromlist=["allowed"]).allowed(class_group),
+            "files_waiting": __import__("app.services.course_requests", fromlist=["waiting_count"]).waiting_count(db, class_group),
+            # A professor sees each candidate's result when the admin opened it to them (services/professor_sees.py).
+            **__import__("app.services.professor_sees", fromlist=["on_class_pages"]).on_class_pages(db, auth.current(request)),
             "notice": request.query_params.get("notice"),
             "error": request.query_params.get("error"),
         },
@@ -266,6 +271,27 @@ def _tell_admin_file(db: Session, class_group: ClassGroup, material: ClassMateri
 def _admin_only(request: Request) -> str | None:
     user = auth.current(request)
     return user.name if user is not None and user.is_admin else None
+
+
+@router.post("/classes/{class_id}/course/files-allowed")
+def allow_course_files(class_id: str, request: Request, on: str = Form("1"), week: int = Form(0), db: Session = Depends(get_db)):
+    """The admin lets this class's candidates receive its files (asked by email, attached by the professor), or stops it.
+    Allowing sends every request that waited."""
+    from app.services import course_requests
+    from app.services.background import run_in_background
+
+    class_group = _get_class(db, class_id)
+    week = week or max(1, class_group.current_week or 1)
+    who = _admin_only(request)
+    if who is None:
+        return _back(class_id, week, error="Only the admin decides whether the candidates receive the course files.", anchor="#files-switch")
+    waiting = course_requests.set_allowed(db, class_group, on == "1", who)
+    if on != "1":
+        return _back(class_id, week, notice="The course files stay here: candidates who ask are told they wait for you.", anchor="#files-switch")
+    run_in_background(course_requests.deliver_all_task, class_group.id)
+    notice = (_t("Allowed: the {0} request(s) waiting are being sent now.", waiting) if waiting else
+              "Allowed: the candidates who ask for the course files receive them, and the professor can attach files to answers.")
+    return _back(class_id, week, notice=notice, anchor="#files-switch")
 
 
 @router.post("/classes/{class_id}/course/files/{material_id}/accept")

@@ -168,7 +168,7 @@
         <div class="d-flex align-items-center gap-3" style="min-width:0;">
           {{ ui.avatar(row.name, 40) }}
           <div style="min-width:0;">
-            <div class="at-name text-truncate">{{ row.name }}</div>
+            <div class="at-name text-truncate">{% if candidate_link and row.candidate %}<a href="{{ candidate_link }}{{ row.candidate.id }}" style="color:inherit;" data-no-i18n>{{ row.name }}</a>{% else %}<span data-no-i18n>{{ row.name }}</span>{% endif %}</div>
             <div class="at-meta">
               {% if row.rate is not none %}{{ row.rate }}% attendance{% else %}First session marked{% endif %}
               {% if row.absent_in_a_row >= 2 %} · <span style="color:#be123c; font-weight:700;">absent {{ row.absent_in_a_row }} times in a row</span>{% endif %}
@@ -194,7 +194,7 @@
           </div>
           <label class="at-asked">asked <input type="number" min="0" max="50" name="questions_{{ row.registration.id }}" value="{{ row.questions if row.questions is not none else '' }}" aria-label="Questions {{ row.name }} asked"> question(s)</label>
           {% endif %}
-          {% if row.behaviour and row.behaviour.score is not none %}<a class="ui-chip {{ row.behaviour.tone }} ms-auto" href="/candidate/{{ row.registration.candidate_id }}#behaviour" style="text-decoration:none;" title="{{ row.behaviour.headline }}: open the parameters behind this score"><i class="bi bi-activity"></i>{{ row.behaviour.score }}/100</a>{% endif %}
+          {% if row.behaviour and row.behaviour.score is not none and (sees is none or 'engagement' in sees) %}<a class="ui-chip {{ row.behaviour.tone }} ms-auto" href="{{ (candidate_link ~ row.registration.candidate_id ~ '#engagement') if sees is not none else '/candidate/' ~ row.registration.candidate_id ~ '#behaviour' }}" style="text-decoration:none;" title="{{ row.behaviour.headline }}: open the parameters behind this score"><i class="bi bi-activity"></i>{{ row.behaviour.score }}/100</a>{% endif %}
         </div>
       </div>
       {% endfor %}

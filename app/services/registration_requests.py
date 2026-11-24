@@ -121,3 +121,141 @@ def fix(db: Session, notification: Notification) -> dict | None:
         "confirm": f"Add {address} as a candidate and register them in {program.name} (online, not paid)? "
                    "They then get the usual payment reminder a day later. You can correct their name on their page.",
     }
+
+# ------------------------------------------------------------------
+# Somebody who is a candidate already, and asks for another program
+# ------------------------------------------------------------------
+
+# A first-person wish to take a program (stricter than _WISH: “merci pour l'inscription” is not one).
+_ASK_PLACE = re.compile(
+    r"\b(je|j)\b.{0,15}\b(veux|voudrais|souhaite|souhaiterais|aimerais|desire|compte|suis interesse)\b.{0,25}"
+    r"\b(m inscrire|inscrire|inscription|suivre|rejoindre|participer|integrer|commencer)\b"
+    r"|\b(inscrivez moi|inscris moi|m inscrire aussi|m inscrire a|m inscrire en|m inscrire au|m inscrire dans|m inscrire pour)\b"
+    r"|\bi\b.{0,12}\b(want|would like|wish|d like|am interested)\b.{0,20}\b(to )?(register|sign ?up|enrol+|join|take|follow|start|in)\b"
+    r"|\b(please )?(register|enrol+|sign) me\b"
+    r"|\b(n7eb|nheb|nhib|n7ib|bghit|nhebb|n7ebb)\b.{0,15}\b(nsaj+el|nsaj+l|nod5ol|nodkhol|na9ra|n9ra|nebda|nqra)\b"
+    r"|\b(saj+elni|sajlni)\b"
+)
+_ASK_PLACE_ARABIC = re.compile(r"(أريد|اريد|أرغب|ارغب|نحب|نحبّ|أود|اود).{0,20}(التسجيل|أسجل|اسجل|نسجل|الانضمام|المشاركة|أدرس|ادرس|نقرا)|سجلني|سجّلني")
+_STRONG = re.compile(r"\b(inscri\w*|m inscrire|register\w*|registration|enrol+\w*|sign ?up|sign me|nsaj+el\w*|saj+elni|tasjil)\b")
+_LEAVING = re.compile(r"\b(annul\w*|cancel\w*|rembours\w*|refund\w*|desinscri\w*|unsubscribe\w*|arreter|stop)\b")
+_QUOTED = re.compile(r"^(>|On .{4,80} wrote:|Le .{4,80} a écrit\s?:|-----Original Message|De\s?:|From:)", re.I | re.M)
+
+_SAY = {
+    "fr": {
+        "new": "Bien reçu : votre demande d'inscription à « {program} » est transmise à l'équipe, qui l'enregistre et vous envoie la suite : le paiement du premier mois, puis votre classe et sa date de début.",
+        "price": "Son prix : {price}.", "both": "{online} DT par mois en ligne, {onsite} DT par mois sur place", "one": "{price} DT par mois",
+        "after": "Comme vous suivez déjà « {current} », « {program} » commencera dans une classe qui démarre environ {days} jours après la fin de celle-ci (une formation à la fois).",
+        "already": "Vous êtes déjà inscrit(e) à « {program} ».",
+        "in_class": "Vous êtes dans la classe {name}, qui commence le {date}.", "running": "Vous êtes dans la classe {name}, en cours.",
+        "owes": "Il reste {left} DT à régler ; dès le paiement, vous êtes placé(e) dans une classe.",
+        "waiting": "Votre paiement est reçu : votre place dans une classe est en train d'être trouvée.",
+    },
+    "en": {
+        "new": "Well received: your request to register in “{program}” is passed on to the team, who records it and sends you what follows: the payment of the first month, then your class and its start date.",
+        "price": "Its price: {price}.", "both": "{online} DT a month online, {onsite} DT a month on site", "one": "{price} DT a month",
+        "after": "As you already follow “{current}”, “{program}” will start in a class that begins about {days} days after it ends (one program at a time).",
+        "already": "You are already registered in “{program}”.",
+        "in_class": "You are in the class {name}, which starts on {date}.", "running": "You are in the class {name}, running now.",
+        "owes": "{left} DT is still to pay; once paid, you are placed in a class.",
+        "waiting": "Your payment is received: your place in a class is being found.",
+    },
+    "ar": {
+        "new": "وصلنا طلبك: طلب التسجيل في «{program}» أُحيل إلى الفريق، الذي يسجّله ويرسل لك الخطوات التالية: دفع الشهر الأول، ثم قسمك وموعد بدايته.",
+        "price": "سعره: {price}.", "both": "{online} دينار في الشهر عن بعد، {onsite} دينار في الشهر حضوريا", "one": "{price} دينار في الشهر",
+        "after": "بما أنك تتابع «{current}»، سيبدأ «{program}» في قسم ينطلق بعد حوالي {days} أيام من نهايته (تكوين واحد في كل مرة).",
+        "already": "أنت مسجّل مسبقا في «{program}».",
+        "in_class": "أنت في القسم {name}، الذي يبدأ يوم {date}.", "running": "أنت في القسم {name}، الجاري حاليا.",
+        "owes": "بقي عليك {left} دينار؛ بمجرد الدفع توضع في قسم.",
+        "waiting": "وصل دفعك: يجري إيجاد مكان لك في قسم.",
+    },
+    "tn": {
+        "new": "Wselna: talab el inscription mte3ek fi « {program} » t3adda lel équipe, tsajjlou w tab3athlek elli ba3d: khlas awel chhar, ba3d el classe mte3ek w wa9tech tebda.",
+        "price": "Soumha: {price}.", "both": "{online} DT fel chhar en ligne, {onsite} DT fel chhar sur place", "one": "{price} DT fel chhar",
+        "after": "5ater 9a3ed tetba3 « {current} », « {program} » tebda fi classe tebda 9rib {days} ayem ba3d ma tekmel (formation wa7da fi wa9t wa7ed).",
+        "already": "Enti deja msajjel fi « {program} ».",
+        "in_class": "Enti fi classe {name}, tebda nhar {date}.", "running": "Enti fi classe {name}, 9a3da temchi.",
+        "owes": "Ba9ilek {left} DT; ki tkhalles t7ottek fi classe.",
+        "waiting": "El khlas mte3ek wsel: 9a3din nlawjoulek 3la blasa fi classe.",
+    },
+}
+
+
+def own_words(body: str) -> str:
+    """Their own words: what they wrote above the quoted message they answer."""
+    found = _QUOTED.search(body or "")
+    return (body or "")[:found.start()] if found else (body or "")
+
+
+def asks_for_a_place(subject: str, body: str) -> bool:
+    text = f"{subject or ''} {own_words(body)}"
+    plain = _plain(text)
+    if _LEAVING.search(plain):
+        return False
+    return _ASK_PLACE.search(plain) is not None or _ASK_PLACE_ARABIC.search(text) is not None
+
+
+def _money(value) -> str:
+    return f"{float(value or 0):,.0f}".replace(",", " ")
+
+
+def from_candidate(db: Session, candidate: Candidate, subject: str, body: str, *, message_id: str | None = None,
+                   language: str = "fr") -> dict | None:
+    """A candidate writes that they want to register in a program (named). {"text", "note", "state": "new" | "already",
+    "program"}; None when the message is not that. A new one becomes the admin's request (one tap registers them)."""
+    from app.models.classgroup import ClassStatus
+    from app.services.enrollment_service import gap_days
+    from app.services.schedule_utils import class_start_dt, format_date_en, format_date_fr
+    from app.services.settings_service import get_settings
+
+    if candidate is None or not asks_for_a_place(subject, body):
+        return None
+    program = program_named(db, subject, own_words(body))
+    if program is None:
+        return None
+    say = _SAY[language if language in _SAY else "fr"]
+    who = candidate.full_name or candidate.email
+    mine = [item for item in candidate.registrations if item.program_id == program.id
+            and item.status not in (RegistrationStatus.CANCELLED, RegistrationStatus.COMPLETED)]
+    if mine:
+        if not _STRONG.search(_plain(f"{subject or ''} {own_words(body)}")) and not _ASK_PLACE_ARABIC.search(own_words(body)):
+            return None                  # “je voudrais suivre la séance de Python”: about their own program, not a new place
+        registration = mine[0]
+        lines = [say["already"].format(program=program.name)]
+        group = registration.class_group
+        if group is not None and group.status == ClassStatus.ONGOING:
+            lines.append(say["running"].format(name=group.name))
+        elif group is not None and group.status == ClassStatus.NOT_STARTED:
+            start = class_start_dt(group)
+            date = format_date_en(start) if language == "en" else format_date_fr(start) if language == "fr" else (f"{start:%d/%m/%Y}" if start else "?")
+            lines.append(say["in_class"].format(name=group.name, date=date))
+        elif (registration.remaining_amount or 0) > 0.01:
+            lines.append(say["owes"].format(left=_money(registration.remaining_amount)))
+        else:
+            lines.append(say["waiting"])
+        return {"state": "already", "program": program, "text": " ".join(lines),
+                "note": f"{who} asks to register in {program.name}, but is already registered in it: told where they are."}
+    lines = [say["new"].format(program=program.name)]
+    if program.price_online and program.price_onsite:
+        lines.append(say["price"].format(price=say["both"].format(online=_money(program.price_online), onsite=_money(program.price_onsite))))
+    elif program.price_online or program.price_onsite:
+        lines.append(say["price"].format(price=say["one"].format(price=_money(program.price_online or program.price_onsite))))
+    following = [item for item in candidate.registrations if item.status == RegistrationStatus.ASSIGNED and item.class_group is not None
+                 and item.class_group.status != ClassStatus.COMPLETED]
+    if following:
+        lines.append(say["after"].format(current=following[0].program_name or following[0].class_group.name, program=program.name,
+                                         days=gap_days(get_settings(db))))
+    address = (candidate.email or "").strip().lower()
+    waiting = db.query(Notification).filter(Notification.category == CATEGORY, Notification.is_read.is_(False)).all()
+    if not any((row.payload or {}).get("email") == address and (row.payload or {}).get("program_id") == program.id for row in waiting):
+        words = " ".join(own_words(body).split())
+        db.add(Notification(
+            recipient_role="admin", category=CATEGORY, title=f"Asks to register: {program.name}",
+            message=f"{who} (already a candidate) writes: “{words[:220]}{'…' if len(words) > 220 else ''}”",
+            action_url=f"/candidate/{candidate.id}", program_id=program.id, candidate_id=candidate.id,
+            payload={"email": address, "name": candidate.full_name or name_from(address), "program_id": program.id, "program_name": program.name,
+                     "subject": (subject or "")[:200], "body": words[:2000], "message_id": message_id, "candidate_id": candidate.id},
+        ))
+        db.commit()
+    return {"state": "new", "program": program, "text": " ".join(lines),
+            "note": f"{who} asks to register in {program.name}: it waits for you in the bell (one tap registers them); they were told it is passed on."}

@@ -160,8 +160,8 @@ def may(user) -> bool:
 
     if user is None or getattr(user, "is_admin", False):
         return True
-    if getattr(user, "is_professor", False):
-        return False
+    if getattr(user, "is_professor", False) and getattr(user, "permissions", None) is None:
+        return False                    # only a professor (one given Settings may change them)
     return access.allows(access.clean(getattr(user, "permissions", None)), "/settings/x", "POST")
 
 

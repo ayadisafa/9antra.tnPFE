@@ -160,6 +160,21 @@ def _not_an_admin_unless_admin(me, person) -> None:
         raise HTTPException(status_code=403, detail="Only an admin changes an admin's account")
 
 
+def _roles_of(person: User) -> list[str]:
+    """What an account is: "Admin", "Professor", "Team member", one or more of them (as auth.CurrentUser.roles)."""
+    found = ["Admin"] if person.role == auth.ADMIN else []
+    if person.professor_id:
+        found.append("Professor")
+    if person.role == auth.STAFF or (person.role == auth.PROFESSOR and access.gives_any(access.clean(person.permissions))):
+        found.append("Team member")
+    return found or ["Team member"]
+
+
+def _has_parts_form(person: User) -> bool:
+    """A team member's parts, and a professor's (what is opened to them besides their own space), are chosen one by one."""
+    return person.role in (auth.STAFF, auth.PROFESSOR)
+
+
 def _permissions(form) -> dict:
     if form.get("preset") == "all":
         return access.everything()
@@ -175,6 +190,7 @@ def team_page(request: Request, db: Session = Depends(get_db)):
     from app.models import Professor
 
     with_account = {person.professor_id for person in people if person.professor_id}
+    professors = {professor.id: professor for professor in db.query(Professor).all()}
     from app.services import presence
 
     token = request.cookies.get(auth.COOKIE)
@@ -182,7 +198,9 @@ def team_page(request: Request, db: Session = Depends(get_db)):
     return templates.TemplateResponse(request=request, name="team.html", context={
         "active_page": "settings", "me": me, "connected": connected, "connected_summary": presence.summary(connected), "levels": access.LEVELS, "sections": access.SECTIONS, "rights": access.RIGHTS,
         "free_professors": [professor for professor in db.query(Professor).order_by(Professor.name).all() if professor.id not in with_account],
-        "people": [{"user": person, "permissions": access.clean(person.permissions) if person.role == auth.STAFF else None,
+        "people": [{"user": person, "permissions": access.clean(person.permissions) if _has_parts_form(person) else None,
+                    "roles": _roles_of(person), "teaches": professors.get(person.professor_id) if person.professor_id else None,
+                    "given": access.given(access.clean(person.permissions)) if _has_parts_form(person) else [],
                     "devices": db.query(UserSession).filter(UserSession.user_id == person.id).count()} for person in people],
         "notice": request.query_params.get("notice"), "error": request.query_params.get("error")})
 
@@ -235,22 +253,29 @@ async def team_add(request: Request, db: Session = Depends(get_db)):
     wanted = form.get("role")
     role = auth.ADMIN if wanted == "admin" and me.is_admin else auth.PROFESSOR if wanted == "professor" else auth.STAFF
     professor = None
-    if role == auth.PROFESSOR:
+    chosen = form.get("professor_id") if role == auth.PROFESSOR else form.get("teaches_id")       # a team member or an admin who also teaches
+    if role == auth.PROFESSOR or chosen:
         from app.models import Professor
 
-        professor = db.get(Professor, form.get("professor_id") or "")
+        professor = db.get(Professor, chosen or "")
         if professor is None:
             return _go("/settings/team", error="Choose the professor this account is for.", anchor="#add")
         if db.query(User).filter(User.professor_id == professor.id).first() is not None:
             return _go("/settings/team", error=f"{professor.name} already has an account.", anchor="#add")
+    parts = role == auth.STAFF or (role == auth.PROFESSOR and bool(form.get("also_parts")))
+    if role == auth.STAFF and professor is not None:
+        role = auth.PROFESSOR                       # a team member who teaches: a professor given parts
     try:
         user = auth.create_user(db, email=form.get("email", ""), name=form.get("name", "") or (professor.name if professor else ""),
                                 password=form.get("password", ""), role=role, professor_id=professor.id if professor else None)
     except ValueError as problem:
         return _go("/settings/team", error=str(problem), anchor="#add")
-    if role == auth.STAFF:
+    if parts:
         user.permissions = access.dump(_permissions(form))
         db.commit()
+    if professor is not None and (parts or role == auth.ADMIN):
+        return _go("/settings/team", notice=f"{user.name} can now sign in with {user.email}: their classes, their messages, and what else you gave them. Give them their password yourself.",
+                   anchor=f"#person-{user.id}")
     if role == auth.PROFESSOR:
         return _go("/settings/team", notice=f"{user.name} can now sign in with {user.email}: their classes and their messages. Give them their password yourself.",
                    anchor=f"#person-{user.id}")
@@ -261,7 +286,7 @@ async def team_add(request: Request, db: Session = Depends(get_db)):
 async def team_access(user_id: str, request: Request, db: Session = Depends(get_db)):
     _admin_only(request)
     person = db.get(User, user_id)
-    if person is None or person.role != auth.STAFF:
+    if person is None or not _has_parts_form(person):
         raise HTTPException(status_code=404, detail="Team member not found")
     form = await request.form()
     person.permissions = access.dump(_permissions(form))
@@ -277,8 +302,8 @@ def team_cell(user_id: str, request: Request, part: str = Form(""), level: str =
     person = db.get(User, user_id)
     if person is not None and person.id == me.id and not me.is_admin:
         return JSONResponse({"ok": False, "error": "Your own access is changed by an admin."}, status_code=403)
-    if person is None or person.role != auth.STAFF:
-        return JSONResponse({"ok": False, "error": "Only a team member's access is chosen part by part."}, status_code=400)
+    if person is None or not _has_parts_form(person):
+        return JSONResponse({"ok": False, "error": "Only a team member's or a professor's access is chosen part by part: an admin has everything."}, status_code=400)
     permissions = access.clean(person.permissions)
     if part in {key for key, *_ in access.SECTIONS}:
         permissions[part] = level if level in access.LEVELS else "none"
@@ -318,7 +343,7 @@ def team_view_as(user_id: str, request: Request, db: Session = Depends(get_db)):
     person = db.get(User, user_id)
     if person is None or person.role == auth.ADMIN or not person.is_active:
         return _go("/settings/team", error="You can look as a team member or a professor (whose account is active).", anchor=f"#person-{user_id}")
-    response = RedirectResponse("/teacher" if person.role == auth.PROFESSOR else "/", status_code=303)
+    response = RedirectResponse("/teacher" if person.professor_id else "/", status_code=303)
     response.set_cookie(auth.VIEW_AS_COOKIE, person.id, httponly=True, samesite="lax", max_age=3600, path="/")
     return response
 
@@ -352,15 +377,60 @@ def team_role(user_id: str, request: Request, role: str = Form(""), db: Session 
     if not me.is_admin:
         raise HTTPException(status_code=403, detail="Only an admin makes someone an admin")
     person = db.get(User, user_id)
-    if person is None or person.role == auth.PROFESSOR or role not in (auth.ADMIN, auth.STAFF):
+    if person is None or role not in (auth.ADMIN, auth.STAFF, auth.PROFESSOR):
         raise HTTPException(status_code=404, detail="Account not found")
     if person.id == me.id:
         return _go("/settings/team", error="You cannot change your own role.")
+    if role != auth.ADMIN:
+        role = auth.PROFESSOR if person.professor_id else auth.STAFF        # no longer an admin: what else they are stays
     person.role = role
     if role == auth.STAFF and not person.permissions:
         person.permissions = access.dump({"dashboard": "view"})
     db.commit()
-    return _go("/settings/team", notice=f"{person.name} is now {'an admin' if role == auth.ADMIN else 'a team member with chosen access'}.", anchor=f"#person-{person.id}")
+    if role == auth.ADMIN:
+        notice = f"{person.name} is now an admin: they see and change everything." + (" They keep their classes." if person.professor_id else "")
+    elif role == auth.PROFESSOR:
+        notice = f"{person.name} is no longer an admin: they keep their professor's space and the parts you give them."
+    else:
+        notice = f"{person.name} is now a team member with chosen access."
+    return _go("/settings/team", notice=notice, anchor=f"#person-{person.id}")
+
+
+@router.post("/settings/team/{user_id}/teaches")
+def team_teaches(user_id: str, request: Request, professor_id: str = Form(""), db: Session = Depends(get_db)):
+    """They also teach: the account is linked to a professor (their classes, the course, the presence, their messages are
+    added to what they have). Empty: no longer a professor here, when they keep another role (admin, or parts given)."""
+    from app.models import Professor
+
+    me = _admin_only(request)
+    person = db.get(User, user_id)
+    if person is None:
+        raise HTTPException(status_code=404, detail="Account not found")
+    _not_an_admin_unless_admin(me, person)
+    anchor = f"#person-{person.id}"
+    if professor_id:
+        professor = db.get(Professor, professor_id)
+        if professor is None:
+            return _go("/settings/team", error="Choose the professor this account is for.", anchor=anchor)
+        other = db.query(User).filter(User.professor_id == professor.id, User.id != person.id).first()
+        if other is not None:
+            return _go("/settings/team", error=f"{professor.name} already has an account.", anchor=anchor)
+        person.professor_id = professor.id
+        if person.role == auth.STAFF:
+            person.role = auth.PROFESSOR            # a team member who teaches: the parts they had stay
+        db.commit()
+        return _go("/settings/team", notice=f"{person.name} also teaches as {professor.name}: My classes, My space and My profile are in their menu.",
+                   anchor=anchor)
+    if not person.professor_id:
+        return _go("/settings/team", anchor=anchor)
+    if person.role == auth.PROFESSOR and not access.gives_any(access.clean(person.permissions)):
+        return _go("/settings/team", error=f"{person.name} would have nothing left: give them parts of the application first, or remove the account.",
+                   anchor=anchor)
+    person.professor_id = None
+    if person.role == auth.PROFESSOR:
+        person.role = auth.STAFF
+    db.commit()
+    return _go("/settings/team", notice=f"{person.name} no longer has a professor's space; what else they were given stays.", anchor=anchor)
 
 
 @router.post("/settings/team/{user_id}/active")

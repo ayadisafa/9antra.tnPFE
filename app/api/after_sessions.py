@@ -91,6 +91,19 @@ def send_review_qr(class_id: str, db: Session = Depends(get_db)):
                  else _t("Everyone has given their review already, or nobody could be reached."))
 
 
+@router.post("/classes/{class_id}/session-qr")
+def send_session_qr(class_id: str, db: Session = Depends(get_db)):
+    """The rating QR code of the class's last session, now, to each candidate who was there (each press sends again)."""
+    from app.services.schedule_utils import format_date_fr
+
+    group = _class(db, class_id)
+    count, session = after_sessions.session_qr_now(db, group)
+    if session is None:
+        return _back(class_id, error=_t("No session of this class has ended yet: the rating QR code goes after one."))
+    return _back(class_id, notice=_t("The rating QR code of the session of {0} went to {1} candidates.", format_date_fr(session.session_date), count) if count
+                 else _t("Nobody could be reached: everyone was marked absent, or has no email."))
+
+
 @router.post("/classes/{class_id}/certificates")
 def send_certificates(class_id: str, db: Session = Depends(get_db)):
     """The certificates, now, to each candidate of the class who completed it and paid in full (once each)."""

@@ -123,6 +123,9 @@ class SystemSettings(Base):
     absence_decision = Column(String, nullable=True, default="nobody")
     # Professors may ask to teach a program (the admin approves each request); off: only the admin adds what they teach.
     professor_program_requests = Column(Boolean, nullable=True, default=False)
+    # What every professor sees about the candidates of their classes (a JSON list of parts; empty: the default parts).
+    # One professor can have their own choice (professors.sees). services/professor_sees.py.
+    professor_sees = Column(Text, nullable=True)
     # The timer of each automatic reminder, in any unit ("45s", "30min", "24h", "7d", "2w", "1mo"): services/timings.py.
     payment_reminder_after = Column(String, nullable=True)
     session_reminder_before = Column(String, nullable=True)

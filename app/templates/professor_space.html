@@ -201,13 +201,14 @@
   {% set state_labels = {'requested': 'Waiting for the admin', 'insists': 'Waiting for the admin again', 'accepted': 'Accepted', 'refused': 'Refused'} %}
   {% set replace_labels = {'searching': 'Looking', 'asked': 'Colleague asked', 'accepted': 'Replaced', 'none': 'Nobody free yet', 'moved': 'Moved to another day', 'postponed': 'A week later', 'past': 'Passed', 'cancelled': 'Not needed', 'dropped': 'Given back'} %}
   <div class="ui-card-head"><div><div class="ui-card-title"><i class="bi bi-calendar-x"></i>Absences</div>
-    <div class="ui-card-sub">{% if own %}Ask to be away for a day or a period. When a colleague who teaches it is free for each of your sessions, it is accepted at once and they are asked to replace you; otherwise the admin answers you here, by email and in your messages.{% else %}Noted by you, an absence is accepted at once: each session in that period looks for a replacement (a professor who teaches it, is not away and has no class at those hours).{% endif %}</div></div></div>
+    <div class="ui-card-sub">{% if own %}Ask to be away for a day or a period. When a colleague who teaches it is free for each of your sessions, it is accepted at once and they are asked to replace you; otherwise the admin answers you here, by email and in your messages. You can also simply write it to the centre (email, WhatsApp, SMS or Messages): the days are read in your words and the admin answers.{% else %}Noted by you, an absence is accepted at once: each session in that period looks for a replacement (a professor who teaches it, is not away and has no class at those hours).{% endif %}</div></div></div>
   {% for item in absences %}
   {% set absence = item.absence %}
   <div class="ps-absence is-{{ item.state }}" style="--i:{{ loop.index0 }};">
     <div class="d-flex gap-2 align-items-center flex-wrap">
       <span class="ui-chip {{ 'ok' if item.state == 'accepted' else 'bad' if item.state == 'refused' else 'warn' }}"><i class="bi {{ 'bi-check2-circle' if item.state == 'accepted' else 'bi-x-circle' if item.state == 'refused' else 'bi-hourglass-split' }}"></i>{{ state_labels.get(item.state, item.state) }}</span>
       <b data-no-i18n>{{ item.period }}</b><span class="small text-muted">· {{ item.days }} day{{ 's' if item.days != 1 }}{% if absence.reason %} · <span data-no-i18n>{{ absence.reason }}</span>{% endif %}</span>
+      {% if item.from_message %}<span class="ui-chip muted"><i class="bi bi-chat-quote"></i>{{ 'Read in your message' if own else 'Read in their message' }}</span>{% endif %}
       <span class="ms-auto d-flex gap-2">
         {% if own and item.state in ('requested', 'insists') %}<form method="post" action="/teacher/absence/{{ absence.id }}/cancel" class="m-0"><button class="ui-btn sm ghost"><i class="bi bi-x"></i>Take it back</button></form>{% endif %}
         {% if own and item.state == 'refused' and absence.token %}<a class="ui-btn sm primary" href="/absence/{{ absence.token }}"><i class="bi bi-reply"></i>Answer</a>{% endif %}

@@ -13,7 +13,11 @@
 <div class="ui-head">
   <div>
     <h2>My account</h2>
-    <p>{{ "You are the admin: you see and change everything." if me.role == "admin" else "You are signed in as a professor: you see your own classes." }}</p>
+    <p>{% if me.role == "admin" %}You are the admin: you see and change everything.{% elif me.professor_id or me.role == "professor" %}You are signed in as a professor: you see your own classes.{% else %}You see the parts of the application the admin opened to you.{% endif %}</p>
+    {% if current_user.roles | length > 1 %}
+    <p class="acc-roles"><span>You hold more than one role:</span> {% for role in current_user.roles %}<span class="ui-chip {{ 'brand' if role == 'Admin' else 'warn' if role == 'Team member' else 'muted' }}">{{ role }}</span> {% endfor %}
+      {% if me.professor_id and me.role == "admin" %}<span>Your classes are in My teaching, in the menu.</span>{% elif me.professor_id %}<span>The other parts the admin opened to you are under “Also given to you”, in the menu.</span>{% endif %}</p>
+    {% endif %}
   </div>
 </div>
 
