@@ -198,9 +198,14 @@ def receive_sms(db: Session, *, phone: str, text: str, sms_id: str = "", when=No
 
         answered = (__import__("app.services.prospects", fromlist=["answer_stranger"]).answer_stranger(db, channel="sms", to=number or str(phone), text=body)
                     or registration_form.answer_stranger(db, channel="sms", to=number or str(phone), text=body))
+        # A wish to register in a program named: the admin's request, with their number (services/registration_requests.py).
+        asked = __import__("app.services.registration_requests", fromlist=["notice_by_phone"]).notice_by_phone(
+            db, phone=number or str(phone), text=body, channel="sms")
         if answered is not None:
             registration_form.tell_admin(db, channel="sms", who=number or str(phone), number=number, text=body, answered=answered)
             db.flush()
+            return None
+        if asked is not None:
             return None
         db.add(Notification(recipient_role="admin", category="CANDIDATE_EMAIL", title="SMS from a number that is not a candidate",
                             message=f"{number or phone}: {body}"[:500], action_url="/inbox"))
@@ -277,10 +282,15 @@ def receive(db: Session, *, phone: str, text: str, wa_id: str, name: str = "", w
 
         answered = (__import__("app.services.prospects", fromlist=["answer_stranger"]).answer_stranger(db, channel="whatsapp", to=number or str(phone), text=body)
                     or registration_form.answer_stranger(db, channel="whatsapp", to=number or str(phone), text=body))
+        # A wish to register in a program named: the admin's request, with their number (services/registration_requests.py).
+        asked = __import__("app.services.registration_requests", fromlist=["notice_by_phone"]).notice_by_phone(
+            db, phone=number or str(phone), text=body, name=name, channel="whatsapp")
         if answered is not None:
             registration_form.tell_admin(db, channel="whatsapp", who=name or number or str(phone), number=number, text=body,
                                          answered=answered)
             db.flush()
+            return None
+        if asked is not None:
             return None
         db.add(Notification(
             recipient_role="admin", category="CANDIDATE_EMAIL", title="WhatsApp from a number that is not a candidate",

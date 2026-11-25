@@ -796,8 +796,9 @@ def check(db: Session, by: str = "system") -> WebsiteCheck:
         if created:
             program = _new_program(db, item)
             db.add(Notification(
-                category="WEBSITE", recipient_role="admin", program_id=program.id,
+                category="WEBSITE", recipient_role="admin", program_id=program.id, title=f"New program from the website: {program.name}",
                 message=f"New program from the website: {program.name}. Its details and weekly plan were taken from 9antra.tn.",
+                action_url=f"/programs/{program.id}",
             ))
         newly_linked = not program.website_slug
         outcome = apply_to_program(db, program, item)

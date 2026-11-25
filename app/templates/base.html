@@ -982,6 +982,19 @@
           .view-as .emo { font-size:1.4rem; } .view-as div { flex:1 1 280px; } .view-as b { color:#451a03; }
         </style>
         {% endif %}
+        {% if test_copy %}
+        <div class="test-copy-bar" role="note">
+          <i class="bi bi-shield-check" aria-hidden="true"></i>
+          <div><b>Test copy</b> · <span>A sample centre. Nothing it sends leaves this computer.</span></div>
+          <a class="ui-btn sm" href="/test-copy#write"><i class="bi bi-pencil-square"></i>Write as…</a>
+          <a class="ui-btn sm" href="/test-copy"><i class="bi bi-inbox"></i>What it sent</a>
+        </div>
+        <style>
+          .test-copy-bar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; background:linear-gradient(90deg, #dcfce7, #f0fdf4); border:1px solid #86efac;
+                           border-radius:16px; padding:8px 14px; margin-bottom:14px; font-size:.82rem; color:#14532d; }
+          .test-copy-bar > i { font-size:1.2rem; color:#15803d; } .test-copy-bar > div { flex:1 1 260px; }
+        </style>
+        {% endif %}
         {% if page_guide %}{{ art.intro(page_guide) }}<template id="page-art">{{ art.scene(page_guide.art) }}</template>{% endif %}
         {% block content %}{% endblock %}
     </main>

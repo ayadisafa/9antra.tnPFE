@@ -271,6 +271,8 @@ def list_candidates(
             "search": (search or "").strip(),
             "show": request.query_params.get("show") or "all",
             "add_open": request.query_params.get("add") == "1",
+            "prefill": {"name": request.query_params.get("name") or "", "phone": request.query_params.get("phone") or "",
+                        "program": request.query_params.get("program") or ""},
             "all_programs": db.query(Program).order_by(Program.name.asc()).all(),
             "notice": request.query_params.get("notice"),
             "error": request.query_params.get("error"),

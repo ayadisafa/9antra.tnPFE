@@ -213,15 +213,15 @@
       </div>
       <div class="modal-body">
         <div class="row g-3">
-          <div class="col-12 ui-field"><label for="ac-name">Full name</label><input class="form-control" id="ac-name" name="full_name" required autocomplete="off"></div>
+          <div class="col-12 ui-field"><label for="ac-name">Full name</label><input class="form-control" id="ac-name" name="full_name" required autocomplete="off" value="{{ prefill.name if prefill else '' }}"></div>
           <div class="col-md-7 ui-field"><label for="ac-email">Email</label><input class="form-control" id="ac-email" name="email" type="email" required autocomplete="off"><div class="ui-hint">Emails and questions are sent to this address.</div></div>
-          <div class="col-md-5 ui-field"><label for="ac-phone">Phone</label><input class="form-control" id="ac-phone" name="phone" autocomplete="off"></div>
+          <div class="col-md-5 ui-field"><label for="ac-phone">Phone</label><input class="form-control" id="ac-phone" name="phone" autocomplete="off" value="{{ prefill.phone if prefill else '' }}"></div>
           <div class="col-md-6 ui-field"><label for="ac-university">University</label><input class="form-control" id="ac-university" name="university"></div>
           <div class="col-md-6 ui-field"><label for="ac-city">City</label><input class="form-control" id="ac-city" name="city"></div>
           <div class="col-md-8 ui-field"><label for="ac-program">First program <span class="fw-normal">(optional)</span></label>
             <select class="form-select" id="ac-program" name="program_id">
               <option value="">Decide later</option>
-              {% for program in all_programs %}<option value="{{ program.id }}">{{ program.name }}</option>{% endfor %}
+              {% for program in all_programs %}<option value="{{ program.id }}" {{ 'selected' if prefill and prefill.program == program.id }}>{{ program.name }}</option>{% endfor %}
             </select>
           </div>
           <div class="col-md-4 ui-field"><label for="ac-mode">How</label>

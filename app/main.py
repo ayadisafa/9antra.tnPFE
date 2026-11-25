@@ -20,6 +20,12 @@ from sqlalchemy.orm import Session
 from app.database import Base, engine, get_db, ensure_sqlite_compatibility,SessionLocal
 from app.models import Candidate
 
+# The test copy (python -m app.sandbox_run): its ways out are caught before anything can send (services/sandbox.py).
+if os.getenv("SANDBOX") == "1":
+    from app.services import sandbox as _sandbox
+
+    _sandbox.install()
+
 # Routers
 from app.api.dashboard import router as dashboard_router
 from app.api.candidate import router as candidate_router
@@ -41,6 +47,7 @@ from app.api.opinion import router as opinion_router
 from app.api.replace import router as replace_router
 from app.api.month_choice import router as month_choice_router
 from app.api.next_start import router as next_start_router
+from app.api.test_copy import router as test_copy_router
 from app.api.after_sessions import router as after_sessions_router
 from app.api.system import router as system_router
 from app.api.control import router as control_router
@@ -163,6 +170,17 @@ async def lifespan(app: FastAPI):
         daemon=True
     ).start()
 
+    if os.getenv("SANDBOX") == "1":
+        # The test copy's sample centre, made the first time it starts (services/sandbox_world.py).
+        from app.services import sandbox_world
+
+        _world = SessionLocal()
+        try:
+            if not sandbox_world.built(_world):
+                sandbox_world.build(_world)
+        finally:
+            _world.close()
+
     # Start scheduled background tasks
     start()
     # The job offers are read once now, not by the first program page that needs them.
@@ -214,6 +232,7 @@ app.include_router(website_router)
 app.include_router(opinion_router)
 app.include_router(month_choice_router)     # /month: a candidate says whether they continue with the next month
 app.include_router(next_start_router)       # /start: a second program, the month it starts chosen on a calendar
+app.include_router(test_copy_router)        # /system/test-copy, and in the test copy /test-copy (services/sandbox.py)
 app.include_router(after_sessions_router)   # /rate, /certificate: a session's rating, a certificate checked; a class's QR codes and certificates
 app.include_router(replace_router)          # /replace: a professor confirms they replace a colleague that day
 app.include_router(control_router)     # /system/control: the live map, tracking, ideas, what is new and how to test it

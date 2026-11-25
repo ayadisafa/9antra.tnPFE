@@ -136,7 +136,8 @@
              background:conic-gradient(#0ea5e9 calc(var(--p) * 1%), #e0f2fe 0); position:relative; }
   .cr-ring::before { content:""; position:absolute; inset:7px; border-radius:50%; background:#fff; }
   .cr-ring span { position:relative; font-size:.9rem; }
-  .cr-safe { display:flex; gap:10px; align-items:flex-start; border-radius:16px; padding:11px 14px; background:#fff7ed; border:1px solid #fed7aa; font-size:.82rem; color:#7c2d12; margin-bottom:14px; }
+  .cr-safe { display:flex; gap:10px; align-items:flex-start; flex-wrap:wrap; border-radius:16px; padding:11px 14px; background:#fff7ed; border:1px solid #fed7aa; font-size:.82rem; color:#7c2d12; margin-bottom:14px; }
+  .cr-safe > span { flex:1 1 320px; } .cr-safe.is-copy { background:#f0fdf4; border-color:#86efac; color:#14532d; }
   .cr-group { font-weight:800; font-size:.78rem; text-transform:uppercase; letter-spacing:.05em; color:#6b6584; margin:16px 0 8px; }
   .cr-test { border:1px solid var(--border-color); border-radius:16px; background:#fff; margin-bottom:8px; }
   .cr-test > summary { list-style:none; cursor:pointer; display:flex; gap:10px; align-items:center; padding:11px 14px; font-weight:700; font-size:.88rem; }
@@ -302,6 +303,7 @@
     <ol data-no-i18n>{% for step in test.steps %}<li>{{ step }}</li>{% endfor %}</ol>
     <div class="cr-expect"><b>You should see:</b> <span data-no-i18n>{{ test.expect }}</span></div>
     <div class="cr-marks">
+      {% if test_copy %}<a class="cr-btn go" href="/test-copy?test={{ test.key | urlencode }}#write"><i class="bi bi-pencil-square"></i>Try it here</a>{% endif %}
       {% if test.url %}<a class="cr-btn go" href="{{ test.url }}"><i class="bi bi-box-arrow-up-right"></i>Open it</a>
       {% elif test.key.startswith('yasmine:') %}<button type="button" class="cr-btn go" data-ask-yasmine><i class="bi bi-chat-heart"></i>Try it<span hidden data-q data-no-i18n>{{ test.steps[0] }}</span></button>{% endif %}
       <button type="button" class="cr-btn ok" data-cr-mark="ok"><i class="bi bi-check2"></i>It works</button>
@@ -316,7 +318,12 @@
 
 {# ======================= What's new ======================= #}
 <section class="cr-pane" data-cr-pane="new">
-  <div class="cr-safe"><i class="bi bi-shield-exclamation"></i><span>A test marked “Sends” reaches a real person: use a test candidate registered with <b>your own</b> email and phone, never a real candidate. In the Inbox, “Try the assistant with a sample email” records the answers without sending them.</span></div>
+  {% if test_copy %}
+  <div class="cr-safe is-copy"><i class="bi bi-shield-check"></i><span><b>Test copy:</b> nothing it sends leaves this computer. “Try it here” on each test fills in who writes and what; the answers are in “What it sent”.</span></div>
+  {% else %}
+  <div class="cr-safe"><i class="bi bi-shield-exclamation"></i><span>A test marked “Sends” reaches a real person: use a test candidate registered with <b>your own</b> email and phone, never a real candidate. In the Inbox, “Try the assistant with a sample email” records the answers without sending them.</span>
+    <a class="cr-btn go ms-auto" href="/system/test-copy"><i class="bi bi-box"></i>Test without your data: the test copy</a></div>
+  {% endif %}
   {% for release in tests.news %}
   <div class="cr-group"><span data-no-i18n>{{ release.date }}</span> · <span data-no-i18n>{{ release.title }}</span></div>
   {% for test in release.tests %}{{ test_card(test) }}{% endfor %}
@@ -330,7 +337,12 @@
     <div><b><span data-cr-done data-no-i18n>{{ progress.done }}</span> <span>of</span> <span data-no-i18n>{{ progress.total }}</span> <span>tested</span></b><br>
       <span class="small text-muted"><span data-cr-ok data-no-i18n>{{ progress.ok }}</span> <span>work</span> · <span data-cr-problems2 data-no-i18n>{{ progress.problems }}</span> <span>problems</span></span></div>
   </div>
-  <div class="cr-safe"><i class="bi bi-shield-exclamation"></i><span>A test marked “Sends” reaches a real person: use a test candidate registered with <b>your own</b> email and phone, never a real candidate. In the Inbox, “Try the assistant with a sample email” records the answers without sending them.</span></div>
+  {% if test_copy %}
+  <div class="cr-safe is-copy"><i class="bi bi-shield-check"></i><span><b>Test copy:</b> nothing it sends leaves this computer. “Try it here” on each test fills in who writes and what; the answers are in “What it sent”.</span></div>
+  {% else %}
+  <div class="cr-safe"><i class="bi bi-shield-exclamation"></i><span>A test marked “Sends” reaches a real person: use a test candidate registered with <b>your own</b> email and phone, never a real candidate. In the Inbox, “Try the assistant with a sample email” records the answers without sending them.</span>
+    <a class="cr-btn go ms-auto" href="/system/test-copy"><i class="bi bi-box"></i>Test without your data: the test copy</a></div>
+  {% endif %}
   <h2 class="cr-h"><i class="bi bi-window-stack"></i>Every page</h2>
   {% for group in tests.pages %}
   <div class="cr-group">{{ group.title }}</div>

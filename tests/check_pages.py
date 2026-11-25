@@ -46,7 +46,7 @@ from app.services.enrollment_service import sync_class_lifecycle
 sync_class_lifecycle(db)            # as the server does every minute (an empty class is removed or ended) before listing them
 programs = db.query(Program).all()
 classes = db.query(ClassGroup).all()
-paths = ["/", "/candidate/all", "/classes/", "/programs/all", "/quiz/all", "/inbox", "/payments", "/website", "/settings", "/system",
+paths = ["/", "/candidate/all", "/classes/", "/programs/all", "/quiz/all", "/inbox", "/payments", "/website", "/settings", "/system", "/system/test-copy",
          "/guide", "/inbox/templates", "/programs/market", "/inbox/compose", "/reminders", "/reminders?audience=class&idea=bring",
          "/settings/translations", "/settings/translations?lang=ar", "/i18n/fr.json", "/i18n/ar.json", "/find?q=pay", "/data",
          "/settings/team", "/programs/documents", "/programs/summary.pdf", "/programs/catalogue.pdf", "/data/candidates.csv",

@@ -77,6 +77,35 @@ def notice(db: Session, *, sender: str, subject: str, body: str, message_id: str
     return row
 
 
+def notice_by_phone(db: Session, *, phone: str, text: str, name: str = "", channel: str = "whatsapp") -> Notification | None:
+    """The same request when it comes on WhatsApp or by SMS: told to the admin with their number (an email is needed to
+    add them: the button opens the form to add a candidate, filled with their name, number and program). None when the
+    message is not a wish to register in a program named."""
+    from app.services import whatsapp
+
+    number = whatsapp.normalise(phone if str(phone).startswith("+") else "+" + str(phone).lstrip("+")) or whatsapp.normalise(phone)
+    if number is None or not wants_to_register("", text):
+        return None
+    program = program_named(db, "", text)
+    if program is None:
+        return None
+    waiting = db.query(Notification).filter(Notification.category == CATEGORY, Notification.is_read.is_(False)).all()
+    if any((row.payload or {}).get("phone") == number and (row.payload or {}).get("program_id") == program.id for row in waiting):
+        return None
+    words = " ".join((text or "").split())
+    who = f"{name} ({number})" if name else number
+    row = Notification(
+        recipient_role="admin", category=CATEGORY, title=f"Asks to register: {program.name}",
+        message=f"{who} is not a candidate yet and writes: “{words[:220]}{'…' if len(words) > 220 else ''}”",
+        action_url=whatsapp.link(number) if channel == "whatsapp" else "/candidate/all", program_id=program.id,
+        payload={"phone": number, "name": name or "", "program_id": program.id, "program_name": program.name, "channel": channel,
+                 "body": words[:2000]},
+    )
+    db.add(row)
+    db.flush()
+    return row
+
+
 def accept(db: Session, notification: Notification) -> tuple[Candidate | None, Registration | None, str | None]:
     """Add the person and register them to the program they asked for. (candidate, registration, problem)."""
     payload = notification.payload if isinstance(notification.payload, dict) else {}
@@ -109,6 +138,17 @@ def fix(db: Session, notification: Notification) -> dict | None:
     """The button of the notification, while the person is not registered to that program yet."""
     payload = notification.payload if isinstance(notification.payload, dict) else {}
     address, program = (payload.get("email") or "").lower(), db.get(Program, payload.get("program_id") or "")
+    if not address and payload.get("phone") and program is not None:
+        # Written on WhatsApp or by SMS: an email is needed to add them, so the form opens filled in.
+        from urllib.parse import urlencode
+
+        from app.services import whatsapp_inbox
+
+        if whatsapp_inbox.find_candidate(db, payload["phone"]) is not None:
+            return None
+        return {"label": f"Add them in {program.name}", "url": "/candidate/all?" + urlencode(
+                    {"add": "1", "name": payload.get("name") or "", "phone": payload["phone"], "program": program.id}),
+                "method": "get", "fields": {}, "confirm": None}
     if not address or program is None:
         return None
     candidate = db.query(Candidate).filter(Candidate.email.ilike(address)).first()

@@ -4938,5 +4938,49 @@
 "A question about the course from a candidate not placed in a class yet: they were told it comes once their class runs.": [
 "Une question sur le cours d'un candidat pas encore placé dans une classe : on lui a dit que cela vient une fois sa classe commencée.",
 "سؤال عن الدرس من مترشح لم يوضع في قسم بعد: قيل له إن ذلك يأتي عندما يبدأ قسمه."
+],
+"{0} wrote by email. The answer appears in “What it sent” in a few seconds.": [
+"{0} a écrit par email. La réponse apparaît dans « Ce qu'elle a envoyé » dans quelques secondes.",
+"كتب {0} بالبريد. يظهر الرد في «ما أرسلته» خلال ثوان."
+],
+"{0} wrote on WhatsApp. The answer appears in “What it sent” in a few seconds.": [
+"{0} a écrit sur WhatsApp. La réponse apparaît dans « Ce qu'elle a envoyé » dans quelques secondes.",
+"كتب {0} على واتساب. يظهر الرد في «ما أرسلته» خلال ثوان."
+],
+"{0} wrote on SMS. The answer appears in “What it sent” in a few seconds.": [
+"{0} a écrit par SMS. La réponse apparaît dans « Ce qu'elle a envoyé » dans quelques secondes.",
+"كتب {0} برسالة SMS. يظهر الرد في «ما أرسلته» خلال ثوان."
+],
+"{0} wrote in the application. The answer appears in “What it sent” in a few seconds.": [
+"{0} a écrit dans l'application. La réponse apparaît dans « Ce qu'elle a envoyé » dans quelques secondes.",
+"كتب {0} داخل التطبيق. يظهر الرد في «ما أرسلته» خلال ثوان."
+],
+"{0} cannot write that way.": [
+"{0} ne peut pas écrire par ce moyen.",
+"لا يمكن لـ{0} الكتابة بهذه الطريقة."
+],
+"{0} has no email address.": [
+"{0} n'a pas d'adresse email.",
+"ليس لـ{0} عنوان بريد."
+],
+"{0} has no phone number.": [
+"{0} n'a pas de numéro de téléphone.",
+"ليس لـ{0} رقم هاتف."
+],
+"A new sample centre: {0} candidates, {1} classes.": [
+"Un nouveau centre d'exemple : {0} candidats, {1} classes.",
+"مركز نموذجي جديد: {0} مترشحين، {1} أقسام."
+],
+"Add them in {0}": [
+"L'ajouter à {0}",
+"أضفه في {0}"
+],
+"New program from the website: {0}": [
+"Nouvelle formation venue du site : {0}",
+"برنامج جديد من الموقع: {0}"
+],
+"New program from the website: {0}. Its details and weekly plan were taken from 9antra.tn.": [
+"Nouvelle formation venue du site : {0}. Ses détails et son plan par semaine ont été pris sur 9antra.tn.",
+"برنامج جديد من الموقع: {0}. أُخذت تفاصيله وخطته الأسبوعية من 9antra.tn."
 ]
 }

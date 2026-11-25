@@ -47,7 +47,9 @@ _SILENT = ("absence_messages", "answer_sync", "background", "brand", "digest", "
            # Shown in the page's language by themselves (hand-written French and Arabic, or _t), or written for candidates and models:
            "test_book", "control_room", "discussion_help", "rewording", "enhancements", "faq", "faq_posts", "after_sessions", "certificates", "qr_codes",
            # What candidates are told of how things work, of their registration request, of the month their next program starts:
-           "how_it_works", "registration_requests", "next_start")       # (the last ones: lists of words to recognise, not words to show)
+           "how_it_works", "registration_requests", "next_start",
+           # The test copy: its sample centre (French data, names) and its machinery; its page's words are in translation_more.
+           "sandbox", "sandbox_world")       # (the last ones: lists of words to recognise, not words to show)
 # What the routes say back on the page (“Saved.”, “The class is full.”): the words given as these.
 _SAID = {"notice", "error", "detail", "message", "label", "title", "reply"}
 RETRY_TRIES = 4                 # a text the model could not translate is tried again, with an example, up to this

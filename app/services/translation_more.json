@@ -471,6 +471,10 @@
 ". Plusieurs adresses : séparez-les par des virgules.",
 ". عدة عناوين: افصلها بفواصل."
 ],
+". Sign in there with your own email and password.": [
+". Connectez-vous-y avec votre propre email et mot de passe.",
+". ادخل إليها ببريدك وكلمة مرورك."
+],
 ". Status": [
 ". État",
 ". الحالة"
@@ -618,6 +622,10 @@
 "24 hours after the registration, for everything owed.": [
 "24 heures après l'inscription, pour tout ce qui est dû.",
 "24 ساعة بعد التسجيل، لكل المستحقات."
+],
+"3 programs, 3 professors, a team member, 5 classes (running, online in a few minutes, starting in 7 days, in its second month, ended yesterday) and their candidates.": [
+"3 formations, 3 formateurs, un membre de l'équipe, 5 classes (en cours, en ligne dans quelques minutes, qui commence dans 7 jours, dans son deuxième mois, terminée hier) et leurs candidats.",
+"3 برامج و3 مكوّنين وعضو في الفريق و5 أقسام (جارٍ، وعن بعد بعد دقائق، ويبدأ بعد 7 أيام، وفي شهره الثاني، وانتهى أمس) ومترشحوها."
 ],
 "3 · They get a seat": [
 "3 · Il obtient une place",
@@ -843,6 +851,10 @@
 "Le dossier d'un candidat",
 "ملف مترشح"
 ],
+"A candidate, a professor, a team member or somebody not registered yet: their message goes through what a real one goes through.": [
+"Un candidat, un formateur, un membre de l'équipe ou quelqu'un pas encore inscrit : son message passe par où passe un vrai.",
+"مترشح أو مكوّن أو عضو في الفريق أو شخص غير مسجّل بعد: تمر رسالته بما تمر به رسالة حقيقية."
+],
 "A certification": [
 "Une certification",
 "شهادة"
@@ -1022,6 +1034,10 @@
 "A file added to a course is read: whether it belongs to the program, or to which one.": [
 "Un fichier ajouté à un cours est lu : s'il appartient à la formation, ou à laquelle.",
 "يُقرأ الملف المضاف إلى درس: هل ينتمي إلى البرنامج، أو إلى أي برنامج."
+],
+"A file with it (a receipt, a photo), if you want": [
+"Un fichier avec (un reçu, une photo), si vous voulez",
+"ملف معها (وصل، صورة) إن أردت"
 ],
 "A file you added before…": [
 "Un fichier ajouté avant…",
@@ -1214,6 +1230,14 @@
 "A new program": [
 "Une nouvelle formation",
 "برنامج جديد"
+],
+"A new sample centre": [
+"Un nouveau centre d'exemple",
+"مركز نموذجي جديد"
+],
+"A new sample centre was made": [
+"Un nouveau centre d'exemple a été fait",
+"أُنشئ مركز نموذجي جديد"
 ],
 "A number of days after it is created": [
 "Un nombre de jours après sa création",
@@ -1470,6 +1494,18 @@
 "A review of two weeks": [
 "Une révision de deux semaines",
 "مراجعة لأسبوعين"
+],
+"A sample centre": [
+"Un centre d'exemple",
+"مركز نموذجي"
+],
+"A sample centre, made for testing. Nothing it sends leaves this computer: every email, WhatsApp message and SMS is below, in “What it sent”. Your real application and its data are not touched.": [
+"Un centre d'exemple, fait pour tester. Rien de ce qu'elle envoie ne quitte cet ordinateur : chaque email, message WhatsApp et SMS est ci-dessous, dans « Ce qu'elle a envoyé ». Votre vraie application et ses données ne sont pas touchées.",
+"مركز نموذجي معدّ للتجربة. لا شيء مما ترسله يغادر هذا الحاسوب: كل بريد ورسالة واتساب وSMS موجود أدناه في «ما أرسلته». تطبيقك الحقيقي وبياناته لا تُمسّ."
+],
+"A sample centre. Nothing it sends leaves this computer.": [
+"Un centre d'exemple. Rien de ce qu'elle envoie ne quitte cet ordinateur.",
+"مركز نموذجي. لا شيء مما ترسله يغادر هذا الحاسوب."
 ],
 "A score from eight counted parameters, each explained.": [
 "Un score à partir de huit paramètres comptés, chacun expliqué.",
@@ -2078,6 +2114,10 @@
 "Add their phone number": [
 "Ajouter son numéro de téléphone",
 "أضف رقم هاتفه"
+],
+"Add them in": [
+"L'ajouter à",
+"أضفه في"
 ],
 "Add these two lines to the": [
 "Ajoutez ces deux lignes au",
@@ -4907,6 +4947,14 @@
 "Choisissez qui reçoit le rappel.",
 "اختر من يستلم التذكير."
 ],
+"Choose who writes and how: their message is read and answered exactly as a real one. The Control room's tests each have “Try it here”.": [
+"Choisissez qui écrit et comment : son message est lu et répondu exactement comme un vrai. Chaque test de la salle de contrôle a « L'essayer ici ».",
+"اختر من يكتب وكيف: تُقرأ رسالته ويُجاب عنها تماما كرسالة حقيقية. ولكل اختبار في غرفة التحكم زر «جرّبه هنا»."
+],
+"Choose who writes.": [
+"Choisissez qui écrit.",
+"اختر من يكتب."
+],
 "Choose your music file again.": [
 "Choisissez de nouveau votre fichier de musique.",
 "اختر ملف موسيقاك من جديد."
@@ -5194,6 +5242,10 @@
 "Close candidate details": [
 "Fermer les détails du candidat",
 "إغلاق تفاصيل المترشح"
+],
+"Close it": [
+"La fermer",
+"أغلقها"
 ],
 "Close the discussion": [
 "Fermer la discussion",
@@ -6711,6 +6763,10 @@
 "Chacun ensuite",
 "ثم كل واحد منها"
 ],
+"Each one is at a different step. Open their page, or write as them.": [
+"Chacun en est à une étape différente. Ouvrez sa page, ou écrivez comme lui.",
+"كل واحد في مرحلة مختلفة. افتح صفحته أو اكتب باسمه."
+],
 "Each opens WhatsApp or your messages with the text written: press send there, then “Sent” here.": [
 "Chacun ouvre WhatsApp ou vos messages avec le texte écrit : appuyez sur envoyer là-bas, puis « Envoyé » ici.",
 "كل واحدة تفتح واتساب أو رسائلك مع النص مكتوبا: اضغط إرسال هناك، ثم «أُرسلت» هنا."
@@ -7139,6 +7195,10 @@
 "Videz le sujet d'une semaine pour la laisser de côté.",
 "أفرغ موضوع أسبوع لاستبعاده."
 ],
+"Empty it": [
+"Le vider",
+"أفرغه"
+],
 "Empty: starts when": [
 "Vide : démarre quand",
 "فارغ: يبدأ عندما"
@@ -7363,6 +7423,10 @@
 "Chaque email avec vos candidats",
 "كل بريد مع مترشحيك"
 ],
+"Every email, WhatsApp message and SMS lands in “What it sent”, its links working in the copy.": [
+"Chaque email, message WhatsApp et SMS arrive dans « Ce qu'elle a envoyé », ses liens marchant dans la copie.",
+"كل بريد ورسالة واتساب وSMS يصل إلى «ما أرسلته»، وروابطه تعمل في النسخة."
+],
 "Every feedback in one place on the dashboard": [
 "Tous les avis au même endroit sur le tableau de bord",
 "كل الآراء في مكان واحد في لوحة القيادة"
@@ -7586,6 +7650,10 @@
 "Every table the application keeps, searchable, with a download for each.": [
 "Chaque tableau que garde l'application, avec une recherche, et un téléchargement pour chacun.",
 "كل جدول يحفظه التطبيق، مع بحث، وتنزيل لكل منها."
+],
+"Every test": [
+"Chaque test",
+"كل اختبار"
 ],
 "Every text of the pages in French and Arabic, written by hand.": [
 "Chaque texte des pages en français et en arabe, écrit à la main.",
@@ -10239,6 +10307,10 @@
 "Elle rappelle toute seule",
 "يذكّر وحده"
 ],
+"It runs beside the application, on port": [
+"Elle tourne à côté de l'application, sur le port",
+"تعمل بجانب التطبيق، على المنفذ"
+],
 "It said which program their payment was for: the proof waits for you on the Payments page.": [
 "Il disait pour quel programme était son paiement : la preuve vous attend sur la page Paiements.",
 "كان يذكر البرنامج الذي يخصه الدفع: الإثبات ينتظرك في صفحة المدفوعات."
@@ -11391,6 +11463,10 @@
 "Rendre la classe mixte (en ligne et en présentiel",
 "جعل القسم مختلطا (عن بعد وحضوريا"
 ],
+"Make the sample centre again from today? Everything changed in it goes.": [
+"Refaire le centre d'exemple à partir d'aujourd'hui ? Tout ce qui y a été changé disparaît.",
+"إعادة إنشاء المركز النموذجي ابتداء من اليوم؟ يزول كل ما تغيّر فيه."
+],
 "Make the shortcut on the iPhone (about 5 minutes": [
 "Créer le raccourci sur l'iPhone (environ 5 minutes",
 "إنشاء الاختصار على هاتف iPhone (حوالي 5 دقائق"
@@ -12295,6 +12371,10 @@
 "Nouvelles inscriptions",
 "تسجيلات جديدة"
 ],
+"New sample centre": [
+"Nouveau centre d'exemple",
+"مركز نموذجي جديد"
+],
 "New this week": [
 "Nouveaux cette semaine",
 "جدد هذا الأسبوع"
@@ -12302,6 +12382,10 @@
 "Newest first": [
 "Plus récents d'abord",
 "الأحدث أولا"
+],
+"Newest first, as each person would receive it. It fills by itself.": [
+"Le plus récent d'abord, tel que chacun le recevrait. Cela se remplit tout seul.",
+"الأحدث أولا، كما سيتلقاه كل شخص. يمتلئ وحده."
 ],
 "Newest registrations": [
 "Dernières inscriptions",
@@ -13435,6 +13519,10 @@
 "Pas inscrit à une formation",
 "غير مسجّل في برنامج"
 ],
+"Not registered yet": [
+"Pas encore inscrit",
+"غير مسجّل بعد"
+],
 "Not registered yet: no program, no class.": [
 "Pas encore inscrit(e) : aucune formation, aucune classe.",
 "لم يسجل بعد: لا برنامج ولا قسم."
@@ -13675,6 +13763,10 @@
 "Rien n'attend d'être écrit",
 "لا شيء ينتظر الكتابة"
 ],
+"Nothing leaves": [
+"Rien ne part",
+"لا شيء يخرج"
+],
 "Nothing missed in an email": [
 "Rien d'oublié dans un e-mail",
 "لا شيء يُنسى في رسالة"
@@ -13826,6 +13918,10 @@
 "Nothing yet. With each week's questions": [
 "Rien pour l'instant. Avec les questions de chaque semaine",
 "لا شيء بعد. مع أسئلة كل أسبوع"
+],
+"Nothing yet. Write as someone, or run the automatic work.": [
+"Rien pour l'instant. Écrivez comme quelqu'un, ou lancez le travail automatique.",
+"لا شيء بعد. اكتب باسم أحدهم، أو شغّل العمل التلقائي."
 ],
 "Nothing: it can be built now.": [
 "Rien : cela peut être fait maintenant.",
@@ -14575,6 +14671,10 @@
 "Seul l'admin décide si ce fichier fait partie du cours.",
 "المسؤول وحده يقرّر إن كان هذا الملف جزءا من الدرس."
 ],
+"Only the admin opens the test copy.": [
+"Seul l'administrateur ouvre la copie de test.",
+"المدير وحده يفتح نسخة التجربة."
+],
 "Only the amount in words could be read": [
 "Seul le montant en lettres a pu être lu",
 "لم يُقرأ إلا المبلغ بالحروف"
@@ -14955,6 +15055,10 @@
 "Ouvrir le résumé",
 "فتح الملخص"
 ],
+"Open the test copy": [
+"Ouvrir la copie de test",
+"افتح نسخة التجربة"
+],
 "Open the waiting messages": [
 "Ouvrir les messages en attente",
 "فتح الرسائل المنتظرة"
@@ -15066,6 +15170,10 @@
 "Or use your own picture": [
 "Ou utilisez votre propre image",
 "أو استعمل صورتك الخاصة"
+],
+"Or, as the admin, use “See the application as” on a person.": [
+"Ou, en administrateur, utilisez « Voir l'application comme » sur une personne.",
+"أو، بصفتك المدير، استعمل «شاهد التطبيق كما يراه» على شخص."
 ],
 "Order of the candidates": [
 "Ordre des candidats",
@@ -17843,6 +17951,10 @@
 "Lancer une tâche maintenant",
 "تشغيل مهمة الآن"
 ],
+"Run the automatic work now": [
+"Lancer le travail automatique maintenant",
+"شغّل العمل التلقائي الآن"
+],
 "Run “pip install reportlab”, then restart the application.": [
 "Lancez « pip install reportlab », puis redémarrez l'application.",
 "شغّل «pip install reportlab»، ثم أعد تشغيل التطبيق."
@@ -18582,6 +18694,10 @@
 "Send answer": [
 "Envoyer la réponse",
 "إرسال الإجابة"
+],
+"Send as them": [
+"Envoyer comme lui",
+"أرسل باسمه"
 ],
 "Send as written": [
 "Envoyer tel quel",
@@ -19475,6 +19591,10 @@
 "Se connecter",
 "تسجيل الدخول"
 ],
+"Sign in as": [
+"Se connecter comme",
+"ادخل بصفة"
+],
 "Sign in at myaccount.google.com with the address the centre writes from.": [
 "Connectez-vous sur myaccount.google.com avec l'adresse depuis laquelle le centre écrit.",
 "ادخل إلى myaccount.google.com بالعنوان الذي يراسل منه المركز."
@@ -19839,6 +19959,10 @@
 "Démarrez le modèle local : Paramètres, Comment ça marche",
 "شغّل النموذج المحلي: الإعدادات، كيف يعمل"
 ],
+"Start the test copy": [
+"Démarrer la copie de test",
+"شغّل نسخة التجربة"
+],
 "Start them now anyway": [
 "Les démarrer maintenant quand même",
 "ابدأ معهم الآن رغم ذلك"
@@ -19863,6 +19987,10 @@
 "Commencer par",
 "ابدأ بـ"
 ],
+"Start with a new sample centre": [
+"Démarrer avec un nouveau centre d'exemple",
+"شغّل مع مركز نموذجي جديد"
+],
 "Started again: it waits from now on.": [
 "Relancé : il attend à partir de maintenant.",
 "أُعيد تشغيله: ينتظر من الآن."
@@ -19870,6 +19998,10 @@
 "Started before monthly payments: you decide": [
 "Commencé avant les paiements mensuels : vous décidez",
 "بدأ قبل الدفع الشهري: القرار لك"
+],
+"Starting… about a minute": [
+"Démarrage… environ une minute",
+"جارٍ التشغيل… حوالي دقيقة"
 ],
 "Starts": [
 "Commence",
@@ -20239,6 +20371,10 @@
 "page Système",
 "صفحة النظام"
 ],
+"System › Control room in the copy: each test has “Try it here”, with who writes and what already filled in.": [
+"Système › Salle de contrôle dans la copie : chaque test a « L'essayer ici », avec qui écrit et quoi déjà remplis.",
+"النظام › غرفة التحكم في النسخة: لكل اختبار «جرّبه هنا»، مع من يكتب وماذا معبّأ مسبقا."
+],
 "THEY SAY IT BEST": [
 "ILS EN PARLENT",
 "يتحدثون عنا"
@@ -20451,6 +20587,14 @@
 "Membre de l'équipe",
 "عضو الفريق"
 ],
+"Team member (Payments only": [
+"Membre de l'équipe (paiements seulement",
+"عضو الفريق (الدفعات فقط"
+],
+"Team member (Payments only)": [
+"Membre de l'équipe (paiements seulement)",
+"عضو الفريق (الدفعات فقط)"
+],
 "Team member not found": [
 "Membre de l'équipe introuvable",
 "عضو الفريق غير موجود"
@@ -20531,6 +20675,10 @@
 "Automatisation des tests",
 "أتمتة الاختبارات"
 ],
+"Test copy": [
+"Copie de test",
+"نسخة التجربة"
+],
 "Test email sent to": [
 "Email d'essai envoyé à",
 "أُرسل بريد التجربة إلى"
@@ -20538,6 +20686,10 @@
 "Test everything": [
 "Tout tester",
 "اختبر كل شيء"
+],
+"Test everything without your data": [
+"Tout tester sans vos données",
+"جرّب كل شيء دون بياناتك"
 ],
 "Test sent to": [
 "Essai envoyé à",
@@ -20550,6 +20702,10 @@
 "Test the phone": [
 "Tester le téléphone",
 "اختبار الهاتف"
+],
+"Test without your data: the test copy": [
+"Tester sans vos données : la copie de test",
+"جرّب دون بياناتك: نسخة التجربة"
 ],
 "Test · not sent": [
 "Test · non envoyé",
@@ -20819,6 +20975,10 @@
 "L'analyse, envoyée à vous au rythme que vous choisissez",
 "التحليل، يُرسل إليك بالنسق الذي تختاره"
 ],
+"The answer appears in “What it sent” in a few seconds.": [
+"La réponse apparaît dans « Ce qu'elle a envoyé » dans quelques secondes.",
+"يظهر الرد في «ما أرسلته» خلال ثوان."
+],
 "The answer did not arrive. Try again in a moment.": [
 "La réponse n'est pas arrivée. Réessayez dans un instant.",
 "لم يصل الرد. أعد المحاولة بعد لحظة."
@@ -21078,6 +21238,10 @@
 "The automatic reminders": [
 "Les rappels automatiques",
 "التذكيرات التلقائية"
+],
+"The automatic work runs now: reminders, classes, questions. What goes out appears below.": [
+"Le travail automatique tourne maintenant : rappels, classes, questions. Ce qui part apparaît ci-dessous.",
+"يعمل العمل التلقائي الآن: التذكيرات والأقسام والأسئلة. ويظهر ما يُرسل أدناه."
 ],
 "The availability dates are not valid.": [
 "Les dates de disponibilité ne sont pas valides.",
@@ -22819,6 +22983,10 @@
 "La même chose, en toutes lettres",
 "نفس الشيء، بالحروف"
 ],
+"The sample centre": [
+"Le centre d'exemple",
+"المركز النموذجي"
+],
 "The sample email could not be stored.": [
 "L'email exemple n'a pas pu être gardé.",
 "تعذّر حفظ البريد المثال."
@@ -23035,6 +23203,26 @@
 "Les dix faiblesses web les plus courantes, avec une attaque et une correction pour chacune. Pratique : en trouver cinq dans une application vulnérable.",
 "أكثر عشر ثغرات ويب شيوعا، مع هجوم وإصلاح لكل منها. تطبيق: إيجاد خمس منها في تطبيق هشّ."
 ],
+"The test copy": [
+"La copie de test",
+"نسخة التجربة"
+],
+"The test copy is already open.": [
+"La copie de test est déjà ouverte.",
+"نسخة التجربة مفتوحة من قبل."
+],
+"The test copy is closed. Its sample centre stays for next time.": [
+"La copie de test est fermée. Son centre d'exemple reste pour la prochaine fois.",
+"أُغلقت نسخة التجربة. يبقى مركزها النموذجي للمرة القادمة."
+],
+"The test copy is starting: about a minute. This page opens it when it is ready.": [
+"La copie de test démarre : environ une minute. Cette page l'ouvre quand elle est prête.",
+"نسخة التجربة قيد التشغيل: حوالي دقيقة. تفتحها هذه الصفحة عندما تجهز."
+],
+"The test copy is this same application, on a sample centre of its own: programs, professors, classes in every state and candidates at every step, dated from today. You write as any of them by email, WhatsApp, SMS or a message in the application, and see everything it would send. Your real data is never touched, and nothing it sends leaves this computer.": [
+"La copie de test est cette même application, sur un centre d'exemple à elle : formations, formateurs, classes dans tous les états et candidats à chaque étape, datés à partir d'aujourd'hui. Vous écrivez comme n'importe lequel d'entre eux par email, WhatsApp, SMS ou un message dans l'application, et voyez tout ce qu'elle enverrait. Vos vraies données ne sont jamais touchées, et rien de ce qu'elle envoie ne quitte cet ordinateur.",
+"نسخة التجربة هي هذا التطبيق نفسه، على مركز نموذجي خاص بها: برامج ومكوّنون وأقسام في كل الحالات ومترشحون في كل مرحلة، مؤرَّخون ابتداء من اليوم. تكتب باسم أي منهم بالبريد أو واتساب أو SMS أو رسالة في التطبيق، وترى كل ما سيُرسل. بياناتك الحقيقية لا تُمسّ أبدا، ولا شيء مما ترسله يغادر هذا الحاسوب."
+],
 "The test could not be sent": [
 "L'essai n'a pas pu être envoyé",
 "تعذّر إرسال التجربة"
@@ -23050,6 +23238,10 @@
 "The test goes to": [
 "L'essai part à",
 "تُرسل التجربة إلى"
+],
+"The tests": [
+"Les tests",
+"الاختبارات"
 ],
 "The text": [
 "Le texte",
@@ -23542,6 +23734,10 @@
 "Their own space: their classes, the course, the presence and their messages": [
 "Son propre espace : ses classes, le cours, la présence et ses messages",
 "فضاؤه الخاص: أقسامه، الدرس، الحضور ورسائله"
+],
+"Their page": [
+"Sa page",
+"صفحته"
 ],
 "Their payments (when, how, what is left), the receipts they sent and what became of them, how to pay, their place in a class or why they wait, their level check, weekly questions and presence: the email assistant reads them to answer, every figure checked.": [
 "Ses paiements (quand, comment, ce qui reste), les reçus qu'il a envoyés et ce qu'ils sont devenus, comment payer, sa place dans une classe ou pourquoi il attend, son test de niveau, ses questions de la semaine et sa présence : l'assistant email les lit pour répondre, chaque chiffre vérifié.",
@@ -24098,6 +24294,10 @@
 "This is the original text. Once you change it, “Restore the original” brings it back.": [
 "C'est le texte d'origine. Une fois modifié, « Restaurer l'original » le ramène.",
 "هذا هو النص الأصلي. بعد تغييره، يعيده زر «استرجاع الأصل»."
+],
+"This is the test copy.": [
+"C'est la copie de test.",
+"هذه نسخة التجربة."
 ],
 "This is unacceptable": [
 "C'est inacceptable",
@@ -24714,6 +24914,10 @@
 "Try it": [
 "Essayer",
 "جرّب"
+],
+"Try it here": [
+"L'essayer ici",
+"جرّبه هنا"
 ],
 "Try other words, or show all candidates.": [
 "Essayez d'autres mots, ou affichez tous les candidats.",
@@ -26027,6 +26231,10 @@
 "Ce qu'il peut répondre",
 "ما يمكنه الإجابة عنه"
 ],
+"What it sent": [
+"Ce qu'elle a envoyé",
+"ما أرسلته"
+],
 "What it should know or say (one idea per line": [
 "Ce qu'il doit savoir ou dire (une idée par ligne",
 "ما يجب أن يعرفه أو يقوله (فكرة واحدة في كل سطر"
@@ -27023,6 +27231,10 @@
 "Où les obtenir (Meta, environ 15 minutes",
 "أين تحصل عليها (Meta، نحو 15 دقيقة"
 ],
+"Where to look": [
+"Où regarder",
+"أين تنظر"
+],
 "Where were we": [
 "Où en étions-nous",
 "أين كنا"
@@ -27351,6 +27563,10 @@
 "Qui était là à chaque séance, et comment il a participé.",
 "من حضر كل حصة، وكيف شارك."
 ],
+"Who writes": [
+"Qui écrit",
+"من يكتب"
+],
 "Who you are": [
 "Qui vous êtes",
 "من أنت"
@@ -27466,6 +27682,10 @@
 "Without a cloud model key (GEMINI_API_KEY in .env), questions are read with word rules only.": [
 "Sans clé de modèle en ligne (GEMINI_API_KEY dans .env), les questions sont lues avec des règles de mots seulement.",
 "دون مفتاح نموذج عبر الإنترنت (GEMINI_API_KEY في .env)، تُقرأ الأسئلة بقواعد الكلمات فقط."
+],
+"Without this page: double-click": [
+"Sans cette page : double-cliquez",
+"دون هذه الصفحة: انقر مرتين على"
 ],
 "Woman or man": [
 "Femme ou homme",
@@ -27586,6 +27806,22 @@
 "Write anyway": [
 "Écrire quand même",
 "اكتب رغم ذلك"
+],
+"Write as": [
+"Écrire comme",
+"اكتب كـ"
+],
+"Write as anyone": [
+"Écrire comme n'importe qui",
+"اكتب كأي شخص"
+],
+"Write as anyone, see what it sends": [
+"Écrire comme n'importe qui, voir ce qu'elle envoie",
+"اكتب كأي شخص، وشاهد ما يُرسل"
+],
+"Write as…": [
+"Écrire comme…",
+"اكتب كـ…"
 ],
 "Write for example: “envoie un email à Fares pour lui dire que la séance de samedi est annulée”.": [
 "Écrivez par exemple : « envoie un email à Fares pour lui dire que la séance de samedi est annulée ».",
@@ -27722,6 +27958,10 @@
 "Write the email they sign in with and a first password, then give it to them yourself.": [
 "Écrivez l'email avec lequel il se connecte et un premier mot de passe, puis donnez-le-lui vous-même.",
 "اكتب البريد الذي يدخل به وكلمة مرور أولى، ثم أعطه إياها بنفسك."
+],
+"Write the message first.": [
+"Écrivez d'abord le message.",
+"اكتب الرسالة أولا."
 ],
 "Write the name, the email and the phone (+216 is added by itself), and the program if known.": [
 "Écrivez le nom, l'email et le téléphone (+216 est ajouté tout seul), et la formation si vous la connaissez.",
@@ -30723,6 +30963,10 @@
 "dans le dossier de l'application (dites oui si Windows demande de l'autoriser sur les réseaux privés). Votre téléphone, sur le même Wi-Fi, ouvre alors",
 "في مجلد التطبيق (وافق إذا طلب Windows السماح به على الشبكات الخاصة). عندها يفتح هاتفك، على نفس شبكة Wi-Fi،"
 ],
+"in the application's folder.": [
+"dans le dossier de l'application.",
+"في مجلد التطبيق."
+],
 "in the email": [
 "dans l'email",
 "في البريد"
@@ -31682,6 +31926,10 @@
 "nothing is waiting for you": [
 "rien ne vous attend",
 "لا شيء ينتظرك"
+],
+"nothing it sends leaves this computer. “Try it here” on each test fills in who writes and what; the answers are in “What it sent”.": [
+"rien de ce qu'elle envoie ne quitte cet ordinateur. « L'essayer ici » sur chaque test remplit qui écrit et quoi ; les réponses sont dans « Ce qu'elle a envoyé ».",
+"لا شيء مما ترسله يغادر هذا الحاسوب. «جرّبه هنا» في كل اختبار يملأ من يكتب وماذا؛ والردود في «ما أرسلته»."
 ],
 "nothing more is sent": [
 "rien de plus n'est envoyé",
@@ -33943,6 +34191,10 @@
 "votre propre couleur",
 "لونك الخاص"
 ],
+"your own email and password": [
+"votre propre email et mot de passe",
+"بريدك وكلمة مرورك"
+],
 "your own words always stay": [
 "vos propres mots restent toujours",
 "كلماتك تبقى دائما"
@@ -34122,6 +34374,10 @@
 "“We missed you”": [
 "« Vous nous avez manqué »",
 "«افتقدناك»"
+],
+"“What it sent” is empty.": [
+"« Ce qu'elle a envoyé » est vide.",
+"«ما أرسلته» فارغ."
 ],
 "“What it should know or say”: one idea per line, given to it each time it writes.": [
 "« Ce qu'il doit savoir ou dire » : une idée par ligne, donnée à chaque fois qu'il écrit.",

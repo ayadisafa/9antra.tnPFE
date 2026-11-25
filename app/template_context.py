@@ -76,6 +76,8 @@ def notification_context(request: Request) -> dict:
             "sidebar_programs": [],
             # The assistant's character (Settings), drawn in the corner and in the assistant's window.
             "friend_look": __import__("app.services.friend", fromlist=["look"]).look(db),
+            # The test copy: a banner on every page, “Try it here” on every test (services/sandbox.py).
+            "test_copy": __import__("app.services.sandbox", fromlist=["ON"]).ON,
         }
         if not user.is_admin:
             if user.id:

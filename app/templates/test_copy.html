@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+
+{% block title %}Test copy · 9antra{% endblock %}
+{% block page_title %}Test copy{% endblock %}
+
+{% block extra_head %}
+{% include "_ui.html" %}
+<style>
+  .tc-card { background:#fff; border:1px solid var(--border-color); border-radius:22px; padding:16px 18px; margin-bottom:16px; }
+  .tc-card h3 { font-size:1rem; font-weight:800; margin:0 0 4px; display:flex; gap:8px; align-items:center; } .tc-card h3 i { color:var(--primary-berry); }
+  .tc-card > p { font-size:.82rem; color:var(--muted); margin:0 0 12px; }
+  .tc-safe { display:flex; gap:12px; align-items:flex-start; border:1.5px dashed #bbe5c8; background:#f2fbf5; border-radius:18px; padding:12px 15px; margin-bottom:16px; font-size:.84rem; }
+  .tc-safe > i { font-size:1.3rem; color:#15803d; }
+  .tc-steps { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin:8px 0 14px; }
+  .tc-step { border:1px solid var(--border-color); border-radius:16px; padding:11px 13px; font-size:.8rem; background:#fcfbfd; }
+  .tc-step b { display:flex; gap:6px; align-items:center; font-size:.86rem; margin-bottom:3px; } .tc-step b i { color:var(--primary-berry); }
+  .tc-state { display:inline-flex; gap:7px; align-items:center; font-weight:700; font-size:.84rem; }
+  .tc-dot { width:10px; height:10px; border-radius:50%; background:#cbd5e1; } .tc-dot.on { background:#22c55e; box-shadow:0 0 0 4px #dcfce7; }
+  .tc-dot.wait { background:#f59e0b; }
+  @media (prefers-reduced-motion: no-preference) { .tc-dot.wait { animation:tcBlink 1.2s ease-in-out infinite; } .tc-new { animation:tcIn .4s ease both; } }
+  @keyframes tcBlink { 50% { opacity:.3; } }
+  @keyframes tcIn { from { opacity:0; transform:translateY(-6px); background:#fff7d6; } }
+  .tc-grid { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.1fr); gap:16px; align-items:start; }
+  @media (max-width: 991px) { .tc-grid { grid-template-columns:1fr; } }
+  .tc-form { display:grid; gap:9px; }
+  .tc-form label { font-size:.74rem; font-weight:800; color:var(--muted); }
+  .tc-form select, .tc-form input, .tc-form textarea { border:1px solid var(--border-color); border-radius:12px; font-size:.86rem; padding:7px 10px; width:100%; background:#fff; }
+  .tc-form textarea { min-height:110px; }
+  .tc-ways { display:flex; gap:6px; flex-wrap:wrap; }
+  .tc-ways label { display:inline-flex; gap:6px; align-items:center; border:1px solid var(--border-color); border-radius:999px; padding:5px 12px; font-size:.8rem; font-weight:700; color:var(--ink-text); cursor:pointer; }
+  .tc-ways input { width:auto; accent-color:var(--primary-berry); } .tc-ways label.is-off { opacity:.4; pointer-events:none; }
+  .tc-who-line { font-size:.76rem; color:var(--muted); }
+  .tc-test { border:1px solid #f3c98b; background:#fffbeb; border-radius:16px; padding:10px 13px; font-size:.8rem; margin-bottom:10px; }
+  .tc-test ol { margin:6px 0 0; padding-inline-start:18px; }
+  .tc-sent { display:grid; gap:8px; max-height:760px; overflow:auto; padding-inline-end:4px; }
+  .tc-msg { border:1px solid var(--border-color); border-radius:16px; padding:10px 12px; background:#fcfbfd; }
+  .tc-msg-head { display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:.78rem; }
+  .tc-msg-head b { color:var(--ink-text); } .tc-msg-head small { color:var(--muted); margin-inline-start:auto; }
+  .tc-way { font-size:.68rem; font-weight:800; border-radius:999px; padding:2px 9px; background:#eef4ff; color:#1d4ed8; text-transform:uppercase; letter-spacing:.04em; }
+  .tc-way.whatsapp { background:#dcfce7; color:#15803d; } .tc-way.sms { background:#fef3c7; color:#92400e; }
+  .tc-msg pre { white-space:pre-wrap; font-family:inherit; font-size:.8rem; margin:7px 0 0; color:#3b3550; max-height:260px; overflow:auto; }
+  .tc-msg a { word-break:break-all; } .tc-files { font-size:.74rem; margin-top:5px; color:var(--muted); }
+  .tc-marker { text-align:center; font-size:.74rem; font-weight:800; color:var(--muted); padding:4px; border-top:1px dashed var(--border-color); }
+  .tc-people { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:8px; }
+  .tc-person { border:1px solid var(--border-color); border-radius:14px; padding:9px 11px; font-size:.78rem; display:grid; gap:2px; }
+  .tc-person b { font-size:.84rem; } .tc-person small { color:var(--muted); }
+  .tc-person .tc-do { display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; }
+  .tc-kind { font-size:.66rem; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--primary-berry); }
+  .tc-logins { display:flex; gap:10px; flex-wrap:wrap; font-size:.8rem; }
+  .tc-logins code { background:#f5f3fa; border-radius:8px; padding:2px 7px; }
+  .tc-tools { display:flex; gap:8px; flex-wrap:wrap; } .tc-tools form { margin:0; }
+</style>
+{% endblock %}
+
+{% block content %}
+{% include "_flash.html" %}
+
+{% if mode == "real" %}
+{# ======================= In the real application: start, open, stop ======================= #}
+<div class="ui-head">
+  <div>
+    <h2>Test everything without your data</h2>
+    <p>The test copy is this same application, on a sample centre of its own: programs, professors, classes in every state and candidates at every step, dated from today. You write as any of them by email, WhatsApp, SMS or a message in the application, and see everything it would send. Your real data is never touched, and nothing it sends leaves this computer.</p>
+  </div>
+</div>
+<div class="tc-steps">
+  <div class="tc-step"><b><i class="bi bi-box"></i>A sample centre</b>3 programs, 3 professors, a team member, 5 classes (running, online in a few minutes, starting in 7 days, in its second month, ended yesterday) and their candidates.</div>
+  <div class="tc-step"><b><i class="bi bi-chat-dots"></i>Write as anyone</b>A candidate, a professor, a team member or somebody not registered yet: their message goes through what a real one goes through.</div>
+  <div class="tc-step"><b><i class="bi bi-inbox"></i>Nothing leaves</b>Every email, WhatsApp message and SMS lands in “What it sent”, its links working in the copy.</div>
+  <div class="tc-step"><b><i class="bi bi-check2-square"></i>Every test</b>System › Control room in the copy: each test has “Try it here”, with who writes and what already filled in.</div>
+</div>
+<div class="tc-card" id="test-copy-state" data-running="{{ '1' if running else '0' }}">
+  <h3><i class="bi bi-hdd-stack"></i>The test copy</h3>
+  <p>It runs beside the application, on port <span data-no-i18n>{{ port }}</span>. Sign in there with your own email and password.</p>
+  <div class="d-flex gap-3 align-items-center flex-wrap">
+    {% if running %}
+    <span class="tc-state"><span class="tc-dot on"></span><span>Open</span></span>
+    <a class="ui-btn primary" href="{{ address }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i>Open the test copy</a>
+    <form method="post" action="/system/test-copy/stop" class="m-0"><button class="ui-btn sm"><i class="bi bi-stop-circle"></i>Close it</button></form>
+    {% elif starting %}
+    <span class="tc-state"><span class="tc-dot wait"></span><span>Starting… about a minute</span></span>
+    <a class="ui-btn primary" href="{{ address }}" target="_blank" rel="noopener" id="test-copy-open" hidden><i class="bi bi-box-arrow-up-right"></i>Open the test copy</a>
+    <form method="post" action="/system/test-copy/stop" class="m-0"><button class="ui-btn sm"><i class="bi bi-x-circle"></i>Cancel</button></form>
+    {% else %}
+    <span class="tc-state"><span class="tc-dot"></span><span>Closed</span></span>
+    <form method="post" action="/system/test-copy/start" class="m-0"><button class="ui-btn primary"><i class="bi bi-play-circle"></i>Start the test copy</button></form>
+    <form method="post" action="/system/test-copy/start" class="m-0"><input type="hidden" name="fresh" value="1"><button class="ui-btn sm"><i class="bi bi-arrow-repeat"></i>Start with a new sample centre</button></form>
+    {% endif %}
+  </div>
+  <p class="small text-muted mt-2 mb-0">Without this page: double-click <code data-no-i18n>start_test_copy.bat</code> in the application's folder.</p>
+</div>
+<script>
+(() => {
+  const box = document.getElementById("test-copy-state"), open = document.getElementById("test-copy-open");
+  if (!box || box.dataset.running === "1" || !open) return;
+  const look = async () => {
+    try {
+      const state = await (await fetch("/system/test-copy/status", { credentials: "same-origin" })).json();
+      if (state.running) { location.reload(); return; }
+    } catch (error) { /* tried again below */ }
+    setTimeout(look, 4000);
+  };
+  setTimeout(look, 4000);
+})();
+</script>
+
+{% else %}
+{# ======================= In the test copy ======================= #}
+<div class="tc-safe"><i class="bi bi-shield-check"></i><div><b>This is the test copy.</b> A sample centre, made for testing. Nothing it sends leaves this computer: every email, WhatsApp message and SMS is below, in “What it sent”. Your real application and its data are not touched.</div></div>
+<div class="ui-head">
+  <div>
+    <h2>Write as anyone, see what it sends</h2>
+    <p>Choose who writes and how: their message is read and answered exactly as a real one. The Control room's tests each have “Try it here”.</p>
+  </div>
+  <div class="ui-actions tc-tools">
+    <form method="post" action="/test-copy/jobs"><button class="ui-btn sm"><i class="bi bi-lightning-charge"></i>Run the automatic work now</button></form>
+    <form method="post" action="/test-copy/fresh" data-confirm="Make the sample centre again from today? Everything changed in it goes."><button class="ui-btn sm"><i class="bi bi-arrow-repeat"></i>New sample centre</button></form>
+    <a class="ui-btn sm" href="/system/control#tests"><i class="bi bi-check2-square"></i>The tests</a>
+  </div>
+</div>
+<div class="tc-card">
+  <h3><i class="bi bi-key"></i>Sign in as</h3>
+  <div class="tc-logins">
+    <span><b>Admin:</b> <span>your own email and password</span></span>
+    <span><b>Professor:</b> <code data-no-i18n>{{ professor_login }}</code> / <code data-no-i18n>{{ passwords.professor }}</code></span>
+    <span><b>Team member (Payments only):</b> <code data-no-i18n>{{ member_login }}</code> / <code data-no-i18n>{{ passwords.member }}</code></span>
+  </div>
+  <p class="small text-muted mt-2 mb-0">Or, as the admin, use “See the application as” on a person.</p>
+</div>
+
+<div class="tc-grid">
+  <div>
+    <div class="tc-card" id="write">
+      <h3><i class="bi bi-pencil-square"></i>Write as…</h3>
+      {% if ready %}
+      <div class="tc-test"><b>Test:</b> <span data-no-i18n>{{ test_key }}</span>
+        <ol data-no-i18n>{% for step in ready.steps %}<li>{{ step }}</li>{% endfor %}</ol>
+        {% if ready.url %}<div class="mt-1"><a href="{{ ready.url }}"><i class="bi bi-box-arrow-up-right"></i> Where to look</a></div>{% endif %}
+      </div>
+      {% endif %}
+      <form class="tc-form" method="post" action="/test-copy/write" enctype="multipart/form-data">
+        <input type="hidden" name="test" value="{{ test_key }}">
+        <div>
+          <label for="tc-who">Who writes</label>
+          <select id="tc-who" name="who" data-no-i18n>
+            {% for kind, title in (("candidate", "Candidates"), ("professor", "Professors"), ("member", "Team"), ("stranger", "Not registered yet")) %}
+            <optgroup label="{{ title }}">
+              {% for person in people if person.kind == kind %}
+              <option value="{{ person.key }}" data-ways="{{ person.ways | join(',') }}" data-line="{{ person.line }}" {{ 'selected' if person.key == chosen }}>{{ person.name }}</option>
+              {% endfor %}
+            </optgroup>
+            {% endfor %}
+          </select>
+          <div class="tc-who-line" id="tc-who-line" data-no-i18n></div>
+        </div>
+        <div>
+          <label>How</label>
+          <div class="tc-ways">
+            {% for key, label, icon in (("email", "Email", "bi-envelope"), ("whatsapp", "WhatsApp", "bi-whatsapp"), ("sms", "SMS", "bi-phone"), ("app", "In the application", "bi-chat-square-text")) %}
+            <label data-way="{{ key }}"><input type="radio" name="way" value="{{ key }}" {{ 'checked' if key == way }}><i class="bi {{ icon }}"></i>{{ label }}</label>
+            {% endfor %}
+          </div>
+        </div>
+        <div id="tc-subject"><label for="tc-subject-input">Subject</label><input id="tc-subject-input" name="subject" value="{{ subject }}"></div>
+        <div><label for="tc-text">Message</label><textarea id="tc-text" name="text" required placeholder="Bonjour, comment se fait le paiement ?">{{ text }}</textarea></div>
+        <div><label for="tc-file">A file with it (a receipt, a photo), if you want</label><input id="tc-file" type="file" name="file"></div>
+        <button class="ui-btn primary"><i class="bi bi-send"></i>Send as them</button>
+      </form>
+    </div>
+    <div class="tc-card">
+      <h3><i class="bi bi-people"></i>The sample centre</h3>
+      <p>Each one is at a different step. Open their page, or write as them.</p>
+      <div class="tc-people">
+        {% for person in people %}
+        <div class="tc-person">
+          <span class="tc-kind">{{ {"candidate": "Candidate", "professor": "Professor", "member": "Team member", "stranger": "Not registered yet"}[person.kind] }}</span>
+          <b data-no-i18n>{{ person.name }}</b>
+          <small data-no-i18n>{{ person.line }}</small>
+          <small data-no-i18n>{{ person.email or '' }}{% if person.phone %} · {{ person.phone }}{% endif %}</small>
+          <div class="tc-do">
+            <a class="ui-btn sm" href="/test-copy?as={{ person.key | urlencode }}#write"><i class="bi bi-pencil"></i>Write as</a>
+            {% if person.url %}<a class="ui-btn sm" href="{{ person.url }}"><i class="bi bi-box-arrow-up-right"></i>Their page</a>{% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="tc-card">
+    <h3><i class="bi bi-inbox"></i>What it sent <small class="text-muted fw-normal" data-no-i18n>({{ sent | length }})</small></h3>
+    <p>Newest first, as each person would receive it. It fills by itself.</p>
+    <div class="tc-tools mb-2"><form method="post" action="/test-copy/sent/clear"><button class="ui-btn sm"><i class="bi bi-trash"></i>Empty it</button></form></div>
+    <div class="tc-sent" id="tc-sent" data-last="{{ sent[0].id if sent else 0 }}">
+      {% for row in sent %}
+      {% if row.marker %}<div class="tc-marker"><span>A new sample centre was made</span> · <span data-no-i18n>{{ row.at.strftime('%H:%M') }}</span></div>
+      {% else %}
+      <div class="tc-msg">
+        <div class="tc-msg-head"><span class="tc-way {{ row.way }}">{{ {"email": "Email", "whatsapp": "WhatsApp", "sms": "SMS"}.get(row.way, row.way) }}</span><b data-no-i18n>{{ row.to }}</b><small data-no-i18n>{{ row.at.strftime('%H:%M:%S') }}</small></div>
+        {% if row.subject %}<div class="small fw-bold mt-1" data-no-i18n>{{ row.subject }}</div>{% endif %}
+        <pre data-no-i18n data-linkify>{{ row.text }}</pre>
+        {% if row.files %}<div class="tc-files"><i class="bi bi-paperclip"></i> <span data-no-i18n>{{ row.files | join(', ') }}</span></div>{% endif %}
+      </div>
+      {% endif %}
+      {% else %}
+      <div class="text-muted small" id="tc-empty">Nothing yet. Write as someone, or run the automatic work.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  // Who writes decides the ways they can write: a candidate has no message in the application.
+  const who = document.getElementById("tc-who"), line = document.getElementById("tc-who-line"), subject = document.getElementById("tc-subject");
+  const sync = () => {
+    const option = who.selectedOptions[0];
+    if (!option) return;
+    const ways = (option.dataset.ways || "").split(",");
+    line.textContent = option.dataset.line || "";
+    document.querySelectorAll(".tc-ways label").forEach(label => {
+      const off = !ways.includes(label.dataset.way);
+      label.classList.toggle("is-off", off);
+      if (off && label.querySelector("input").checked) document.querySelector(`.tc-ways label[data-way="${ways[0]}"] input`).checked = true;
+    });
+    subject.hidden = !document.querySelector('.tc-ways input[value="email"]').checked;
+  };
+  who.addEventListener("change", sync);
+  document.querySelectorAll(".tc-ways input").forEach(input => input.addEventListener("change", sync));
+  sync();
+  // Links in what was sent open here.
+  const linkify = box => { box.innerHTML = box.innerHTML.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>'); };
+  document.querySelectorAll("[data-linkify]").forEach(linkify);
+  // What it sends appears by itself.
+  const list = document.getElementById("tc-sent");
+  const label = { email: "Email", whatsapp: "WhatsApp", sms: "SMS" };
+  const esc = value => String(value || "").replace(/[&<>"]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char]);
+  setInterval(async () => {
+    try {
+      const data = await (await fetch(`/test-copy/sent.json?after=${list.dataset.last}`, { credentials: "same-origin" })).json();
+      if (!data.rows.length) return;
+      document.getElementById("tc-empty")?.remove();
+      data.rows.slice().reverse().forEach(row => {
+        const item = document.createElement("div");
+        if (row.marker) { item.className = "tc-marker tc-new"; item.textContent = `— ${row.at} —`; }
+        else {
+          item.className = "tc-msg tc-new";
+          item.innerHTML = `<div class="tc-msg-head"><span class="tc-way ${esc(row.way)}">${esc(label[row.way] || row.way)}</span><b>${esc(row.to)}</b><small>${esc(row.at)}</small></div>`
+            + (row.subject ? `<div class="small fw-bold mt-1">${esc(row.subject)}</div>` : "") + `<pre>${esc(row.text)}</pre>`
+            + (row.files.length ? `<div class="tc-files"><i class="bi bi-paperclip"></i> ${esc(row.files.join(", "))}</div>` : "");
+          linkify(item.querySelector("pre"));
+        }
+        list.prepend(item);
+      });
+      list.dataset.last = data.rows[0].id;
+    } catch (error) { /* the next look tries again */ }
+  }, 3000);
+})();
+</script>
+{% endif %}
+{% endblock %}
