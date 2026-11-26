@@ -413,6 +413,7 @@ def save_class_settings(
     replacement_fallback: str = Form("ask"),
     absence_decision: str = Form("nobody"),
     professor_program_requests: str = Form(""),
+    professor_take_classes: str = Form("now"),
     session_check_on: str = Form(""),
     session_check_hours: int = Form(24),
     db: Session = Depends(get_db),
@@ -446,6 +447,7 @@ def save_class_settings(
     settings.replacement_fallback = replacement_fallback if replacement_fallback in ("ask", "postpone") else "ask"
     settings.absence_decision = absence_decision if absence_decision in ("nobody", "always") else "nobody"
     settings.professor_program_requests = bool(professor_program_requests)
+    settings.professor_take_classes = professor_take_classes if professor_take_classes in ("now", "approve", "off") else "now"
     settings.session_check_on = bool(session_check_on)
     settings.session_check_hours = max(1, min(72, session_check_hours))
     settings.auto_assign_professor = auto_assign_professor

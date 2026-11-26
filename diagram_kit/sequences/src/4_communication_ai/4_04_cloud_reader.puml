@@ -1,0 +1,40 @@
+@startuml
+!include ../_style.iuml
+title Any question: read by the cloud model, answered only from the facts
+' scenario: The cloud model (Gemini, the centre's free keys in turn) reads the question with read-only tools scoped to this candidate, then writes the answer from the facts found, point by point with its evidence. The application checks every figure, link and quoted fact; an answer that is not supported never goes alone.
+' covers: auto:answers
+autonumber
+control "email_assistant" as EA
+control "cloud_reply" as CR
+control "cloud_answer" as CA
+control "lookups" as L
+control "cloud_model" as CM
+participant "Gemini\n(cloud)" as G
+
+EA -> CR ++ : read(candidate, message, subject)
+CR -> CA ++ : answer(question, tools, role "candidate")
+CA -> CM ++ : 1. read: the question and the tools
+CM -> CM : the next key and model that is not resting (PerDay quota)
+CM -> G : READING model (flash-lite)
+G --> CM : the tools it wants
+return calls
+CA -> L : my_payments, my_progress, rules, search ... (only this candidate's records)
+L --> CA : FACTS
+CA -> CM ++ : 2. write a JSON answer from FACTS, each point with its evidence
+CM -> G : WRITING model
+G --> CM : route, kind, answer, asks, sensitive
+return reply
+CA -> CA : check(reply, facts, question, asks): figures, links, quoted facts not in FACTS
+return answer, checks
+CR -> CR : route: answer, course_question, course_files, quiz_answers, review, sensitive
+return as_found(found)
+alt sensitive
+  EA -> EA : _ask_admin(): no draft
+else course question or course files
+  EA -> EA : the professor or the files (diagrams 3.4, 3.7)
+else checked and whole
+  EA -> EA : method "cloud": may go alone
+else something unsupported
+  EA -> EA : a draft for the admin, with what was not supported
+end
+@enduml

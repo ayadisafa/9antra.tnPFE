@@ -1,0 +1,30 @@
+@startuml
+!include ../_style.iuml
+title The agents and the orchestrator
+' scenario: Every request (an email, a WhatsApp, a question to Yasmine) is routed by rules to the agent that handles it, and written down. The Agents page shows what each agent did lately and the graph every question travels through; a test question lights the step and the agent that would take it.
+' covers: page:/assistant/agents
+autonumber
+actor "Admin" as A
+boundary "Agents\n/assistant/agents" as P
+control "orchestrator" as O
+control "message_categories" as MC
+entity "AgentRun" as R
+participant "LangGraph" as G
+
+note over O, R : each request handled: note(db, agent, category, channel, outcome, took_ms)
+A -> P ++ : opens the page
+P -> O ++ : overview(db, days): what each agent did, the latest requests, the ways they came
+O -> R : the runs of the last weeks
+return figures
+P -> O ++ : drawing(): the graph's steps in rows
+O -> G : graph(): read, talk, page, go, summary, write, keep, cases, system, review, set_aside, cloud, marketing, trends, program, tools, consult, finish
+return the steps and their links
+P --> A : the agents and the graph
+A -> P : a test question
+P -> O ++ : route(text, user)
+O -> MC : the category (by words, or by the reader)
+O -> O : first_step(db, message, user, agent): rules only, in order
+return category, agent, step
+P --> A -- : the step and the agent that would take it light up
+O -> R : forget_old(now): runs older than KEEP_DAYS go
+@enduml

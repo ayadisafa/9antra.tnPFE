@@ -1,0 +1,71 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 2.14 - A professor takes an open class
+' scenario: An available professor sees, in their space, the open classes of their programs that wait for a professor and fit their hours and absences (the same checks as the automatic pick). As Settings › Classes says, they take one at once (the admin and its candidates are told), or ask and the admin approves or refuses; a request closes by itself when the class gets a professor another way.
+' covers: new:take-class
+autonumber
+actor "Professor" as PR
+boundary "My space\n/teacher/space" as T
+control "class_takes" as CT
+control "enrollment_service" as ES
+entity "ClassGroup,\nClassTake" as E
+actor "Admin" as A
+actor "Candidates" as C
+
+PR -> T ++ : opens My space
+T -> CT ++ : open_for(db, professor)
+CT -> CT : mode(db): now, approve or off
+loop each class waiting for a professor
+  CT -> ES : able_to_take(class): their program, available, free at its hours, not away on its first day
+end
+return the classes they can take, the soonest first
+T --> PR : "Open classes you can take"
+PR -> T : "Take this class": take_open_class()
+T -> CT ++ : take(db, professor, class): may_take(), checked again
+alt "They take it at once; I am told"
+  CT -> E : professor_id, professor_name
+  CT ->> A : notification "X took the class Y"
+  CT -> ES : tell_class_of_professor([class])
+  ES ->> C : who teaches them, how to write to them
+else "They ask; I approve each one"
+  CT -> E : ClassTake (requested), once
+  CT ->> A : CLASS_TAKE "X asks to take the class Y"
+else "No: only I give the classes", or no longer possible
+  CT -> CT : refused, with the reason
+end
+return taken, or asked
+T --> PR -- : the class is theirs, or "Asked: waiting for the admin"
+opt the admin decides (Professors › Who teaches what)
+  A -> CT ++ : approve_taking_a_class(): approve(row), checked again
+  CT -> E : the class is theirs, the request closes
+  CT ->> PR : "C'est validé" (application, email)
+  CT ->> C : who teaches them
+  deactivate CT
+  note over A, CT : refuse(row, note): the professor is told with the admin's word. waiting(): a class given another way closes its request.
+end
+@enduml

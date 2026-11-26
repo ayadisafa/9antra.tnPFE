@@ -1,0 +1,37 @@
+@startuml
+!include ../_style.iuml
+title Yasmine answers a question
+' scenario: The admin (or a team member) asks Yasmine anything, in Tunisian, French, Arabic or English. The question goes through the graph: small talk and jokes, "where were we?", a summary, or any question read by the cloud model with read-only tools (figures, search, the job market). She asks back when it is unclear, answers only what was asked, in the language chosen, with cards drawn from the facts; the conversation is remembered.
+' covers: yasmine:figures, yasmine:cards, yasmine:search, yasmine:summary, yasmine:ask, yasmine:languages, yasmine:joke, yasmine:remember, yasmine:market
+autonumber
+actor "Admin" as A
+boundary "Yasmine's window" as Y
+control "orchestrator" as O
+control "conversation" as CV
+control "lookups,\ncloud_answer" as L
+control "cards,\npictures" as CD
+entity "ChatLine" as E
+
+A -> Y ++ : "Combien ont payé ce mois ?"
+Y -> O ++ : chat_with_assistant(): dispatch_chat(message, history)
+O -> CV : history(user): what was said before
+O -> O : graph(): read, then first_step(message, user, agent)
+alt only small talk or a joke
+  O -> O : talk: small_talk.JOKES, "Une autre !"
+else "where were we?"
+  O -> CV : recall(user, lang)
+else "résume ..."
+  O -> O : summary: summarize (a candidate, a class, the day, the page)
+else any other question
+  O -> L ++ : cloud: answer(question, tools, role "admin")
+  L -> L : the lookups: figures, search, job_market, news, waiting_today, what_happened ...
+  L -> L : ask_back when the question is unclear; check(reply, facts)
+  return reply, facts
+end
+O -> CD : finish: from_facts(facts, reply, lang): tiles, bars, ring, people, timeline
+O -> CD : pictures.for_answer(): a moving picture
+return the answer in the language chosen, short, the rest one tap away
+Y -> CV : save(user, question, found, path)
+CV -> E : the conversation (60 days)
+Y --> A -- : the answer and its cards
+@enduml

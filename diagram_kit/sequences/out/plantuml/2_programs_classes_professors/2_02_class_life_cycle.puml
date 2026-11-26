@@ -1,0 +1,62 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 2.2 - A class's life, checked every minute
+' scenario: Every minute the application brings the classes in line by itself: empty classes go, a class waiting for a professor takes one who can teach it, a class that reached its minimum is scheduled, classes start and finish on their dates, paid candidates still without a class are placed and the reminders due go.
+' covers: auto:classes
+autonumber
+participant "Scheduler\n(class_lifecycle_tick,\neach minute)" as J
+control "enrollment_service" as ES
+control "empty_classes" as EC
+entity "ClassGroup" as CG
+entity "CandidateReminder" as CR
+control "class_emails" as CE
+actor "Professor" as PR
+actor "Candidates" as C
+
+J -> ES ++ : sync_class_lifecycle(db)
+ES -> EC : sweep(db, now) (diagram 2.3)
+ES -> ES : assign_waiting_professors(): able_to_take(class)
+opt a professor was found
+  ES ->> PR : tell_professor(class, professor)
+  ES ->> C : tell_class_of_professor(): "your professor"
+end
+loop each class not finished
+  ES -> CG : schedule_by_enrollment(class): enough candidates, the start date is fixed
+  ES -> CG : refresh_class_status(class): NOT_STARTED, ONGOING or COMPLETED, current week
+end
+opt a class was just scheduled
+  ES ->> CE : send_class_update_email_task(registration, "scheduled")
+  CE ->> C : the first session's date
+end
+return how many changed
+J -> ES ++ : assign_pending_paid_registrations(): enroll_paid_registration() for each (diagram 1.3)
+deactivate ES
+J -> ES ++ : dispatch_due_reminders(db) (diagram 2.10)
+ES -> CR : reminders whose time has come
+deactivate ES
+@enduml

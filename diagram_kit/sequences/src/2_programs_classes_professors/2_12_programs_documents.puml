@@ -1,0 +1,40 @@
+@startuml
+!include ../_style.iuml
+title Programs: their weeks, files, PDFs and videos
+' scenario: The admin adds a program (by hand or from its PDF), the system proposes what it misses, files are checked against it and can write its weekly plan; any program can become a clean PDF (or all of them a catalogue) prepared in an email; the website's videos play inside the application.
+' covers: page:/programs/all, page:/programs/documents, page:/programs/videos
+autonumber
+actor "Admin" as A
+boundary "Programs\n/programs/all" as P
+control "program_files,\nprogram_match" as PF
+control "jobs\n(catalogue_tick)" as CT
+control "program_pdf" as PD
+boundary "Compose\n/inbox/compose" as CO
+control "videos" as V
+
+A -> P ++ : create_program_manual() or process_program_pdf(file)
+P -> CT : catalogue_tick() (every 3 min): a proposal for what is missing
+CT --> P : accept_proposal() / dismiss_proposal()
+A -> P : add files: add_program_files()
+P -> PF ++ : save(program, upload); judge(): fits, other, off, unknown
+alt fits
+  PF -> PF : accept(row); best_plan(program)
+  A -> P : "Use the file's plan": use_file_plan()
+  P -> PF : apply_plan(program, plan): week by week
+else other program or off
+  PF -> PF : waits for the admin: accept, move, or make it a file of that program
+end
+return done
+A -> P : PDF of the program: pdf_page()
+P -> PD ++ : build(program, style, lang): brochure, classic, one page
+return the PDF (download)
+A -> P : send it to a candidate
+P -> PD ++ : send_to_candidate(): store(program, style, lang); message_for(program)
+PD -> CO : the email prepared with the PDF attached (nothing is sent here)
+return done
+deactivate P
+A -> CO : reads, changes, presses Send (diagram 4.5)
+A -> V ++ : Programs › Videos: videos_page()
+V -> V : library(): of_program() week by week, of_website(); embed_url(url)
+return they play inside the application
+@enduml

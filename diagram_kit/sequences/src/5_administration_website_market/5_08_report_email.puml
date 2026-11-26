@@ -1,0 +1,27 @@
+@startuml
+!include ../_style.iuml
+title The progress report by email
+' scenario: On the rhythm the admin chose (every week by default, or every N days or weeks), a report goes to the admins' own addresses or the ones written in Settings: the main figures, what to improve first, and two PDFs.
+' covers: auto:report
+autonumber
+actor "Admin" as A
+boundary "Settings › report" as S
+control "report_email" as RE
+control "report_pdf" as RP
+participant "Scheduler\n(reminders_tick)" as J
+participant "SMTP server" as M
+actor "Recipients" as R
+
+A -> S ++ : on, every 1 day, addresses
+S -> RE : save_report(): choose(settings)
+deactivate S
+J -> RE ++ : send_if_due(db, now): the clock starts at the first minute
+RE -> RE : next_at(settings) has come?
+RE -> RE : message(db): subject, the main figures, what to improve first
+RE -> RP : files(db): the two PDFs
+RE -> RE : recipients(db, settings)
+RE -> M : send(db, now)
+M ->> R : the report
+return ok, to, problem
+A -> RE : "Send it now": send_report_now()
+@enduml

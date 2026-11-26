@@ -1,0 +1,71 @@
+@startuml
+' The logical architecture of 9antra: a modular, layered monolith (MVC on the server). Paste in plantuml.com or open with
+' the PlantUML extension.
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam packageStyle rectangle
+title Logical architecture: a modular, layered monolith
+
+package "Presentation (View)" as view {
+  [94 Jinja2 templates] as templates
+  [JavaScript per page, SSE live updates] as js
+  [Service worker, manifest (installable app)] as sw
+  [Translations EN / FR / AR / Tunisian] as i18n
+}
+package "Access and routing (Controller)" as controller {
+  [42 FastAPI routers, 448 routes] as routers
+  [Sessions, roles, permissions (auth, access)] as auth
+  [Public pages by token, webhooks] as public
+}
+package "Services (Model: the rules), 197 modules" as services {
+  package "Registrations & payments" as p1 {
+    [candidate_service, payment_service, payment_proofs,\nmonthly, enrollment_service, registration_requests, next_start] as s1
+  }
+  package "Programs, classes & professors" as p2 {
+    [class_service, absences, replacements, class_takes,\nprofessor_space, program_setup, market] as s2
+  }
+  package "Learning follow-up" as p3 {
+    [level_check, weekly_questions, session_check, course_questions,\ncourse_requests, after_sessions, program_feedback] as s3
+  }
+  package "Communication" as p4 {
+    [email_assistant, whatsapp_inbox, channels, email_templates,\nteam_messages, reminders, knowledge_service] as s4
+  }
+  package "Administration, website & market" as p5 {
+    [auth, access, settings_service, translations, website_sync,\njournal, backups, control_room, sandbox] as s5
+  }
+  package "AI assistants" as ai {
+    [orchestrator (LangGraph)] as orchestrator
+    [program agents, keep_them, cases, system_actions, marketing, trends_agent] as agents
+    [cloud reader: cloud_answer + lookups (Gemini)] as reader
+    [local model (Ollama), meaning search (sentence-transformers)] as local
+  }
+}
+package "Background work" as background {
+  [APScheduler: 17 jobs, 10 s to 1 h] as scheduler
+  [Background threads (run_in_background)] as threads
+}
+package "Data access" as data {
+  [SQLAlchemy 2.0 ORM: 68 model classes + service tables] as orm
+}
+database "Storage: app.db (SQLite, 75 tables), data/, _backups/" as storage
+package "Integrations (adapters)" as adapters {
+  [smtplib / imaplib (Gmail)] as mail
+  [WhatsApp Cloud API] as wa
+  [SMS: Android gateway] as sms
+  [Firebase (firebase-admin)] as fb
+  [Gemini, Ollama] as models
+  [Facebook, LinkedIn, Web Push] as social
+  [9antra.tn, job boards, RSS] as webread
+  [PDF (reportlab), OCR, Pillow] as docs
+}
+
+view --> controller
+controller --> services
+scheduler --> services
+services --> data
+data --> storage
+services --> adapters
+orchestrator --> agents
+agents --> reader
+reader --> local
+@enduml

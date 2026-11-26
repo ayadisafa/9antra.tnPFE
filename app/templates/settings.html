@@ -239,6 +239,14 @@
           <b>Professors may ask to teach a program.</b></label> A professor never adds a program alone: you add it on the <a href="/professors">Professors page</a>.
           Ticked, they can also ask from their profile, and each request waits for your approval.
         </div>
+        <div class="st-switch-help mt-2" id="take-rule">
+          <b>Professors may take an open class.</b> An available professor sees, in their space, the open classes of their programs that wait for a professor and fit their hours.
+          <select name="professor_take_classes" class="form-select form-select-sm d-inline-block w-auto" aria-label="How professors take an open class">
+            <option value="now" {{ 'selected' if (settings.professor_take_classes or 'now') == 'now' }}>They take it at once; I am told</option>
+            <option value="approve" {{ 'selected' if settings.professor_take_classes == 'approve' }}>They ask; I approve each one</option>
+            <option value="off" {{ 'selected' if settings.professor_take_classes == 'off' }}>No: only I give the classes</option>
+          </select>
+        </div>
         <div class="st-switch-help mt-2" id="absence-decision">
           <b>A professor asks to be away.</b> For each of their sessions in that period, the application looks for a colleague who teaches it, is not away and has no class at those hours.
           <select name="absence_decision" class="form-select form-select-sm d-inline-block w-auto" aria-label="Who decides an absence request">

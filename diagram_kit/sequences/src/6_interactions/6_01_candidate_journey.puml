@@ -1,0 +1,42 @@
+@startuml
+!include ../_style.iuml
+title A candidate's whole journey, across the packages
+' scenario: From the registration form to the certificate: each step of a candidate's life in the centre and the detailed sequence diagram that shows it.
+autonumber
+actor "Candidate" as C
+participant "9antra.tn form" as W
+participant "9antra application" as APP
+actor "Admin" as A
+actor "Professor" as PR
+
+== Registrations & payments ==
+C -> W : registers in a program
+W ->> APP : the registration
+APP ->> C : welcome (1.1)
+APP ->> C : one payment reminder (1.2)
+C -> APP : asks how it works, sends a receipt (4.3, 1.4)
+A -> APP : records the payment (1.3)
+APP ->> C : placed in a class, level check (1.3, 3.1)
+== Before the class ==
+APP ->> C : countdown, the day-before reminder, their own link (2.10)
+APP ->> PR : the class, its link to give, its files to add (2.1, 2.10, 2.11)
+== Each week of the class ==
+loop each week
+  C -> PR : the sessions (presence: 3.3)
+  APP ->> C : the session's questions, the weekly questions (3.3, 3.2)
+  C -> APP : course questions, course files (3.4, 3.5, 3.7)
+  APP ->> PR : the questions only their professor can answer (3.4)
+  opt a month to pay
+    APP ->> C : the month coming, the month owed (1.5)
+  end
+end
+== The end ==
+APP ->> C : the review, the QR codes, the certificate (3.9, 3.8)
+opt something still owed
+  APP ->> C : sessions done: complete the payment (1.6)
+end
+== Another program ==
+C -> APP : asks to register in another program (1.7)
+APP ->> C : one program at a time, and the calendar (1.9, 1.10)
+note over C, PR : any message they send, by email, WhatsApp or SMS, is read by the same assistant (4.1, 4.2)
+@enduml

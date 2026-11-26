@@ -269,12 +269,14 @@ page = admin.get("/")
 check("on the dashboard", "Who may drop out" in page.text and "Sana Fichiers" in page.text)
 
 # ---- H. The journal ----
+_RECENT = __import__("datetime").datetime.utcnow() - __import__("datetime").timedelta(days=2)
+_NEWER = _RECENT + __import__("datetime").timedelta(days=1)
 RSS = b"""<?xml version="1.0"?><rss version="2.0"><channel><title>T</title>
-<item><title>Kubernetes 1.40 brings GitOps by default</title><link>https://example.com/k8s</link><description>&lt;p&gt;The new Kubernetes adds GitOps and ArgoCD to every cluster. Helm charts too.&lt;/p&gt;</description><pubDate>Mon, 26 Oct 2026 10:00:00 GMT</pubDate></item>
-<item><title>GitOps everywhere</title><link>https://example.com/gitops</link><description>GitOps with ArgoCD and Kubernetes, for every team.</description><pubDate>Tue, 27 Oct 2026 09:00:00 GMT</pubDate></item>
+<item><title>Kubernetes 1.40 brings GitOps by default</title><link>https://example.com/k8s</link><description>&lt;p&gt;The new Kubernetes adds GitOps and ArgoCD to every cluster. Helm charts too.&lt;/p&gt;</description><pubDate>""" + _RECENT.strftime("%a, %d %b %Y 10:00:00 GMT").encode() + b"""</pubDate></item>
+<item><title>GitOps everywhere</title><link>https://example.com/gitops</link><description>GitOps with ArgoCD and Kubernetes, for every team.</description><pubDate>""" + _NEWER.strftime("%a, %d %b %Y 09:00:00 GMT").encode() + b"""</pubDate></item>
 </channel></rss>"""
 ATOM = b"""<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom"><title>A</title>
-<entry><title>Agents and RAG in production</title><link href="https://example.com/agents"/><summary>How agents use RAG and embeddings.</summary><updated>2026-10-27T08:00:00Z</updated></entry></feed>"""
+<entry><title>Agents and RAG in production</title><link href="https://example.com/agents"/><summary>How agents use RAG and embeddings.</summary><updated>""" + _NEWER.strftime("%Y-%m-%dT08:00:00Z").encode() + b"""</updated></entry></feed>"""
 check("an RSS feed is read", [item["title"] for item in journal.parse(RSS)] == ["Kubernetes 1.40 brings GitOps by default", "GitOps everywhere"])
 check("an Atom feed too", journal.parse(ATOM)[0]["url"] == "https://example.com/agents")
 check("a feed that declares entities is not read", journal.parse(b'<?xml version="1.0"?><!DOCTYPE x [<!ENTITY a "aaaa">]><rss><channel><item><title>&a;</title></item></channel></rss>') == [])

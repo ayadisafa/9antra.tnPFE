@@ -1,0 +1,33 @@
+@startuml
+!include ../_style.iuml
+title Sessions done: complete the payment
+' scenario: After the last session a candidate paid for, while more sessions follow (or when the program is over and something is still owed), they are told their sessions are done and how to complete the payment to keep going.
+' covers: new:sessions-done
+autonumber
+participant "Scheduler\n(reminders_tick)" as J
+control "after_sessions" as AS
+control "monthly" as M
+entity "Registration" as R
+control "email_templates" as ET
+actor "Candidate" as C
+actor "Admin" as A
+
+J -> AS ++ : tick(db, now)
+AS -> ET : is_on("sessions_done")
+AS -> AS : _sessions_done(db, now)
+loop each candidate of a class
+  AS -> R : paid_period(registration)
+  alt case "month": the last session their months cover is over, sessions follow
+    AS -> M : answer_for(registration, next month)
+    opt they did not say yes or no
+      AS -> ET : send "sessions_done" (month)
+      ET ->> C : "Your paid sessions are done: complete the payment to keep going"
+    end
+  else case "end": the program is over and something is owed
+    AS -> ET : send "sessions_done" (end)
+    ET ->> C : "Complete the payment" (the certificate follows it)
+  end
+end
+return how many went
+A -> AS : Reminders › "sessions done": timer, switch, reset
+@enduml

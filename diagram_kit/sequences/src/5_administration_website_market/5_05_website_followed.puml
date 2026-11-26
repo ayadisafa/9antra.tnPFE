@@ -1,0 +1,37 @@
+@startuml
+!include ../_style.iuml
+title 9antra.tn followed
+' scenario: Every few hours the website is read: formations, events, testimonials. Each formation is linked to its program, which follows what the website says, without replacing the admin's own words; a new formation becomes a program and the admin is told. What disappears stays until the admin removes it; the assistants learn what changed.
+' covers: auto:website, page:/website
+autonumber
+participant "Scheduler\n(catalogue_tick)" as J
+control "website_sync" as WS
+participant "9antra.tn" as W
+entity "WebsiteItem,\nWebsiteCheck" as E
+entity "Program" as P
+control "knowledge_service" as KS
+actor "Admin" as A
+boundary "Website\n/website" as B
+
+J -> WS ++ : check_if_due(db): is_due()
+WS -> W : fetch(): everything published
+WS -> WS : normalise(kind, raw); amount(), days_of(), slots_of()
+WS -> E : each item kept or updated; WebsiteCheck
+WS -> WS : link_programs(db, items): likeness(program, formation, technologies)
+loop each formation
+  alt it has its program
+    WS -> P : apply_to_program(program, item): only what the website says, the admin's own words kept
+  else a new formation
+    WS -> P : a new program
+    WS ->> A : notification "New program from the website: X"
+  end
+end
+return the check
+J -> KS : sync_knowledge(db): knowledge_chunks(): what the website adds
+A -> B ++ : overview(db): differences(program, item), recent_changes(), kept()
+opt an item the website no longer has
+  A -> B : remove(item): the only way one leaves
+end
+A -> B : "Read it now": website_now()
+deactivate B
+@enduml

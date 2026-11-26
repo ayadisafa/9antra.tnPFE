@@ -1,0 +1,42 @@
+@startuml
+!include ../_style.iuml
+title A new program gets its level check and its agent
+' scenario: A program is added (by hand, from its PDF or from the website). Within a few minutes, by itself: when the hand-written questions do not cover its subject, its level check questions are written by the cloud model and kept only when a second reading without the answers finds each right one; its agent, which exists from the start, reads on the web what the subject covers, for the team only. The admin is told once both are ready.
+' covers: new:program-setup
+autonumber
+actor "Admin" as A
+participant "Scheduler\n(catalogue_tick,\nevery 3 minutes)" as J
+control "program_setup" as PS
+control "level_bank,\nlevel_check" as LB
+participant "Gemini\n(cloud)" as G
+entity "ProgramSetup" as E
+actor "Candidate" as C
+
+A -> PS : a program is added (Programs, its PDF, or 9antra.tn)
+J -> PS ++ : queue_missing(db): a ProgramSetup row for it
+PS -> LB : subject_of(program): do the hand-written questions cover it?
+alt its subject is covered
+  PS -> E : level_state "bank"
+else another subject
+  PS -> E : level_state "queued"
+end
+deactivate PS
+J -> PS ++ : work_one(db): one piece per pass
+alt its level check
+  PS -> G : write_level(): 12 questions, 4 per step, the right answer and three wrong ones
+  PS -> PS : fits(item): four distinct choices, no "all of the above", short
+  PS -> G : second_reading(questions): answered without the answers
+  PS -> E : kept: the ones it got right, 2 to 3 per step; else "failed", tried again 6 hours later (3 times)
+else its agent's lesson
+  PS -> G : learn(): search "what it teaches, its tools, the work it leads to"
+  PS -> E : agent_notes, agent_sources
+end
+PS -> PS : tell_if_done(): both done
+PS ->> A : "X: its level check and its agent are ready"
+deactivate PS
+...the candidate pays for it...
+C -> LB ++ : their level check: build_form(program)
+LB -> PS : questions_for(db, program): hand-written, else the checked ones
+return the check questions, the choices mixed
+note over A, C : its agent uses what it read only for the team (program_agents.answer(for_team=True)); candidates are answered from the records
+@enduml

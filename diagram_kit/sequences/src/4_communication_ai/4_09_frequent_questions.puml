@@ -1,0 +1,33 @@
+@startuml
+!include ../_style.iuml
+title Frequent questions, answered by every assistant within their event
+' scenario: The frequent questions are kept in the database (the Summer Camp carousel first, then the most asked, counted every 30 minutes). Every assistant answers them, but an event's answer only when the event is named. A carousel's pictures can be read to fill them.
+' covers: new:faq, new:faq-read
+autonumber
+actor "Admin" as A
+boundary "Frequent questions\n/inbox/knowledge" as P
+control "faq" as F
+entity "FaqItem,\nKnowledgeEntry" as E
+participant "Scheduler\n(every 30 minutes)" as J
+actor "Candidate\nor admin" as C
+control "email_assistant,\norchestrator" as AS
+
+F -> E : ensure_seed(): the Summer Camp FAQ, written in once
+J -> F ++ : refresh(db): frequent(days, most): questions grouped by meaning, counted
+F -> E : counts, new frequent questions
+deactivate F
+A -> P ++ : writes or changes one: save_faq()
+P -> F : save(db, question, answer, theme): its taught answer and its line
+opt "Read a carousel's pictures"
+  A -> P : the slides of a post
+  P -> F ++ : read_faq_pictures(): read_slides(pictures): read_slide(data) for each
+  return each slide's question and answer, ready to check and keep
+end
+deactivate P
+C -> AS ++ : "kifech el wa9t fel summer camp ?"
+AS -> F : theme_of(entry); fits(entry): the event is named
+AS --> C : the Summer Camp's Saturdays and Wednesdays
+C -> AS : "quels sont les horaires ?"
+AS -> F : fits(entry): no event named, the Summer Camp answer is not used
+return the centre's usual hours
+@enduml

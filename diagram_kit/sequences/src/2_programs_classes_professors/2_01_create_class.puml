@@ -1,0 +1,38 @@
+@startuml
+!include ../_style.iuml
+title Create a class and change its dates
+' scenario: The admin makes a class of a program (or the system makes one when someone pays). Its weekly sessions follow the program's weeks; when its dates or hours change later, its candidates are told and nobody ends up in two classes at once.
+' covers: page:/classes/
+autonumber
+actor "Admin" as A
+boundary "Classes page\n/classes/" as P
+control "enrollment_service" as ES
+entity "ClassGroup" as CG
+entity "ClassSession" as CS
+control "class_emails" as CE
+actor "Professor" as PR
+actor "Candidates" as C
+
+A -> P ++ : program, professor, capacity, start rule, days and hours
+P -> ES ++ : create_class(db, program, professor_id, ...)
+ES -> ES : default_schedule(); generate_unique_class_name()
+opt a professor is chosen
+  ES -> ES : teaches(professor, program); professor_clash(); absent_on()
+end
+ES -> CG : ClassGroup (NOT_STARTED, start by rule: a date, days after, enough candidates, next month)
+ES -> CS : seed_class_sessions(): one session per curriculum week
+ES ->> PR : tell_professor(): their new class (application, email, WhatsApp)
+return the class
+P --> A -- : the class page
+...later: the admin changes the class's parameters...
+A -> P ++ : new start date, days or hours
+P -> ES ++ : update_class_parameters(class, ...)
+ES -> ES : checks: capacity >= enrolled, professor teaches and is free
+ES -> CS : reschedule_sessions(class)
+ES -> ES : sync_members(class): reminders follow the new dates
+ES ->> CE : send_class_update_email_task(registration, reason)
+CE ->> C : "your class changed": new first session, days, hours
+ES -> ES : keep_one_at_a_time(candidates): a next class must start after this one ends
+return saved
+P --> A -- : the class, its candidates told
+@enduml

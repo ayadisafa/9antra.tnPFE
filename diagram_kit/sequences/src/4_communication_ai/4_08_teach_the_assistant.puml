@@ -1,0 +1,35 @@
+@startuml
+!include ../_style.iuml
+title Teach the assistants: answers, facts, pages, and what they know per program
+' scenario: The admin teaches an answer, tells a fact in any language, or lets the assistant learn from a public page or a pasted text (LinkedIn, Facebook and Google are never fetched). Every assistant knows it at once; a test shows what would be found for a question and how sure it is.
+' covers: page:/inbox/knowledge, page:/programs/expertise
+autonumber
+actor "Admin" as A
+boundary "What the assistant knows\n/inbox/knowledge" as P
+control "knowledge_service" as KS
+control "knowledge_import" as KI
+entity "KnowledgeEntry" as K
+participant "Scheduler\n(knowledge_tick, 30 min)" as J
+boundary "What it knows per program\n/programs/expertise" as X
+
+alt an answer
+  A -> P ++ : question and answer
+  P -> KS : save_entry(): same_question()? add_wording()
+else a fact
+  A -> P : "Le centre est fermé le 15 novembre"
+  P -> KS : save_fact(text, program_id)
+else a page or a text
+  A -> P : a public link or a pasted text
+  P -> KI : import_knowledge(url, text, title): private addresses refused
+end
+KS -> K : KnowledgeEntry, embedded
+A -> P : Test: "quels sont les horaires ?"
+P -> KS ++ : test_knowledge(): search(db, query)
+return the best passages, quality_of(score)
+deactivate P
+J -> KS ++ : sync_knowledge(db): programs, classes, website, posts, course files
+KS -> K : only what changed is embedded again
+deactivate KS
+A -> X ++ : programs_expertise()
+X --> A -- : each program week by week, and what is still thin
+@enduml

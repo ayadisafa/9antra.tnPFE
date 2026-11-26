@@ -1,0 +1,58 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 2.3 - A class never runs empty
+' scenario: When the last candidate leaves a class (moved, removed, stopped), the class page first says why and when; then a class not started is removed and a running one ends today. Its professor and the admin are told why.
+' covers: new:empty-class
+autonumber
+actor "Admin" as A
+boundary "Class page" as P
+control "enrollment_service" as ES
+control "empty_classes" as EC
+entity "ClassGroup" as CG
+entity "Notification" as N
+actor "Professor" as PR
+
+A -> P ++ : moves the last candidate to another class
+P -> ES : move_registration(registration, target class)
+ES -> EC : because("moved", detail): the departure is written down
+P --> A -- : the class is empty
+A -> P ++ : opens the empty class
+P -> EC : state(class, now): "emptied", why(), removes_at
+P --> A -- : why it is empty and when it goes; told_how()
+...on the next check (each minute) once the delay is over...
+ES -> EC ++ : sweep(db, now)
+EC -> EC : departures(class): who left and why
+alt the class has not started
+  EC -> CG : remove(class, left)
+else the class is running
+  EC -> CG : close(class, left, now): it ends today, its history stays
+end
+EC ->> PR : why the class is removed or ended
+EC -> N : notification for the admin with the reason
+return removed, ended
+@enduml

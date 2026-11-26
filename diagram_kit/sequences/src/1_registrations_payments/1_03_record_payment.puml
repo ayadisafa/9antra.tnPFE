@@ -1,0 +1,45 @@
+@startuml
+!include ../_style.iuml
+title Record a payment and place the candidate in a class
+' scenario: The admin records what a candidate paid. The payment is saved first; once the registration is paid in full the candidate joins an open class of the program, or a new class is created, and the admin gets one notification.
+' covers: page:/payments, auto:classes
+autonumber
+actor "Admin" as A
+boundary "Payments page\n/payments" as P
+control "payment_service" as PS
+entity "Payment,\nRegistration" as R
+control "enrollment_service" as ES
+entity "ClassGroup" as CG
+control "class_emails,\nlevel_check" as CE
+actor "Candidate" as C
+
+A -> P ++ : amount, method
+P -> PS ++ : confirm_payment(registration_id, amount, method)
+PS -> PS : amount at most what the whole program still costs (monthly.program_total)
+PS -> R : add Payment; paid_amount, payment_status; commit
+alt paid in full
+  PS -> PS : monthly.resume_if_paid(registration)
+  PS -> ES ++ : enroll_paid_registration(registration)
+  ES -> CG : find_open_class(program, starts_from = not_before())
+  ES -> ES : class_in_the_way(registration, slot)
+  alt they already follow another class
+    ES -> ES : one program at a time (diagram 1.9)
+  else no open class and auto_create_class_on_payment
+    ES -> CG : create_class(program, auto_created) and tell_professor()
+  else no open class, automatic classes off
+    ES ->> A : ASSIGNMENT_PENDING "Paid registration awaiting a class"
+  end
+  ES -> CG : _attach(registration, class); schedule_by_enrollment()
+  ES ->> A : ASSIGNMENT "Payment confirmed · candidate enrolled"
+  ES ->> CE : send_enrollment_email_task (background)
+  CE ->> C : enrollment email: class, professor, first session
+  return placed
+else partly paid
+  PS ->> A : _create_payment_notification()
+end
+PS ->> CE : _payment_followup_task (background)
+CE ->> C : payment confirmation, or "month received"
+CE -> CE : level_check.after_payment() (diagram 3.1)
+return payment
+P --> A -- : the amount left, the class
+@enduml

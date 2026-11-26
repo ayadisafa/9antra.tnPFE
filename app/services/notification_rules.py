@@ -127,6 +127,10 @@ def settled(db: Session, notification: Notification) -> bool:
 
         registration = db.get(Registration, notification.registration_id) if notification.registration_id else None
         return registration is None or not monthly.owes_now(registration)
+    if category == "CLASS_TAKE":
+        from app.services import class_takes
+
+        return not class_takes.still_waiting(db, db.get(class_takes.ClassTake, query.get("take") or ""))
     if category == "TEACH_REQUEST":
         from app.services.teach_requests import TeachRequest
 

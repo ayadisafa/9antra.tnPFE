@@ -1,0 +1,37 @@
+@startuml
+!include ../_style.iuml
+title What runs by itself, and how often
+' scenario: The scheduler (APScheduler, started with the application) runs every piece of automatic work at its own rhythm; each one writes its problems to the System page and never stops the others.
+autonumber
+participant "Scheduler\n(scheduler.jobs)" as J
+control "reminders" as R
+control "enrollment_service,\npayment_reminders" as ES
+control "mailbox_service,\nemail_assistant" as M
+control "weekly_questions,\nlevel_check, meetings" as W
+control "website_sync,\njournal, market" as WS
+control "backups,\nsystem_status" as B
+
+loop every 10 seconds
+  J -> R : reminders_quick_tick(): the reminders at a time (4.16)
+end
+loop every minute
+  J -> ES : class_lifecycle_tick(): classes, placements, countdown (2.2, 2.10)
+  J -> R : reminders_tick(): reminders, resources, welcome, session reminders, monthly, after the sessions, letters, retries, notifications, report (4.16, 2.11, 1.1, 1.5, 3.8, 4.17, 5.8)
+  J -> M : mailbox_tick(): new emails, then requeue_stuck() (4.1)
+  J -> W : translations_tick(); writing_tick() every 45 seconds (5.4, 3.2)
+end
+loop every 2 to 10 minutes
+  J -> W : answers_tick() (2 min); catalogue_tick() (3 min): proposals, the website (2.12, 5.5)
+  J -> W : weekly_questions_tick() (10 min): weekly and session questions, reviews, level checks, links, replacements (3.2, 3.3, 3.9, 3.1, 2.10, 2.7)
+end
+loop every 30 minutes
+  J -> WS : knowledge_tick(): what the assistants know, frequent questions (4.8, 4.9)
+  J -> WS : journal_tick(): the news feeds, every 6 hours (5.6)
+end
+loop every hour
+  J -> ES : check_payments(): the one payment reminder (1.2)
+  J -> WS : market_tick(): job boards and signals, once a day (2.13, 5.13)
+  J -> B : backup_tick(): the copy of the data, once a day (5.9)
+end
+B -> B : system_status.problem(part, error): shown on the System page
+@enduml

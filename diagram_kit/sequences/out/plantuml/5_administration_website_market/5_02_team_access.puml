@@ -1,0 +1,57 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 5.2 - A team member and what they may do
+' scenario: The admin adds a team member and gives each part of the application a level (none, look, change) in the table "who can do what". The member sees only those parts, without the buttons they may not use; the admin can see the application exactly as they do.
+' covers: page:/settings/team
+autonumber
+actor "Admin" as A
+boundary "Team and access\n/settings/team" as T
+control "access" as AC
+entity "User" as E
+control "auth" as AU
+actor "Team member" as M
+boundary "Payments\n/payments" as P
+
+A -> T ++ : name, email, password: team_add()
+T -> E : User (role staff)
+A -> T : Payments "Can look": team_cell(user_id, part, level)
+T -> AC : clean(value): every section present
+AC -> E : permissions {"payments": "view"}
+A -> T : "See the application as": team_view_as(user_id)
+T -> AU : seen_as(db, admin, user_id): looking only, nothing can change
+deactivate T
+M -> AU ++ : signs in
+AU -> AC : menu(permissions): only Payments
+return home_of(permissions)
+M -> P ++ : opens Payments
+P -> AC : allows(permissions, "/payments", "GET"): yes
+P --> M : the page, without the buttons that change
+M -> P : tries to record a payment (POST)
+P -> AC : allows(permissions, path, "POST"): no
+P --> M -- : refused
+@enduml

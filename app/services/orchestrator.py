@@ -531,7 +531,7 @@ def _program(state: _Request, runtime) -> dict:
 
     asker = runtime.context
     program = program_agents.find(asker.db, state["message"])
-    found = program_agents.answer(asker.db, program, state["message"], lang=asker.lang) if program is not None else None
+    found = program_agents.answer(asker.db, program, state["message"], lang=asker.lang, for_team=True) if program is not None else None
     update = {"program": program, "path": ["program"]}
     if found is not None:
         update.update(found=found, agent=program_agents.key_of(program))
@@ -558,7 +558,7 @@ def _consult(state: _Request, runtime) -> dict:
 
     asker = runtime.context
     program = state.get("program") if state.get("program") is not None else program_agents.find(asker.db, state["message"])
-    asked = program_agents.answer(asker.db, program, state["message"], lang=asker.lang) if program is not None else None
+    asked = program_agents.answer(asker.db, program, state["message"], lang=asker.lang, for_team=True) if program is not None else None
     if asked is not None:
         return {"found": asked, "agent": program_agents.key_of(program), "path": ["consult"],
                 "consulted": [agent_of(program_agents.key_of(program), asker.db)["name"]]}

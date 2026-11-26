@@ -1,0 +1,161 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide methods
+hide empty members
+title Class diagram (1/7) - Package "Registrations & payments"
+
+package "Registrations & payments" {
+  class Activity {
+    - id : String
+    - candidate_id : String
+    - event_type : String
+    - details : String
+    - created_at : DateTime
+  }
+  class Candidate {
+    - id : String
+    - avatar_url : String
+    - photo_url : String
+    - instagram_handle : String
+    - facebook_url : String
+    - admin_notes : Text
+    - preferred_language : String
+    - full_name : String
+    - email : String
+    - phone : String
+    - university : String
+    - city : String
+    - status : String
+    - instagram_url : String
+    - created_at : DateTime
+  }
+  class RegistrationBias {
+    - id : String
+    - registration_id : String
+    - candidate_id : String
+    - raw_input_program : String
+    - suggested_program_id : String
+    - similarity_score : Float
+    - admin_status : String
+    - created_at : DateTime
+  }
+  class Payment {
+    - id : String
+    - registration_id : String
+    - amount : Float
+    - payment_method : String
+    - payment_reference : String
+    - payment_date : DateTime
+    - created_at : DateTime
+  }
+  class Registration {
+    - id : String
+    - candidate_id : String
+    - program_id : String
+    - program_name : String
+    - delivery_mode : String
+    - firebase_id : String
+    - registration_date : DateTime
+    - training_start_date : DateTime
+    - training_end_date : DateTime
+    - status : RegistrationStatus
+    - payment_status : PaymentStatus
+    - total_amount : Float
+    - total_price : Float
+    - paid_amount : Float
+    - month_price : Float
+    - months : Integer
+    - months_counted : Integer
+    - month_reminded : Integer
+    - paused_at : DateTime
+    - month_token : String
+    - month_answer : String
+    - month_answer_at : DateTime
+    - start_token : String
+    - start_choice : String
+    - start_chosen_at : DateTime
+    - quiz_score : Float
+    - certificate_generated : Boolean
+    - payment_reminder_sent : Boolean
+    - reminder_sent_at : String
+    - reminder_count : Integer
+    - firebase_status : String
+    - firebase_timestamp : DateTime
+    - class_group_id : String
+  }
+  class PaymentProof {
+    - id : String
+    - candidate_id : String
+    - registration_id : String
+    - file_id : String
+    - message_id : String
+    - source : String
+    - status : String
+    - verdict : String
+    - amount : Float
+    - bank : String
+    - reference : String
+    - proof_date : Date
+    - ribs : Text
+    - checks : Text
+    - text : Text
+    - fingerprint : String
+    - editor : String
+    - asked_program_at : DateTime
+    - recorded_amount : Float
+    - decided_at : DateTime
+    - decided_by : String
+    - decision_note : Text
+    - created_at : DateTime
+    - kind : String
+    - beneficiary : String
+    - drawer : String
+    - cheque_number : String
+    - amount_words : Float
+    - words_text : String
+    - place : String
+  }
+  class CandidateReminder {
+    - id : String
+    - candidate_id : String
+    - registration_id : String
+    - reminder_key : String
+    - reminder_type : String
+    - planned_for : DateTime
+    - sent_at : DateTime
+    - status : String
+    - strategy : Text
+    - attempts : Integer
+    - last_error : Text
+  }
+  enum RegistrationStatus {
+    PENDING
+    ASSIGNED
+    COMPLETED
+    CANCELLED
+  }
+  enum PaymentStatus {
+    UNPAID
+    PARTIAL
+    PAID
+  }
+}
+class ClassGroup <<other package>>
+class Program <<other package>>
+
+Candidate "1" -- "0..*" Activity : candidate_id
+Candidate "1" -- "0..*" CandidateReminder : candidate_id
+Candidate "1" -- "0..*" PaymentProof : candidate_id
+Candidate "1" -- "0..*" Registration : candidate_id
+Candidate "1" -- "0..*" RegistrationBias : candidate_id
+ClassGroup "1" -- "0..*" Registration : class_group_id
+Program "1" -- "0..*" Registration : program_id
+Program "1" -- "0..*" RegistrationBias : suggested_program_id
+Registration "1" -- "0..*" CandidateReminder : registration_id
+Registration "1" -- "0..*" Payment : registration_id
+Registration "1" -- "0..*" PaymentProof : registration_id
+Registration "1" -- "0..*" RegistrationBias : registration_id
+Registration ..> PaymentStatus
+Registration ..> RegistrationStatus
+@enduml

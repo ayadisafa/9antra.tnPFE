@@ -1,0 +1,35 @@
+@startuml
+!include ../_style.iuml
+title Sign in, forgotten password, who is connected
+' scenario: A person signs in with their email and password and lands where their roles allow. A forgotten password gets a link by email (the same answer whether the account exists or not). Every open page says it is looked at, so the admin sees who is connected and where, and can sign out one browser, one person or everyone.
+' covers: page:/settings/team
+autonumber
+actor "Person" as U
+boundary "Sign-in page\n/login" as L
+control "auth" as AU
+entity "User,\nUserSession" as E
+control "presence" as PR
+boundary "Team and access\n/settings/team" as T
+actor "Admin" as A
+
+U -> L ++ : email, password
+L -> AU ++ : login(): verify_password(password, stored)
+AU -> E : UserSession (a cookie), device_of(user_agent)
+return home_of(permissions) or last_page(request, user)
+deactivate L
+opt forgotten password
+  U -> L : forgot_send(email)
+  L -> AU : start_reset(db, email): (user, token); the email in the background
+  U -> L : reset_save(token, password): finish_reset(): every browser of the account signed out
+end
+loop every open page, while it is looked at
+  U -> PR : i_am_here(): beat(db, token_hash, path, ip)
+end
+A -> T ++ : who is connected
+T -> PR : connected(db, my_token_hash, now): who, how, where, since when
+A -> T : sign out one browser, one person, or everyone else
+T -> PR : sign_out_people(): disconnect(db, key / user_id / everyone)
+PR ->> U : _tell(tags): their pages go to the sign-in page at once
+deactivate T
+U -> AU : each request: user_for(db, token); may_open(db, user, path, method)
+@enduml

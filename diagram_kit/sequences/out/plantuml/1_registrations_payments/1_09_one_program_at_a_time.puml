@@ -1,0 +1,69 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 1.9 - One program at a time: held until their class ends, then a class added
+' scenario: A candidate pays for a second program while they follow a class. They are always told by email, with the clash of hours named when the two schedules meet, and asked whether starting after it suits them; they are placed in a class that starts some days after their current class ends, or held and placed when it ends, a class being added for them if none is open.
+' covers: new:held-class-end, new:clash-email
+autonumber
+actor "Admin" as A
+control "payment_service" as PS
+control "enrollment_service" as ES
+entity "ClassGroup" as CG
+entity "Notification" as N
+control "class_emails,\nnext_start" as CE
+actor "Candidate" as C
+participant "Scheduler\n(each minute)" as J
+
+A -> PS ++ : confirm_payment(): paid in full
+PS -> ES ++ : enroll_paid_registration(registration)
+ES -> ES : class_in_the_way(registration, days, hours): they follow another class
+alt automatic classes on
+  ES -> CG : find_open_class(starts_from = its end + gap_days) or create_class(first_week_on_or_after())
+  ES -> CG : _attach(registration, class)
+  ES -> N : "Payment confirmed · placed after their current class"
+  ES ->> CE : ask_to_wait_task(registration, current class), always
+else automatic classes off
+  ES -> N : ASSIGNMENT_PENDING: held until their class ends (HELD_TITLE)
+  ES ->> CE : ask_to_wait_task(registration, current class)
+end
+CE -> CE : hours_clash(registration, current): both schedules in French, when a day and hours meet
+opt the hours clash
+  CE -> CE : CLASH_LINE: "Les horaires se chevauchent : ... aux mêmes moments que ..."
+end
+CE ->> C : "Une formation après l'autre": starts after your current class, does it suit you? (+ the calendar in their first month: 1.10)
+return placed or held
+deactivate PS
+...the current class's last session is over...
+J -> ES ++ : assign_pending_paid_registrations()
+ES -> ES : held_for_class_end(registration); last_ended_class(registration)
+ES -> CG : find_open_class(), else create_class() (even with automatic classes off)
+ES -> CG : _attach(registration, class)
+ES -> N : held notice settled; "Their first class ended · placed in a class"
+ES ->> CE : send_enrollment_email_task
+CE ->> C : enrollment email: the class, the professor, the first session
+deactivate ES
+@enduml

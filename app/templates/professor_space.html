@@ -141,6 +141,30 @@
     <div class="ui-empty"><i class="bi bi-easel2"></i><strong>No class yet</strong>{% if own %}A class given to you appears here.{% else %}A class given to them appears here.{% endif %}</div>
     {% endfor %}
   </div>
+  {% if own and open_classes %}
+  <div class="ps-open mt-3" id="open-classes">
+    <div class="ui-card-title"><i class="bi bi-door-open"></i>Open classes you can take <span class="ui-chip info">{{ open_classes | length }}</span></div>
+    <div class="ui-card-sub mb-2">{% if take_mode == 'approve' %}These classes wait for a professor: you teach their program and you are free at their hours. Ask to take one: the admin answers you.{% else %}These classes wait for a professor: you teach their program and you are free at their hours. Take one: it is yours at once, and its candidates are told.{% endif %}</div>
+    <div class="ps-classes">
+      {% for item in open_classes %}{% set cls = item.class %}{% set info = item.summary %}
+      <article class="ps-class ps-open-class" style="--tone:{{ item.look.colour }}; --soft:{{ item.look.soft }}; --i:{{ loop.index0 }};">
+        <div class="ps-class-top">
+          <div class="ps-symbol" aria-hidden="true">{{ item.look.symbol }}</div>
+          <div style="min-width:0; flex:1;"><b data-no-i18n>{{ cls.name }}</b><div style="font-size:.74rem; color:#5b5670;" data-no-i18n>{{ cls.program.name if cls.program else '' }}</div></div>
+          <span class="ui-chip info">{{ ('Starts ' ~ info.countdown) if info.countdown else 'Not scheduled yet' }}</span>
+        </div>
+        <div class="ps-class-body">
+          <div class="ps-row"><span>When</span><b>{{ info.schedule_label }}</b></div>
+          <div class="ps-row"><span>Candidates</span><b>{{ info.enrolled }} of {{ info.capacity }}</b></div>
+          {% if item.asked %}<span class="ui-chip warn"><i class="bi bi-hourglass-split"></i>Asked: waiting for the admin</span>
+          {% else %}<form method="post" action="/teacher/classes/{{ cls.id }}/take" class="m-0"><button class="ui-btn sm primary"><i class="bi bi-hand-index-thumb"></i>{{ 'Ask to take it' if take_mode == 'approve' else 'Take this class' }}</button></form>{% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    <style>.ps-open-class { border-style: dashed; }</style>
+  </div>
+  {% endif %}
 </section>
 
 <section class="ui-card mb-3" id="sessions" data-tab-of="space" data-tab-panel="sessions">

@@ -1,0 +1,34 @@
+@startuml
+!include ../_style.iuml
+title One person, more than one role
+' scenario: A professor can also be given parts of the application (or be made an admin), and a team member or an admin can be linked to a professor and teach. The menu shows each role; removing the professor later keeps the account and its other roles.
+' covers: new:multi-role, new:teaches-too
+autonumber
+actor "Admin" as A
+boundary "Team and access\n/settings/team" as P
+control "access" as AC
+entity "User,\nProfessor" as U
+control "auth" as AU
+actor "Professor\n(or member)" as PR
+
+alt a professor given other parts
+  A -> P ++ : on the professor's card: Candidates "Can look", Inbox "Can change"
+  P -> AC : clean(value): {section: none | view | edit}
+  AC -> U : permissions on their account
+  P --> A -- : chips "Professor" and "Team member" (other_roles(account))
+else a member or an admin who also teaches
+  A -> P ++ : "They also teach": link to a professor, or "Make an admin too"
+  P -> U : user.professor link (or is_admin), their classes kept
+  P --> A -- : the member gets "My classes", the admin "My teaching"
+end
+PR -> AU ++ : signs in
+AU -> U : the account and its roles
+AU -> AC : menu(permissions): their own pages, then "Also given to you"
+return home_of(permissions)
+PR -> AU : opens a page of another part
+AU -> AC : allows(permissions, path, method)
+AC --> AU : view only (an eye) or change
+...later the professor is removed...
+A -> AC : professor_removal.remove(): keep_other_roles(account)
+AC -> U : the account stays with its other roles
+@enduml

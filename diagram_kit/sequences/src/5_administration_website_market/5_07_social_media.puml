@@ -1,0 +1,33 @@
+@startuml
+!include ../_style.iuml
+title Social media: posts, FAQ carousels, what to post
+' scenario: The Social media page proposes every post the records allow today (true figures, testimonials, next sessions, "you said, we did"), each as a square picture ready to download. FAQ posts are drawn in the centre's design with a theme per season, the caption in Tunisian. Yasmine plans the week's posts at the best moments.
+' covers: page:/social, new:faq-posts, yasmine:marketing
+autonumber
+actor "Admin" as A
+boundary "Social media\n/social" as P
+control "social_content" as SC
+control "social_images" as SI
+control "faq_posts" as FP
+boundary "Yasmine's window" as Y
+control "marketing" as MK
+
+A -> P ++ : opens the page
+P -> SC ++ : ideas(db, lang)
+SC -> SC : success_figures(), testimonials(), next_sessions(), answers()
+return every post possible today
+A -> P : a picture: GET /social/image
+P -> SI ++ : render_png(idea, fmt, look, accent): background(), picture()
+return a 1080 x 1080 PNG to download
+A -> P : FAQ posts: the season, then download
+P -> FP ++ : season_of(day); carousel_zip(items, theme, phone, handle, topic)
+FP -> FP : slide(question, answer, theme_key) for each; closing(); caption(items) in Tunisian
+return the slides and the caption (zip)
+deactivate P
+A -> Y ++ : "Qu'est-ce que je poste cette semaine ?"
+Y -> MK ++ : wants(text); answer(db, text)
+MK -> MK : best_times(db): when the centre's people are active
+MK -> MK : week_plan(db, lang): four posts, each at its best moment
+return the plan
+Y --> A -- : what, which format, which look and music, when
+@enduml

@@ -1,0 +1,68 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 3.7 - The course files, only once the admin allows them
+' scenario: A candidate asks for a week's course. When its files are there and the admin allowed the class's files, they are attached at once. Not allowed yet: the request waits and the admin gets one button. Not there yet: the professor is asked, and the files go by themselves when they are added.
+' covers: new:files-switch
+autonumber
+actor "Candidate" as C
+control "email_assistant" as EA
+control "course_requests" as CR
+entity "ClassGroup,\nClassMaterial" as E
+actor "Admin" as A
+boundary "Course page\n(files switch)" as P
+actor "Professor" as PR
+
+C -> EA ++ : "Pouvez-vous m'envoyer le cours de la semaine 2 ?"
+EA -> CR : asks_for_material(text)
+EA -> CR ++ : lookup(candidate, text): their class, week_asked(), files_of(class, week)
+return state: ready, held or missing
+alt ready and allowed(class)
+  EA -> CR : answer(): attach(files)
+  EA ->> C : the week's files attached
+else the files are there, not allowed yet
+  EA -> CR : keep_waiting(candidate, found, message); tell_admin_held(candidate, found)
+  CR ->> A : bell: "Allow the files for this class"
+  EA ->> C : passed_on_text(): the team sends them
+else missing
+  EA -> CR : keep_waiting(); course_questions.forward() to the professor
+  EA ->> C : passed_on_text(professor)
+end
+deactivate EA
+A -> P ++ : turns the switch on (files_to_candidates)
+P -> CR ++ : set_allowed(class, on, by): files_allowed_at, files_allowed_by
+CR -> E : the switch kept on the class
+return waiting_count(class)
+P ->> CR : deliver_all_task(class_id) (background)
+CR ->> C : every request waiting for these files
+deactivate P
+PR -> P ++ : adds the files of the week
+P -> E : ClassMaterial of that week
+P ->> CR : deliver_waiting_task(class_id, week): deliver_waiting() (when allowed)
+CR ->> C : the files
+deactivate P
+@enduml

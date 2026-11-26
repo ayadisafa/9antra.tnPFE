@@ -1,0 +1,42 @@
+@startuml
+!include ../_style.iuml
+title A course question goes to the candidate's professor
+' scenario: A paid candidate of a class running now asks a technical question. It goes to their professor (application, email, WhatsApp), with the passage of their own course that holds the question's words; the candidate is told. The professor's answer goes back the way chosen, signed, and is learnt for the program.
+' covers: auto:questions, new:course-question-running, new:prof-technical
+autonumber
+actor "Candidate" as C
+control "email_assistant" as EA
+control "course_questions" as CQ
+entity "TeamMessage,\nProfessorAnswer" as E
+actor "Professor" as PR
+participant "Scheduler\n(reminders_tick)" as J
+actor "Admin" as A
+
+C -> EA ++ : "Quelle est la différence entre une liste et un tuple ?"
+EA -> CQ : is_learning_question(text) / is_technical(text)
+EA -> CQ ++ : ongoing_class_of(candidate, text)
+return (registration, class) of the class running now
+alt no class running for it
+  EA -> CQ : not_ongoing(candidate, text): not started, ended, or the month not paid
+  EA ->> C : why it is not taken now
+else not paid
+  EA -> CQ : unpaid_registration(); pay_first_text()
+  EA ->> C : pay first
+else asked before by this program
+  EA -> EA : answered_before() (diagram 3.5)
+else a new question
+  EA -> CQ ++ : forward(candidate, message, registration, class, professor_of(class))
+  CQ -> E : the question in the professor's conversation
+  CQ ->> PR : the question (application, email, WhatsApp)
+  return team message
+  EA -> CQ : from_course(class, question): the passage of their course
+  EA ->> C : forwarded_text(professor) + course_passage_text(passage)
+end
+deactivate EA
+PR -> CQ ++ : Messages: answer(question_row, text), the way: as asked, email, WhatsApp or both
+CQ ->> C : the answer, reworded, signed by the professor
+CQ -> E : learn(): kept for the next candidates of the program (not for their own work: own_work())
+deactivate CQ
+J -> CQ : remind_due(): no answer, the professor after a day, the admin after two
+CQ ->> A : still waiting
+@enduml

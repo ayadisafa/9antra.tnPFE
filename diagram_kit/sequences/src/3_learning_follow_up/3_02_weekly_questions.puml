@@ -1,0 +1,43 @@
+@startuml
+!include ../_style.iuml
+title The weekly questions, answered "1-B, 2-A"
+' scenario: Every running class gets questions on what it studied once the week's last session is over. They are written from the course files and checked (the local model never decides alone), or from the course plan when there is no file. Candidates answer on a page or by replying "1-B, 2-A"; they get their score and the corrections at once.
+' covers: auto:weekly
+autonumber
+participant "Scheduler\n(every 10 minutes)" as J
+control "weekly_questions" as WQ
+participant "Local model\n(writing_tick)" as LM
+entity "WeekQuestion,\nQuiz" as E
+actor "Candidate" as C
+control "email_assistant" as EA
+actor "Professor" as PR
+
+J -> WQ ++ : send_due(db, base_url)
+loop each running class
+  WQ -> WQ : week_is_over(class, week, now)
+  alt the week has ready questions
+    WQ -> E : ready_questions(class, week)
+  else a course file to read
+    WQ -> E : queue(class, week)
+    LM -> WQ : work_one(): write_week(week): write_for_passage(passage)
+    WQ -> WQ : supported_by(quote, passage); second_reading(); badly_written(): kept only if checked
+  else no file
+    WQ -> E : plan_week_questions(): from the course plan, right by construction
+  end
+  WQ -> E : a Quiz per candidate
+  WQ ->> C : send_week(): the link, or written_out() in the email when the address is local
+end
+deactivate WQ
+PR -> WQ : corrects a question: save_question() (it is theirs now)
+alt answers on the page
+  C -> WQ : the page's answers, graded
+else answers by replying "1-B, 2-A"
+  C -> EA ++ : the reply
+  EA -> WQ ++ : handle_reply(candidate, subject, body)
+  WQ -> WQ : answers_from_text(text, count); read_answers(): replies add up
+  WQ -> E : graded once every question has an answer
+  return result_text(result): the score, the right answer of each one missed
+  EA ->> C : the score and the corrections
+  deactivate EA
+end
+@enduml

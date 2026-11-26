@@ -1,0 +1,226 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide methods
+hide empty members
+title Class diagram (2/7) - Package "Programs, classes & professors"
+
+package "Programs, classes & professors" {
+  class ProgramFile {
+    - id : String
+    - program_id : String
+    - filename : String
+    - stored_name : String
+    - content_type : String
+    - size : Integer
+    - kind : String
+    - note : Text
+    - learned_text : Text
+    - learned_status : String
+    - review_status : String
+    - fit : String
+    - fit_program_id : String
+    - fit_words : Text
+    - uploaded_by : String
+    - reviewed_by : String
+    - reviewed_at : DateTime
+    - created_at : DateTime
+  }
+  class Program {
+    - id : String
+    - name : String
+    - description : Text
+    - total_duration_days : Integer
+    - embedding : Text
+    - price_online : Float
+    - price_onsite : Float
+    - hours_per_week : Integer
+    - training_hours : Integer
+    - supervision_hours : Integer
+    - class_session_time : String
+    - is_approved : Boolean
+    - icon_file : String
+    - icon_ref : String
+    - icon_checked_at : DateTime
+    - website_slug : String
+    - website_values : Text
+    - website_synced_at : DateTime
+    - created_at : DateTime
+  }
+  class ProgramProposal {
+    - id : String
+    - program_id : String
+    - status : String
+    - data : Text
+    - basis : Text
+    - error : Text
+    - created_at : DateTime
+    - updated_at : DateTime
+    - decided_at : DateTime
+  }
+  class ProgramLevel {
+    - id : String
+    - program_id : String
+    - level_order : Integer
+    - title : String
+    - description : Text
+    - hours_per_week : Integer
+    - class_session_time : String
+  }
+  class ClassGroup {
+    - id : String
+    - name : String
+    - program_id : String
+    - professor_id : String
+    - professor_name : String
+    - capacity : Integer
+    - max_capacity : Integer
+    - status : ClassStatus
+    - start_date : DateTime
+    - end_date : DateTime
+    - total_weeks : Integer
+    - current_week : Integer
+    - days_of_week : String
+    - start_time : Time
+    - end_time : Time
+    - room : String
+    - auto_start_on_full : Boolean
+    - start_mode : String
+    - start_delay_days : Integer
+    - min_students_to_start : Integer
+    - min_start_notice_days : Integer
+    - reminder_days : String
+    - auto_created : Boolean
+    - weekly_questions_mode : String
+    - weekly_questions_count : Integer
+    - symbol : String
+    - color : String
+    - opinion_token : String
+    - delivery_mode : String
+    - meeting_url : String
+    - link_asked_at : DateTime
+    - closed_note : String
+    - files_to_candidates : Boolean
+    - files_allowed_at : DateTime
+    - files_allowed_by : String
+    - created_at : DateTime
+  }
+  class CourseBatch {
+    - id : String
+    - program_id : String
+    - name : String
+    - start_date : Date
+    - created_at : DateTime
+  }
+  class WeeklyCurriculum {
+    - id : String
+    - level_id : String
+    - week_number : Integer
+    - topic_title : String
+    - learning_objectives : Text
+    - required_skill_id : String
+  }
+  class ClassSession {
+    - id : String
+    - class_group_id : String
+    - week_number : Integer
+    - session_date : Date
+    - start_time : Time
+    - end_time : Time
+    - topic : String
+    - notes : Text
+    - meeting_url : String
+    - sheet_asked_at : DateTime
+    - substitute_professor_id : String
+    - created_at : DateTime
+  }
+  class BatchSession {
+    - id : String
+    - batch_id : String
+    - module_id : String
+    - professor_id : String
+    - session_start : DateTime
+    - session_end : DateTime
+  }
+  class CurriculumResource {
+    - id : String
+    - week_id : String
+    - resource_type : String
+    - title : String
+    - url : String
+    - description : Text
+    - created_at : DateTime
+  }
+  enum ClassStatus {
+    NOT_STARTED
+    ONGOING
+    COMPLETED
+    UPCOMING
+    IN_PROGRESS
+  }
+  class Professor {
+    - id : String
+    - name : String
+    - specialties : Text
+    - email : String
+    - phone : String
+    - is_available : Boolean
+    - available_from : Date
+    - available_until : Date
+    - sees : Text
+  }
+  class Skill {
+    - id : String
+    - name : String
+  }
+  class ProfessorAvailability {
+    - id : String
+    - professor_id : String
+    - day_of_week : Integer
+    - start_time : Time
+    - end_time : Time
+  }
+  class ProfessorAbsence {
+    - id : String
+    - professor_id : String
+    - absence_date : Date
+    - end_date : Date
+    - start_time : Time
+    - end_time : Time
+    - reason : String
+    - status : String
+    - requested_by : String
+    - decided_by : String
+    - decided_at : DateTime
+    - decision_note : Text
+    - token : String
+    - response : Text
+    - responded_at : DateTime
+    - created_at : DateTime
+    - came_by : String
+    - words : Text
+    - team_message_id : String
+  }
+}
+class TeamMessage <<other package>>
+
+ClassGroup "1" -- "0..*" ClassSession : class_group_id
+ClassGroup ..> ClassStatus
+CourseBatch "1" -- "0..*" BatchSession : batch_id
+Professor "1" -- "0..*" BatchSession : professor_id
+Professor "1" -- "0..*" ClassGroup : professor_id
+Professor "1" -- "0..*" ClassSession : substitute_professor_id
+Professor "1" -- "0..*" ProfessorAbsence : professor_id
+Professor "1" -- "0..*" ProfessorAvailability : professor_id
+Program "1" -- "0..*" ClassGroup : program_id
+Program "1" -- "0..*" CourseBatch : program_id
+Program "1" -- "0..*" ProgramFile : fit_program_id
+Program "1" -- "0..*" ProgramFile : program_id
+Program "1" -- "0..*" ProgramLevel : program_id
+Program "1" -- "0..*" ProgramProposal : program_id
+ProgramLevel "1" -- "0..*" WeeklyCurriculum : level_id
+Skill "1" -- "0..*" WeeklyCurriculum : required_skill_id
+TeamMessage "1" -- "0..*" ProfessorAbsence : team_message_id
+WeeklyCurriculum "1" -- "0..*" BatchSession : module_id
+WeeklyCurriculum "1" -- "0..*" CurriculumResource : week_id
+@enduml

@@ -1,0 +1,38 @@
+@startuml
+!include ../_style.iuml
+title A professor's whole journey, across the packages
+' scenario: From being added to the centre to the reviews of their classes: each step of a professor's work with the application and the detailed sequence diagram that shows it.
+autonumber
+actor "Admin" as A
+participant "9antra application" as APP
+actor "Professor" as PR
+actor "Candidates" as C
+
+== Joining ==
+A -> APP : adds the professor, their programs, their access (2.4)
+opt more than one role
+  A -> APP : other parts, or admin too (2.9)
+end
+A -> APP : what professors see of candidates (2.8)
+== A class ==
+APP ->> PR : a class given to them (2.1, 2.2)
+APP ->> PR : the meeting link to give, the week's files to add (2.10, 2.11)
+PR -> APP : the link, the files
+== Teaching ==
+loop each session
+  PR -> C : the session
+  PR -> APP : the presence sheet in one tap (3.3)
+  APP ->> PR : candidates' course questions (3.4)
+  PR -> APP : answers, learnt for the program (3.4, 3.5)
+  A -> APP : reads every answer, warns when needed (3.6)
+end
+== Away ==
+PR -> APP : an absence, from their space or in a message (2.5, 2.6)
+APP ->> A : decide, with who is free
+APP ->> PR : replaced, moved or postponed (2.7)
+== Talking ==
+A -> PR : the team chat (4.10)
+== The end of a class ==
+C -> APP : reviews and stars (3.8, 3.9)
+APP ->> PR : what their candidates thought of them (2.4)
+@enduml

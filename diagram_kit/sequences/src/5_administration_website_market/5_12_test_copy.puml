@@ -1,0 +1,38 @@
+@startuml
+!include ../_style.iuml
+title The test copy: everything testable without the real data
+' scenario: From the Control room the admin starts a second copy of the application on a sample centre (port 8010). Its emails, WhatsApp and SMS are caught and shown, never sent; the admin writes as any sample person by any way and sees what the real assistant answers. Every test of its Control room has "Try it here".
+' covers: new:test-copy, new:test-copy-try, new:test-copy-write
+autonumber
+actor "Admin" as A
+boundary "Test copy\n/system/test-copy" as R
+control "sandbox_run" as SR
+control "sandbox,\nsandbox_world" as SB
+database "data/test_copy\n(app.db, sent.db)" as DB
+boundary "The copy\n:8010 /test-copy" as C
+control "email_assistant,\nwhatsapp_inbox" as EA
+
+A -> R ++ : "Start the test copy"
+R -> SR ++ : start_test_copy(): a new process, python -m app.sandbox_run
+SR -> SR : environment(port, host): SANDBOX=1, its own database and folders, fake senders
+SR -> SB : install(): SMTP, IMAP, WhatsApp, SMS replaced, its own cookie
+alt first start
+  SB -> DB : sandbox_world.build(db): programs, professors, 5 classes, candidates, dates from today
+end
+return running
+deactivate R
+A -> C ++ : signs in with their own admin account (copied, read only)
+A -> C : Write as: Lina Mansour, WhatsApp, "kifech nkhallas ?"
+C -> SB : test_copy_write(): write_as(db, key, way, text)
+SB -> EA ++ : the real intake: whatsapp_inbox.receive(), queue_processing()
+EA -> SB : the answer goes out: _whatsapp_send() records it
+return done
+SB -> DB : SentMessage
+C -> SB : sent(limit, after) (polled)
+C --> A : "What it sent": the answer to her number
+A -> C : a Control room test: "Try it here"
+C -> SB : prepared(db, key): who writes, the way, the words, from the test's steps
+A -> C : "Run the automatic work now": run_jobs()
+A -> C : "New sample centre": rebuild(db)
+deactivate C
+@enduml

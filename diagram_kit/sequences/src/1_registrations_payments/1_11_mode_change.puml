@@ -1,0 +1,33 @@
+@startuml
+!include ../_style.iuml
+title Online or on site, changed by a message
+' scenario: A candidate writes they prefer to follow on site instead of online (or the other way). The change is made at once by the rules, they are told what changes (price, links, place), and the admin is told; a class that does not take that way waits for the admin's one button.
+' covers: auto:answers
+autonumber
+actor "Candidate" as C
+control "email_assistant" as EA
+control "mode_change" as MC
+control "monthly" as M
+entity "Registration,\nClassGroup" as R
+entity "Notification" as N
+actor "Admin" as A
+
+C -> EA ++ : "Je préfère passer en présentiel"
+EA -> MC ++ : handle(candidate, text, language)
+MC -> MC : wanted(text, current) = "onsite"
+MC -> R : delivery_mode changed
+MC -> M : month_price(registration): the price of that way
+alt their class takes that way
+  MC -> N : MODE_CHANGE_DONE
+else their class does not
+  MC -> N : MODE_CHANGE (one button: make the class mixed)
+end
+return text, changed
+EA ->> C : what changed: the price, the links, the place
+deactivate EA
+opt the class does not take that way
+  A -> N : "Make the class mixed"
+  N -> MC : fix(notification)
+  MC -> R : the class becomes mixed; settled(notification)
+end
+@enduml

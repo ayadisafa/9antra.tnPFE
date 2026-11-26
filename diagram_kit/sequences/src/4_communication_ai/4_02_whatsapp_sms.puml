@@ -1,0 +1,41 @@
+@startuml
+!include ../_style.iuml
+title A WhatsApp or SMS from a candidate
+' scenario: A candidate writes on WhatsApp (the Business number) or by SMS (the centre's Android phone). The message joins their discussion, marked with its way, and the same assistant as for emails reads and answers it, by the same way, when the admin lets it answer alone there.
+' covers: auto:whatsapp, auto:sms, new:test-copy-write
+autonumber
+actor "Candidate" as C
+participant "WhatsApp Cloud API /\nAndroid SMS phone" as W
+boundary "Webhooks\n/whatsapp, /sms" as H
+control "whatsapp_inbox" as WI
+control "email_assistant" as EA
+entity "EmailThread,\nCandidateEmail" as E
+control "whatsapp, sms" as S
+actor "Admin" as A
+
+C -> W : "kifech nkhallas ?"
+W -> H ++ : the message (signed)
+H -> WI ++ : receive(phone, text, wa_id, name) / receive_sms()
+WI -> WI : the candidate by their number
+alt not a candidate
+  WI -> WI : a professor: team_messages.from_whatsapp(); a stranger: diagram 1.8
+else a candidate
+  WI -> E : email_threads.record_message(channel "whatsapp" or "sms", status "processing")
+  opt a photo or a document
+    WI -> S : whatsapp.download_media(id); email_files.store_inbound()
+  end
+end
+return message
+H ->> EA : queue_processing(message_id)
+deactivate H
+EA -> EA ++ : process_inbound(message) (diagram 4.1), in Tunisian when they wrote in Tunisian
+alt whatsapp_mode_of(settings) is "auto" and the answer is sure
+  EA -> S : send_tracked(): the answer by the same way
+  S -> W : the message
+  W ->> C : the answer
+  W ->> S : sent, delivered, read (delivery tracking)
+else review, or not sure
+  EA ->> A : in the Inbox, marked WhatsApp, with the draft
+end
+deactivate EA
+@enduml

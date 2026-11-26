@@ -1,0 +1,29 @@
+@startuml
+!include ../_style.iuml
+title The Control room: the live map, and a test for everything
+' scenario: The Control room draws the parts of the application and what flows between them; light runs along a line when that part just worked, and the figures change by themselves. It also tracks what is followed, what is needed from the admin, suggestions, what is new, and a test for every functionality that the admin marks "It works" or "Problem".
+' covers: new:control-room
+autonumber
+actor "Admin" as A
+boundary "Control room\n/system/control" as P
+control "control_room" as CR
+control "realtime" as RT
+control "test_book" as TB
+entity "TestMark" as TM
+
+A -> P ++ : opens System › Control room
+P -> CR ++ : snapshot(db): flows(db), _figures(db, flow)
+return nodes, edges, at
+P -> CR : tracking(db); needs(db, base_url, local); suggestions(db)
+P -> TB : book(db, user): news, pages, by itself, Yasmine, progress
+P --> A : the map, the tests
+...a payment is recorded in another tab...
+RT ->> P : a change
+P -> CR ++ : GET /system/control/data: snapshot(db)
+return the flows that moved
+P --> A : light runs along the lines that worked, their figures change
+A -> P : a test: "It works" or "Problem" with what
+P -> TB : mark_test(): mark(db, key, status, note, by)
+TB -> TM : the mark
+deactivate P
+@enduml

@@ -248,8 +248,11 @@ check("one program: paid while in a class (other hours): placed at once in a cla
 check("one program: the admin is only told, with the class's code and the gap", any(n.category == "ASSIGNMENT" and "One program at a time" in n.message
       and "14 days" in n.message and placed.name in n.message for n in note) and not any(n.category == "ASSIGNMENT_PENDING" for n in note),
       [(n.category, n.message) for n in note])
-check("one program: the candidate gets their class (not a question)", any("nour.busy@example.com" in mail_text(item) for item in sent)
-      and not any("Cela vous convient-il" in mail_text(item) for item in sent), [mail_text(item)[:160] for item in sent])
+check("one program: the candidate gets their class, and the email that says why (always, not only in their first month)",
+      any("nour.busy@example.com" in mail_text(item) and "Inscription confirm" in mail_text(item) for item in sent)
+      and any("nour.busy@example.com" in mail_text(item) and "Cela vous convient-il" in mail_text(item) for item in sent),
+      [mail_text(item)[:160] for item in sent])
+check("one program: hours that do not meet are not called a clash", not any("se chevauchent" in mail_text(item) for item in sent))
 starts = placed.start_date.date() if placed and placed.start_date else None
 check("one program: once the first is over, placed in a class of the new program", placed is not None and placed.program_id == other.id
       and second.status == RegistrationStatus.ASSIGNED, second.status)

@@ -1,0 +1,43 @@
+@startuml
+!include ../_style.iuml
+title The level check
+' scenario: Once a candidate has paid in full, their level check is prepared from what the program teaches. It goes at once or some days before the class starts, as the admin chose, with one reminder if they do not answer. Their answers are graded by rules; the admin and the professor see the level and how they answered.
+' covers: auto:level, page:/quiz/all
+autonumber
+control "payment_service" as PS
+control "level_check" as LC
+entity "Quiz" as Q
+participant "Scheduler\n(every 10 minutes)" as J
+actor "Candidate" as C
+boundary "Level check page\n(their link)" as P
+actor "Admin" as A
+
+PS ->> LC : after_payment(registration) (background)
+activate LC
+LC -> LC : can_have_one(registration): paid, still to be trained
+LC -> Q : prepare(): build_form(program): topics_of(program), questions mixed per candidate
+alt timing "paid": at once
+  LC ->> C : send(quiz, base_url): the link
+else timing "before": some days before the first session
+  J -> LC : send_due(now): goes_on(registration) has come
+  LC ->> C : send(quiz, base_url): the link
+end
+deactivate LC
+opt no answer after remind_after()
+  J -> LC ++ : remind_due(base_url, now)
+  LC ->> C : one reminder, never a second
+  deactivate LC
+end
+C -> P ++ : opens the link: by_token(token)
+P -> LC ++ : items_of(quiz)
+return the questions
+C -> P : answers (the page measures the time)
+P -> LC ++ : submit(quiz, answers, timing)
+LC -> LC : read_answers(); missing(); grade(items, answers): the level
+LC -> Q : the answers, the result, read_timing()
+LC ->> A : the level found
+return result_of(quiz)
+P --> C -- : thank you
+A -> LC ++ : Level checks page /quiz/all: overview()
+return each paid candidate: state_of(quiz), answers_of(quiz), how they behaved (attention)
+@enduml

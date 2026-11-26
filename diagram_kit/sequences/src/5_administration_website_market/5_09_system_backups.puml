@@ -1,0 +1,29 @@
+@startuml
+!include ../_style.iuml
+title The System page and the daily copy of the data
+' scenario: Once a day a copy of the data is made, checked and kept (also in a second folder when one is chosen). The System page shows how each part is working, the copies, and runs any automatic work at once when asked.
+' covers: auto:backup, page:/system
+autonumber
+participant "Scheduler\n(backup_tick, each hour)" as J
+control "backups" as B
+database "app.db" as DB
+participant "Backup folders" as F
+actor "Admin" as A
+boundary "System\n/system" as S
+control "system_status,\njobs" as ST
+
+J -> B ++ : make_if_due(db, now): due(now)?
+B -> DB : database_file(): a consistent copy
+B -> F : kept in folder(), and second_folder(db)
+B -> B : checked
+return ok, name, size, second, problem
+A -> S ++ : opens System
+S -> ST : each part: working, or its last problem
+S -> B : view(db): the copies, where they go, the last one recent?
+S --> A : "the last copy is from today, checked"
+A -> S : download a copy: download_backup(name)
+S -> B : find(name)
+A -> S : "Run now" on a piece of automatic work: run_now(key)
+S -> ST : that job at once (website_now, market_now, backup_now ...)
+S --> A -- : it runs and says when it is done
+@enduml

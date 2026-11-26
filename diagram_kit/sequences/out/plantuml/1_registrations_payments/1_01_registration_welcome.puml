@@ -1,0 +1,68 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 1.1 - A candidate registers and is welcomed
+' scenario: The 9antra.tn form writes the registration to Firebase; the application hears it at once and keeps the candidate and their registration. The welcome goes within the minute, by email, else WhatsApp, else SMS. The admin can also add a candidate by hand.
+' covers: auto:welcome, page:/candidate/all
+autonumber
+actor "Candidate" as C
+participant "9antra.tn form\n+ Firebase" as F
+control "firebase_service" as FS
+control "candidate_service" as CS
+entity "Candidate,\nRegistration" as R
+control "welcome\n(each minute)" as W
+control "channels" as CH
+actor "Admin" as A
+
+alt registers on the website
+  C -> F : fills the form (program, online or on site)
+  F ->> FS : new document (realtime listener)
+  activate FS
+  FS -> CS ++ : process_registration_event(email, courses, mode, ...)
+  CS -> CS : resolve_program_with_transformers(program name)
+  CS -> R : create or update the Candidate, add a Registration (PENDING, UNPAID)
+  opt the program name is not recognised
+    CS ->> A : notification: say which program it is
+  end
+  opt it arrives already paid in full
+    CS -> CS : enroll_paid_registration() (diagram 1.3)
+  end
+  return candidate
+  deactivate FS
+else added by hand (Candidates › Add)
+  A -> CS : create_candidate(name, email, phone, program, way)
+  CS -> R : Candidate + Registration
+end
+...within the minute...
+W -> R ++ : send_due(): registered since the clock started, not welcomed yet
+return the new registrations
+loop each new candidate
+  W -> CH ++ : email_templates.send(db, "welcome")
+  CH ->> C : welcome message (email, else WhatsApp, else SMS)
+  return delivered, kept in their discussion
+end
+@enduml

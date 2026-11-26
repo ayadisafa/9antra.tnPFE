@@ -1,0 +1,45 @@
+@startuml
+left to right direction
+skinparam shadowing false
+title Use cases - Package "Communication & AI assistants"
+' scenario: Every message in and out (email, WhatsApp, SMS, the team chat), the email assistant that answers alone only when sure, and Yasmine, the assistant of the team. Sequence diagrams 4.1 to 4.18.
+actor "Candidate" as C
+actor "Admin" as A
+actor "Professor or\nteam member" as T
+rectangle "Communication & AI assistants" {
+  usecase "Write by email, WhatsApp or SMS" as U1
+  usecase "Answer a discussion in the Inbox" as U2
+  usecase "Compose an email to candidates" as U3
+  usecase "Change the automatic emails" as U4
+  usecase "Teach the assistants (answers, facts, pages, FAQ)" as U5
+  usecase "Talk in the team chat" as U6
+  usecase "Ask Yasmine (figures, search, summaries)" as U7
+  usecase "Have Yasmine write and send a message" as U8
+  usecase "Change a setting by talking to Yasmine" as U9
+  usecase "Write a reminder with a timer" as U10
+  usecase "Be guided on a page by Yasmine" as U11
+  usecase "Read the mailbox and answer alone when sure" as U12
+  usecase "Send the reminders on time" as U13
+  usecase "Reach them by email, else WhatsApp, else SMS" as U14
+  usecase "Read a question and write from the facts" as U15
+}
+actor "Scheduler\n(by itself)" as S
+actor "Gemini\n(cloud model)" as G
+C --> U1
+A --> U2
+A --> U3
+A --> U4
+A --> U5
+A --> U6
+A --> U7
+A --> U8
+A --> U9
+A --> U10
+T --> U6
+T --> U11
+S --> U12
+S --> U13
+G --> U15
+U12 .> U15 : <<include>>
+U12 .> U14 : <<include>>
+@enduml

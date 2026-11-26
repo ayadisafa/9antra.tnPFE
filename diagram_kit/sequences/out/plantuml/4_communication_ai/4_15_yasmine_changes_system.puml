@@ -1,0 +1,54 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 4.15 - Yasmine changes the system
+' scenario: The admin asks Yasmine to change a setting, a reminder or the look ("mets le rappel de paiement à 48 heures"). She finds the setting the words name, changes it when the person may, says what it was and what it is now; "undo" puts it back.
+' covers: yasmine:system
+autonumber
+actor "Admin" as A
+boundary "Yasmine's window" as Y
+control "orchestrator" as O
+control "system_actions" as SA
+entity "SystemSettings" as S
+control "realtime" as RT
+
+A -> Y ++ : "mets le rappel de paiement à 48 heures"
+Y -> O ++ : dispatch_chat(): first_step: system_actions.wants() = "system"
+O -> SA ++ : answer(db, text)
+SA -> SA : find(text): the setting named (the longest match wins); may(user)
+SA -> S : current(db, item)
+SA -> S : change(db, item, value): what it was is written down
+SA -> RT : every open page changes at once
+return "before: 24 h, now: 48 h"
+return done
+Y --> A : what changed
+A -> Y : "annule"
+Y -> SA ++ : undo(db)
+SA -> S : the value before
+return put back
+deactivate Y
+@enduml

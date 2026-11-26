@@ -1,0 +1,68 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 1.5 - Monthly prices: the month coming, the month owed, the access paused
+' scenario: Prices are for one month. Before each month the candidate is asked whether they continue; a month started and not paid after its days of grace pauses their access (links, questions to the professor, course files) until they pay.
+' covers: page:/payments
+autonumber
+participant "Scheduler\n(reminders_tick)" as J
+control "monthly" as M
+entity "Registration" as R
+control "email_templates" as ET
+actor "Candidate" as C
+boundary "Payments page\n(monthly part)" as B
+actor "Admin" as A
+
+J -> M ++ : tick(db, today)
+M -> R : follow_rows(): everyone in a program of more than a month
+loop each registration
+  alt the next month starts within month_remind_days
+    M -> ET : values(registration, "month_due")
+    ET ->> C : "Do you continue with month N?" (yes / no)
+  else the month started
+    M -> R : charge(registration, N) at its price now
+    opt still not paid after month_grace_days
+      M -> R : paused(): access waits for the payment
+      M -> ET : values(registration, "month_paused")
+      ET ->> C : what to pay to continue
+    end
+  end
+end
+deactivate M
+C -> M ++ : yes or no (a reply "oui" / "non": reply_answer(text))
+M -> R : answer(registration, yes)
+alt yes
+  M -> R : month N owed when it starts
+else no
+  M -> R : they stop after this month (last_month_day)
+end
+return told
+A -> B : board(): months starting soon, owed, paused, to decide
+opt a month that started before monthly prices
+  A -> M : leave_free(registration, N) or charge(registration, N)
+end
+@enduml

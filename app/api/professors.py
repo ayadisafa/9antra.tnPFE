@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import Professor
 from app.models.professor_absence import ProfessorAbsence
-from app.services import absences, auth, professor_space, teach_requests
+from app.services import absences, auth, class_takes, professor_space, teach_requests
 from app.services.settings_service import get_settings, public_base_url
 from app.services.ui_words import t as _t
 from app.template_context import notification_context
@@ -153,6 +153,26 @@ def refuse_teaching(request_id: str, request: Request, note: str = Form(""), db:
         raise HTTPException(status_code=404, detail="Request not found")
     problem = teach_requests.refuse(db, row, by=_who(request), note=note)
     return _back("/professors#teach-requests", error=problem, notice=None if problem else _t("Refused; they were told."))
+
+
+@router.post("/take-requests/{request_id}/approve")
+def approve_taking_a_class(request_id: str, request: Request, db: Session = Depends(get_db)):
+    """A professor asked to take an open class: it becomes theirs (checked again), its candidates are told."""
+    row = db.get(class_takes.ClassTake, request_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="Request not found")
+    problem = class_takes.approve(db, row, by=_who(request))
+    return _back("/professors#take-requests", error=problem,
+                 notice=None if problem else _t("Approved: the class is theirs, its candidates are told."))
+
+
+@router.post("/take-requests/{request_id}/refuse")
+def refuse_taking_a_class(request_id: str, request: Request, note: str = Form(""), db: Session = Depends(get_db)):
+    row = db.get(class_takes.ClassTake, request_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="Request not found")
+    problem = class_takes.refuse(db, row, by=_who(request), note=note)
+    return _back("/professors#take-requests", error=problem, notice=None if problem else _t("Refused; they were told."))
 
 
 @router.post("/answers/{answer_id}/warn")

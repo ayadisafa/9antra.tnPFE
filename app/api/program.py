@@ -25,7 +25,7 @@ from app.models.classgroup import ClassGroup, ClassStatus
 from app.models.program import Program, ProgramLevel, WeeklyCurriculum
 from app.models.registration import PaymentStatus, Registration, RegistrationStatus
 from app.models.website import WebsiteItem
-from app.services import class_looks, email_assistant, level_bank, level_check, market, program_assistant, program_icons
+from app.services import class_looks, email_assistant, level_bank, level_check, market, program_assistant, program_icons, program_setup
 from app.services.class_views import class_summary
 from app.services.enrollment_service import teachers_of
 from app.services.schedule_utils import local_now
@@ -1130,6 +1130,28 @@ def programs_expertise(request: Request, db: Session = Depends(get_db)):
                                                "notice": request.query_params.get("notice"), "error": request.query_params.get("error")})
 
 
+@router.post("/{program_id}/level-check/write")
+def write_level_check_again(program_id: str, db: Session = Depends(get_db)):
+    """The level check's questions written again (a program its hand-written questions do not cover)."""
+    program = db.get(Program, program_id)
+    if program is None:
+        raise HTTPException(status_code=404, detail="Program not found")
+    program_setup.start_over(db, program, "level")
+    notice = __import__("app.services.ui_words", fromlist=["t"]).t("Its level check is being written: it shows here in a minute.")
+    return RedirectResponse(f"/programs/{program_id}?{urlencode({'notice': notice})}#level-agent", status_code=303)
+
+
+@router.post("/{program_id}/agent/learn")
+def program_agent_learns_again(program_id: str, db: Session = Depends(get_db)):
+    """The program's agent reads again what its subject covers, on the web."""
+    program = db.get(Program, program_id)
+    if program is None:
+        raise HTTPException(status_code=404, detail="Program not found")
+    program_setup.start_over(db, program, "agent")
+    notice = __import__("app.services.ui_words", fromlist=["t"]).t("Its agent is reading about the subject: it shows here in a minute.")
+    return RedirectResponse(f"/programs/{program_id}?{urlencode({'notice': notice})}#level-agent", status_code=303)
+
+
 @router.get("/{program_id}")
 def program_detail(program_id: str, request: Request):
     db = SessionLocal()
@@ -1157,6 +1179,7 @@ def program_detail(program_id: str, request: Request):
                 "reviews": __import__("app.services.program_feedback", fromlist=["of_program"]).of_program(db, program.id),
                 "market": market.analysis(db, program),
                 "reco": __import__("app.services.recommender", fromlist=["recommend"]).recommend(db, program),
+                "setup": program_setup.view(db, program),
                 "notice": request.query_params.get("notice"),
                 "error": request.query_params.get("error"),
             }

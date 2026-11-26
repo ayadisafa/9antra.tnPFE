@@ -1,0 +1,60 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 3.5 - Asked before: answered by itself with the professor's answer
+' scenario: Another candidate of the same program asks the very same question: the professor's earlier answer goes at once and the professor is told. A question that is only alike gives the professor a one-tap draft. A candidate of another program goes to their own professor; "that's not quite it" goes back to the professor.
+' covers: new:prof-learnt
+autonumber
+actor "Candidate\n(same program)" as C
+control "email_assistant" as EA
+control "course_questions" as CQ
+entity "ProfessorAnswer" as PA
+actor "Professor" as PR
+actor "Candidate\n(other program)" as O
+
+C -> EA ++ : the same question
+EA -> CQ ++ : answered_before(program_id, question_of(message), asked)
+CQ -> PA : learnt_answers(): one of its sure wordings, word for word once
+return the earlier answer
+EA ->> C : answered_before_text(entry, registration): the professor's answer
+EA -> CQ : given_again(entry, candidate, message, thread)
+CQ -> PA : counted, kept for the admin to read
+CQ ->> PR : told in the application
+deactivate EA
+opt the candidate replies "that's not quite it"
+  C -> EA ++ : the reply
+  EA -> CQ : follows_given_again(thread): yes
+  EA -> CQ : forward(): to the professor, as promised (diagram 3.4)
+  deactivate EA
+end
+O -> EA ++ : the same question, another program
+EA -> CQ : answered_before(program_id of their program): nothing
+EA -> CQ : forward() to their own professor
+deactivate EA
+PR -> CQ ++ : Messages: help_for(rows): alike(program_id, question): earlier answers in one tap
+CQ --> PR -- : the draft to send or change
+@enduml

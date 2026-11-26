@@ -391,6 +391,7 @@ def ensure_sqlite_compatibility():
             "active_days": "TEXT",
             "absence_decision": "VARCHAR DEFAULT 'nobody'",
             "professor_program_requests": "BOOLEAN DEFAULT 0",
+            "professor_take_classes": "VARCHAR DEFAULT 'now'",
             "professor_sees": "TEXT",
             "payment_reminder_after": "VARCHAR",
             "session_reminder_before": "VARCHAR",

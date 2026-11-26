@@ -41,7 +41,9 @@ def describe(db: Session, program) -> dict:
     files = db.query(ProgramFile).filter(ProgramFile.program_id == program.id).count()
     return {"key": key_of(program), "name": _t("{0} agent", program.name), "program": program, "icon": "bi-journal-code", "colour": "#7c3aed",
             "does": _t("Everything about {0}: what it teaches week by week, its price, hours, next session and professors, and what was learnt about it.", program.name),
-            "reads": [_t("Its weekly plan ({0} weeks)", weeks), _t("Its files ({0})", files), _t("What was learnt about it ({0})", learnt)],
+            "reads": [_t("Its weekly plan ({0} weeks)", weeks), _t("Its files ({0})", files), _t("What was learnt about it ({0})", learnt)]
+                     + ([_t("What its subject covers, read on the web")] if __import__("app.services.program_setup", fromlist=["notes_for_team"])
+                        .notes_for_team(db, program) else []),
             "weeks": weeks, "files": files, "learnt": learnt}
 
 
@@ -70,8 +72,9 @@ def _words(text: str) -> set[str]:
     return {token for token in knowledge_service.tokenize(text) if len(token) >= 3}
 
 
-def answer(db: Session, program, text: str, *, lang: str | None = None) -> dict | None:
-    """The program's agent's answer, or None when it has nothing sure to say (then another agent is asked)."""
+def answer(db: Session, program, text: str, *, lang: str | None = None, for_team: bool = False) -> dict | None:
+    """The program's agent's answer, or None when it has nothing sure to say (then another agent is asked). For the team
+    (`for_team`), it also says what it learnt about the subject on the web; never to a candidate."""
     from app.services import chatbot_sources, enrollment_service, howto, knowledge_service, social_content, ui_words
 
     spoken = lang if lang in ("en", "fr", "ar", "tn") else howto.language_of(text)
@@ -104,6 +107,12 @@ def answer(db: Session, program, text: str, *, lang: str | None = None) -> dict 
                 best, score = fact, shared
         if best is not None and score >= 2:
             lines.append(best.content.strip())
+        if not lines and for_team:
+            from app.services import program_setup
+
+            notes = program_setup.notes_for_team(db, program)
+            if notes and len(asked & _words(notes)) >= 2:
+                lines.append(_t("What {0} covers, as read on the web:", program.name) + "\n" + notes[:900])
         if not lines:
             return None
         return {"reply": "\n".join(lines), "links": [{"label": program.name, "url": f"/programs/{program.id}"}], "source": "record",

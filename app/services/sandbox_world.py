@@ -224,6 +224,8 @@ def build(db: Session) -> dict:
         "py_soon": _class(db, programs["python"], teachers["nour"], today + timedelta(days=7), time(9, 0), time(12, 0)),
         "dv_run": _class(db, programs["devops"], teachers["nour"], today - timedelta(days=40), time(14, 0), time(17, 0)),
         "mk_done": _class(db, programs["marketing"], teachers["sami"], today - timedelta(days=50), time(10, 0), time(13, 0)),
+        # Open, waiting for a professor, nobody in it yet: Nour (DevOps, free at those hours) can take it from My space.
+        "dv_open": _class(db, programs["devops"], None, today + timedelta(days=21), time(18, 0), time(21, 0)),
     }
     db.commit()
 

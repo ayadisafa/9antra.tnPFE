@@ -344,6 +344,38 @@
 <!-- ============ What the market asks ============ -->
 {% import "_recommendations.html" as recommendations %}
 {{ recommendations.card(reco, program) }}
+{% if setup %}
+<section class="ui-card mb-3" id="level-agent">
+  <div class="ui-card-head"><div><div class="ui-card-title"><i class="bi bi-compass"></i>Its level check and its agent</div>
+    <div class="ui-card-sub">Made by themselves when the program is added.</div></div></div>
+  <div class="la-grid">
+    <div class="la-part">
+      <div class="la-head"><i class="bi bi-ui-checks"></i><b>Level check</b>
+        {% if setup.level.questions %}<span class="ui-chip {{ 'brand' if setup.level.state == 'bank' else 'info' }}">{{ setup.level.questions | length }}</span>{% endif %}</div>
+      {% if setup.level.state == 'bank' %}<p>Its check questions are written by hand for its subject: <b data-no-i18n>{{ setup.level.subject }}</b>.</p>
+      {% elif setup.level.state == 'ready' %}<p>Written by the assistant for this program, and kept only when a second reading found each right answer.</p>
+      {% elif setup.level.state == 'failed' %}<p>No question passed the check yet. Meanwhile its level check asks the candidate's experience, goal and topics.</p>
+      {% else %}<p>Being written. Meanwhile its level check asks the candidate's experience, goal and topics.</p>{% endif %}
+      {% if setup.level.questions %}<details class="la-more"><summary>See the questions</summary><ol>
+        {% for item in setup.level.questions %}<li><span data-no-i18n>{{ item.question }}</span> <span class="la-right" data-no-i18n>→ {{ item.options[0] }}</span></li>{% endfor %}
+      </ol></details>{% endif %}
+      {% if setup.level.state != 'bank' %}<form method="post" action="/programs/{{ program.id }}/level-check/write" class="m-0 mt-2"><button class="ui-btn sm"><i class="bi bi-arrow-repeat"></i>Write them again</button></form>{% endif %}
+    </div>
+    <div class="la-part">
+      <div class="la-head"><i class="bi bi-robot"></i><b>Its agent</b></div>
+      {% if setup.agent.state == 'ready' %}<p>It knows the program's plan, files and everything learnt about it, and it read on the web what its subject covers, its tools and the work it leads to. That reading is for the team: candidates are answered from your records only.</p>
+      {% if setup.agent.sources %}<ul class="la-sources">{% for source in setup.agent.sources %}<li><a href="{{ source.url }}" target="_blank" rel="noopener" class="ui-link" data-no-i18n>{{ source.title or source.site }}</a></li>{% endfor %}</ul>{% endif %}
+      {% elif setup.agent.state == 'failed' %}<p>It knows the program's plan, files and everything learnt about it; the web could not be read this time.</p>
+      {% else %}<p>It knows the program's plan, files and everything learnt about it, and is reading about its subject on the web.</p>{% endif %}
+      <form method="post" action="/programs/{{ program.id }}/agent/learn" class="m-0 mt-2"><button class="ui-btn sm"><i class="bi bi-arrow-repeat"></i>Learn again</button></form>
+    </div>
+  </div>
+  <style>.la-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:12px; }
+         .la-part { padding:12px; border-radius:14px; background:var(--surface-2, #f8f7fc); font-size:.86rem; }
+         .la-head { display:flex; gap:8px; align-items:center; margin-bottom:6px; } .la-part p { margin:0 0 6px; color:var(--muted); }
+         .la-right { color:#15803d; } .la-sources { margin:0; padding-left:18px; } .la-more ol { padding-left:18px; margin:6px 0 0; }</style>
+</section>
+{% endif %}
 <section class="pd-market" id="market">
   <div class="d-flex justify-content-between align-items-end gap-3 flex-wrap">
     <div>

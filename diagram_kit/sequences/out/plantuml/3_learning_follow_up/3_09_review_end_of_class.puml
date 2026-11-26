@@ -1,0 +1,67 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 3.9 - The review when a class finishes
+' scenario: When a class finishes, each candidate is asked what they thought, with five stars to tap (WhatsApp first when it sends by itself). A happy candidate is invited to leave a public review; one who is not is thanked privately and the team contacts them. A reply by email is read as an opinion or as a question.
+' covers: auto:reviews
+autonumber
+control "enrollment_service" as ES
+control "program_feedback" as PF
+entity "CandidateFeedback" as E
+participant "Scheduler\n(every 10 minutes)" as J
+actor "Candidate" as C
+boundary "Their review page\n/opinion/{token}" as P
+actor "Admin" as A
+
+ES -> PF : the class is COMPLETED: queue_class(class, registrations)
+PF -> E : review_row() for each candidate, waiting
+J -> PF ++ : send_due(db)
+PF -> PF : first_way(): WhatsApp first, else email; asked_by_qr(row): not twice
+PF ->> C : ask(registration): star_links(row): five stars, each a link
+deactivate PF
+alt taps a star
+  C -> P ++ : by_token(token) with that rating
+  P -> PF ++ : change(row): the stars, then a few words, then their professor
+  PF -> E : answer(row)
+  alt is_low(row): 1 to 3 stars
+    PF ->> A : notification: contact them
+    A -> PF : contacted(row, by)
+  else happy
+    PF --> C : google_reviews(): where to leave a public review
+  end
+  return done
+  deactivate P
+else replies by email
+  C -> PF ++ : from_reply(registration_id, body, message_id)
+  PF -> PF : reading_of(text): opinion, question or both
+  opt a question read as an opinion
+    PF -> PF : withdraw(message, row): the request waits again
+  end
+  deactivate PF
+end
+A -> PF : Feedback: overview(), of_program(), of_professor(name)
+@enduml

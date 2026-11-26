@@ -1,0 +1,64 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 4.10 - The team chat with professors and members
+' scenario: The admin writes to a professor or a team member in the application, by email or WhatsApp; their answer comes back into the same conversation whatever way they use. The assistant prepares an answer to what they ask, sent alone only when the admin allowed it and it is a taught answer, matched surely.
+' covers: page:/inbox/team
+autonumber
+actor "Admin" as A
+boundary "Team chat\n/inbox/team" as P
+control "team_messages" as TM
+entity "TeamMessage" as E
+participant "Email, WhatsApp" as W
+actor "Professor\nor member" as PR
+
+A -> P ++ : person, words, ways (application, email, WhatsApp)
+P -> TM ++ : team_send(): send(key, text, channels, author)
+TM -> E : TeamMessage (out)
+alt the application
+  TM ->> PR : in their Messages (and on their phone: phone_push)
+else email or WhatsApp
+  TM -> W : _email(found, text) / WhatsApp (inside the 24 hours window, else "To send on WhatsApp")
+  W ->> PR : the message
+end
+return done
+deactivate P
+alt answers in the application
+  PR -> TM ++ : my_messages_write() / member_write(user, text)
+else answers by email or WhatsApp
+  PR -> W : the answer
+  W -> TM : from_email() / from_whatsapp(): receive(key, text, channel)
+end
+TM -> E : TeamMessage (in), in the same conversation
+TM -> TM : absence_messages.on_message() for a professor (diagram 2.6)
+TM -> TM : suggest(text): a taught answer?
+opt answers_alone(db) and a sure taught answer
+  TM ->> PR : send(): the assistant's answer
+end
+TM ->> A : notification "X wrote to you"
+deactivate TM
+@enduml

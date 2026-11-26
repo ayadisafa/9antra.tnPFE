@@ -123,6 +123,9 @@ class SystemSettings(Base):
     absence_decision = Column(String, nullable=True, default="nobody")
     # Professors may ask to teach a program (the admin approves each request); off: only the admin adds what they teach.
     professor_program_requests = Column(Boolean, nullable=True, default=False)
+    # Professors may take an open class from their space (services/class_takes.py): now (the admin is told) |
+    # approve (the admin approves each one) | off (only the admin gives the classes).
+    professor_take_classes = Column(String, nullable=True, default="now")
     # What every professor sees about the candidates of their classes (a JSON list of parts; empty: the default parts).
     # One professor can have their own choice (professors.sees). services/professor_sees.py.
     professor_sees = Column(Text, nullable=True)

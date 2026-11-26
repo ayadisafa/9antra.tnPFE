@@ -1,0 +1,26 @@
+@startuml
+!include ../_style.iuml
+title Settings change at once on every page and device
+' scenario: The admin changes how the application behaves (the centre, classes, the assistant, monthly payments, the design...). The change is saved and every open page, on every device, changes at once through the live stream.
+' covers: page:/settings
+autonumber
+actor "Admin" as A
+boundary "Settings\n/settings" as S
+control "settings_service" as SS
+entity "SystemSettings" as E
+control "realtime" as RT
+boundary "Every open page\n(any device)" as P
+actor "Others" as O
+
+O -> RT ++ : GET /events/stream: event_stream(request)
+deactivate RT
+A -> S ++ : e.g. the design colour, or monthly payments: save_appearance() / save_monthly()
+S -> SS : get_settings(db)
+S -> E : the new values; commit
+E ->> RT : install_session_hooks(): publish_change() on commit
+RT ->> P : the change topic
+P -> P : reloads the part that changed
+P --> O : the new colour, the new rule
+S --> A -- : saved
+note over A, O : secrets (WhatsApp, SMS phone, Facebook, LinkedIn keys) go to the .env file, never in the database
+@enduml

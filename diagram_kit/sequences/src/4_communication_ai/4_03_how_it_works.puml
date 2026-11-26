@@ -1,0 +1,31 @@
+@startuml
+!include ../_style.iuml
+title How things work, answered when asked
+' scenario: A message that asks only how registering, paying, the placement in a class or the course work goes is answered from the centre's own rules and settings, without the cloud reader, with where this candidate stands. Anything else it asks waits for the reader or the admin.
+' covers: new:how-it-works
+autonumber
+actor "Candidate" as C
+control "email_assistant" as EA
+control "how_it_works" as HW
+entity "SystemSettings" as S
+entity "Registration,\nClassGroup" as R
+control "cloud_reply" as CR
+actor "Admin" as A
+
+C -> EA ++ : "Comment ça marche l'inscription et le paiement ?"
+EA -> HW ++ : how_answer(): answer(db, text, lang)
+HW -> HW : topics(text): registration, payment, placement, course (not refund, cancel, complaint, a problem)
+HW -> S : paragraphs(found, lang): form link, RIB, month_remind_days, month_grace_days, gap_days, auto_create
+HW -> R : personal(candidate, found): their payment, their class, its days and hours ("Pour vous :")
+HW -> HW : left_over(text, found): what these topics do not answer
+return text, topics, left
+alt nothing left over
+  EA ->> C : the answer (method "how"), in their language
+else something else is asked (a trainer's name, a refund...)
+  EA -> CR : read(): the rest (diagram 4.4)
+  opt still not whole
+    EA ->> A : the Inbox, with the draft and what is missing
+  end
+end
+deactivate EA
+@enduml

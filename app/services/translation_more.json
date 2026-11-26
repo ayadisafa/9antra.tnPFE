@@ -623,9 +623,9 @@
 "24 heures après l'inscription, pour tout ce qui est dû.",
 "24 ساعة بعد التسجيل، لكل المستحقات."
 ],
-"3 programs, 3 professors, a team member, 5 classes (running, online in a few minutes, starting in 7 days, in its second month, ended yesterday) and their candidates.": [
-"3 formations, 3 formateurs, un membre de l'équipe, 5 classes (en cours, en ligne dans quelques minutes, qui commence dans 7 jours, dans son deuxième mois, terminée hier) et leurs candidats.",
-"3 برامج و3 مكوّنين وعضو في الفريق و5 أقسام (جارٍ، وعن بعد بعد دقائق، ويبدأ بعد 7 أيام، وفي شهره الثاني، وانتهى أمس) ومترشحوها."
+"3 programs, 3 professors, a team member, 6 classes (running, online in a few minutes, starting in 7 days, in its second month, ended yesterday, waiting for a professor) and their candidates.": [
+"3 formations, 3 formateurs, un membre de l'équipe, 6 classes (en cours, en ligne dans quelques minutes, qui commence dans 7 jours, dans son deuxième mois, terminée hier, en attente d'un formateur) et leurs candidats.",
+"3 برامج و3 مكوّنين وعضو في الفريق و6 أقسام (جارٍ، وعن بعد بعد دقائق، ويبدأ بعد 7 أيام، وفي شهره الثاني، وانتهى أمس، وينتظر مكوّنا) ومترشحوها."
 ],
 "3 · They get a seat": [
 "3 · Il obtient une place",
@@ -702,6 +702,10 @@
 "9antra.tn, this week of the course": [
 "9antra.tn, cette semaine de la formation",
 "9antra.tn، هذا الأسبوع من البرنامج"
+],
+": its level check and its agent are ready": [
+" : son test de niveau et son agent sont prêts",
+": اختبار مستواه ووكيله جاهزان"
 ],
 "; a better one is looked for later.": [
 "; une meilleure est cherchée plus tard.",
@@ -2655,6 +2659,14 @@
 "Une application.",
 "تطبيق."
 ],
+"An available professor can take, from their space, an open class of their programs that fits their hours.": [
+"Un formateur disponible peut prendre, depuis son espace, une classe ouverte de ses formations qui convient à ses horaires.",
+"يمكن للمكوّن المتاح أن يأخذ، من فضائه، قسما مفتوحا من برامجه يناسب مواعيده."
+],
+"An available professor sees, in their space, the open classes of their programs that wait for a professor and fit their hours.": [
+"Un formateur disponible voit, dans son espace, les classes ouvertes de ses formations qui attendent un formateur et conviennent à ses horaires.",
+"يرى المكوّن المتاح، في فضائه، الأقسام المفتوحة من برامجه التي تنتظر مكوّنا وتناسب مواعيده."
+],
 "An email arrives": [
 "Un email arrive",
 "يصل بريد"
@@ -3075,6 +3087,10 @@
 "Modèle de message approuvé",
 "نموذج رسالة معتمد"
 ],
+"Approved: the class is theirs, its candidates are told.": [
+"Approuvé : la classe est à lui, ses candidats sont prévenus.",
+"تمت الموافقة: القسم له الآن، وأُعلم مترشحوه."
+],
 "Approved; they were told.": [
 "Approuvée ; il est prévenu.",
 "تمت الموافقة؛ أُعلم بذلك."
@@ -3291,6 +3307,14 @@
 "Demandez à être absent un jour ou une période. Quand un collègue qui l'enseigne est libre pour chacune de vos séances, c'est accepté tout de suite et on lui demande de vous remplacer ; sinon l'administrateur vous répond ici, par email et dans vos messages. Vous pouvez aussi simplement l'écrire au centre (email, WhatsApp, SMS ou Messages) : les jours sont lus dans vos mots et l'administrateur répond.",
 "اطلب الغياب ليوم أو لفترة. إذا كان زميل يدرّس المادة متاحا لكل حصصك، يُقبل الطلب فورا ويُطلب منه تعويضك؛ وإلا يجيبك المدير هنا وبالبريد وفي رسائلك. يمكنك أيضا أن تكتبه ببساطة للمركز (بريد، واتساب، رسالة قصيرة أو الرسائل): تُقرأ الأيام من كلماتك ويجيبك المدير."
 ],
+"Ask to take an open class": [
+"Demandes pour prendre une classe ouverte",
+"طلبات أخذ قسم مفتوح"
+],
+"Ask to take it": [
+"Demander à la prendre",
+"اطلب أخذه"
+],
 "Ask to teach a program": [
 "Demander à enseigner une formation",
 "طلب تدريس برنامج"
@@ -3378,6 +3402,10 @@
 "Asked: they get a link to give their review.": [
 "Sollicité : il reçoit un lien pour donner son avis.",
 "سُئل: يستلم رابطا لإبداء رأيه."
+],
+"Asked: waiting for the admin": [
+"Demandé : en attente de l'administrateur",
+"تم الطلب: بانتظار المدير"
 ],
 "Asks": [
 "Demande",
@@ -3798,6 +3826,10 @@
 "Being written now": [
 "En cours d'écriture",
 "قيد الكتابة"
+],
+"Being written. Meanwhile its level check asks the candidate's experience, goal and topics.": [
+"En cours d'écriture. En attendant, son test de niveau demande l'expérience, l'objectif et les thèmes du candidat.",
+"قيد الكتابة. وفي الأثناء يسأل اختبار المستوى المترشح عن خبرته وهدفه والمواضيع."
 ],
 "Below the text": [
 "Sous le texte",
@@ -9511,6 +9543,10 @@
 "À quelle fréquence partent les questions",
 "كم مرة تُرسل الأسئلة"
 ],
+"How professors take an open class": [
+"Comment les formateurs prennent une classe ouverte",
+"كيف يأخذ المكوّنون قسما مفتوحا"
+],
 "How search engines read a page: structure, speed, keywords, links. Practice: audit a site and improve three pages.": [
 "Comment les moteurs de recherche lisent une page : structure, vitesse, mots-clés, liens. Pratique : auditer un site et améliorer trois pages.",
 "كيف تقرأ محركات البحث الصفحة: البنية، السرعة، الكلمات المفتاحية، الروابط. تطبيق: تدقيق موقع وتحسين ثلاث صفحات."
@@ -10267,6 +10303,18 @@
 "Il sert à chaque séance. Vos candidats en ligne ne le voient jamais : chacun reçoit son propre lien, qui l'ouvre autour des horaires de la séance et note son arrivée.",
 "يُستعمل في كل حصة. لا يراه مترشحوك عن بعد أبدا: كل واحد يتلقى رابطه الخاص، الذي يفتحه حول مواعيد الحصة ويسجّل وقت وصوله."
 ],
+"It knows the program's plan, files and everything learnt about it, and is reading about its subject on the web.": [
+"Il connaît le plan de la formation, ses fichiers et tout ce qui a été appris sur elle, et lit sur le web à propos de son sujet.",
+"يعرف خطة البرنامج وملفاته وكل ما تُعلّم عنه، ويقرأ عن موضوعه على الويب."
+],
+"It knows the program's plan, files and everything learnt about it, and it read on the web what its subject covers, its tools and the work it leads to. That reading is for the team: candidates are answered from your records only.": [
+"Il connaît le plan de la formation, ses fichiers et tout ce qui a été appris sur elle, et il a lu sur le web ce que couvre son sujet, ses outils et les métiers auxquels elle mène. Cette lecture est pour l'équipe : les réponses aux candidats viennent seulement de vos données.",
+"يعرف خطة البرنامج وملفاته وكل ما تُعلّم عنه، وقرأ على الويب ما يغطيه موضوعه وأدواته والمهن التي يؤدي إليها. هذه القراءة للفريق: أجوبة المترشحين تأتي من سجلاتك فقط."
+],
+"It knows the program's plan, files and everything learnt about it; the web could not be read this time.": [
+"Il connaît le plan de la formation, ses fichiers et tout ce qui a été appris sur elle ; le web n'a pas pu être lu cette fois.",
+"يعرف خطة البرنامج وملفاته وكل ما تُعلّم عنه؛ وتعذّرت قراءة الويب هذه المرة."
+],
 "It leaves this list; it stays in the discussion": [
 "Il quitte cette liste ; il reste dans la discussion",
 "تخرج من هذه القائمة؛ وتبقى في المحادثة"
@@ -10415,17 +10463,37 @@
 "Son adresse",
 "عنوانه"
 ],
+"Its agent": [
+"Son agent",
+"وكيله"
+],
 "Its agent acts": [
 "Son agent agit",
 "يتصرف وكيله"
+],
+"Its agent is reading about the subject: it shows here in a minute.": [
+"Son agent lit sur le sujet : cela s'affiche ici dans une minute.",
+"وكيله يقرأ عن الموضوع: يظهر ذلك هنا خلال دقيقة."
 ],
 "Its answers can be read": [
 "Ses réponses peuvent être lues",
 "يمكن قراءة إجاباتها"
 ],
+"Its candidates are told who teaches them.": [
+"Ses candidats sont prévenus de qui les accompagne.",
+"يُعلَم مترشحوه بمن يدرّسهم."
+],
 "Its changes": [
 "Ses changements",
 "تغييراته"
+],
+"Its check questions are written by hand for its subject": [
+"Ses questions de contrôle sont écrites à la main pour son sujet",
+"أسئلة التحقق فيه مكتوبة يدويا لموضوعه"
+],
+"Its check questions are written by hand for its subject:": [
+"Ses questions de contrôle sont écrites à la main pour son sujet :",
+"أسئلة التحقق فيه مكتوبة يدويا لموضوعه:"
 ],
 "Its classes": [
 "Ses classes",
@@ -10458,6 +10526,38 @@
 "Its level check": [
 "Son test de niveau",
 "اختبار مستواه"
+],
+"Its level check and its agent": [
+"Son test de niveau et son agent",
+"اختبار مستواه ووكيله"
+],
+"Its level check asks experience, goal and topics only, until checked questions are written. Its agent knows the program's records; the web could not be read.": [
+"Son test de niveau demande seulement l'expérience, l'objectif et les thèmes, en attendant des questions vérifiées. Son agent connaît les données de la formation ; le web n'a pas pu être lu.",
+"يسأل اختبار مستواه عن الخبرة والهدف والمواضيع فقط، إلى أن تُكتب أسئلة متحقق منها. يعرف وكيله سجلات البرنامج؛ وتعذّرت قراءة الويب."
+],
+"Its level check asks experience, goal and topics only, until checked questions are written. Its agent learnt about the subject from the web.": [
+"Son test de niveau demande seulement l'expérience, l'objectif et les thèmes, en attendant des questions vérifiées. Son agent a appris sur le sujet grâce au web.",
+"يسأل اختبار مستواه عن الخبرة والهدف والمواضيع فقط، إلى أن تُكتب أسئلة متحقق منها. تعلّم وكيله عن الموضوع من الويب."
+],
+"Its level check has {0} questions, written and checked. Its agent knows the program's records; the web could not be read.": [
+"Son test de niveau a {0} questions, écrites et vérifiées. Son agent connaît les données de la formation ; le web n'a pas pu être lu.",
+"في اختبار مستواه {0} أسئلة، مكتوبة ومتحقق منها. يعرف وكيله سجلات البرنامج؛ وتعذّرت قراءة الويب."
+],
+"Its level check has {0} questions, written and checked. Its agent learnt about the subject from the web.": [
+"Son test de niveau a {0} questions, écrites et vérifiées. Son agent a appris sur le sujet grâce au web.",
+"في اختبار مستواه {0} أسئلة، مكتوبة ومتحقق منها. تعلّم وكيله عن الموضوع من الويب."
+],
+"Its level check is being written: it shows here in a minute.": [
+"Son test de niveau est en cours d'écriture : il s'affiche ici dans une minute.",
+"اختبار مستواه قيد الكتابة: يظهر هنا خلال دقيقة."
+],
+"Its level check uses the questions written by hand for its subject. Its agent knows the program's records; the web could not be read.": [
+"Son test de niveau utilise les questions écrites à la main pour son sujet. Son agent connaît les données de la formation ; le web n'a pas pu être lu.",
+"يستعمل اختبار مستواه الأسئلة المكتوبة يدويا لموضوعه. يعرف وكيله سجلات البرنامج؛ وتعذّرت قراءة الويب."
+],
+"Its level check uses the questions written by hand for its subject. Its agent learnt about the subject from the web.": [
+"Son test de niveau utilise les questions écrites à la main pour son sujet. Son agent a appris sur le sujet grâce au web.",
+"يستعمل اختبار مستواه الأسئلة المكتوبة يدويا لموضوعه. تعلّم وكيله عن الموضوع من الويب."
 ],
 "Its link": [
 "Son lien",
@@ -10967,6 +11067,10 @@
 "Dernières offres",
 "آخر العروض"
 ],
+"Learn again": [
+"Apprendre de nouveau",
+"تعلّم من جديد"
+],
 "Learn from a link or a text": [
 "Apprendre d'un lien ou d'un texte",
 "التعلّم من رابط أو نص"
@@ -11378,6 +11482,10 @@
 "Made by the assistant": [
 "Faites par l'assistant",
 "من المساعد"
+],
+"Made by themselves when the program is added.": [
+"Faits d'eux-mêmes quand la formation est ajoutée.",
+"يُعدّان من تلقاء نفسيهما عند إضافة البرنامج."
 ],
 "Made from your records: the figures, what former candidates said in public, what you did about feedback, the next sessions. Download the picture, copy the text and post it on your networks.": [
 "Faites à partir de vos données : les chiffres, ce que d'anciens candidats ont dit en public, ce que vous avez fait des avis, les prochaines sessions. Téléchargez l'image, copiez le texte et publiez-la sur vos réseaux.",
@@ -11866,6 +11974,10 @@
 "Mon": [
 "Lun",
 "إثن"
+],
+"Mon espace": [
+"Mon espace",
+"فضائي"
 ],
 "Mon profil": [
 "Mon profil",
@@ -13003,6 +13115,10 @@
 "Aucune question des candidats pour l'instant",
 "لا توجد أسئلة من المترشحين بعد"
 ],
+"No question passed the check yet. Meanwhile its level check asks the candidate's experience, goal and topics.": [
+"Aucune question n'a encore passé la vérification. En attendant, son test de niveau demande l'expérience, l'objectif et les thèmes du candidat.",
+"لم يجتز أي سؤال التحقق بعد. وفي الأثناء يسأل اختبار المستوى المترشح عن خبرته وهدفه والمواضيع."
+],
 "No question yet": [
 "Pas encore de question",
 "لا يوجد سؤال بعد"
@@ -13226,6 +13342,10 @@
 "No weekly questions yet.": [
 "Pas encore de questions de la semaine.",
 "لا أسئلة أسبوعية بعد."
+],
+"No: only I give the classes": [
+"Non : je suis seul(e) à donner les classes",
+"لا: أنا وحدي أعطي الأقسام"
 ],
 "Nobody": [
 "Personne",
@@ -14671,6 +14791,10 @@
 "Seul l'admin décide si ce fichier fait partie du cours.",
 "المسؤول وحده يقرّر إن كان هذا الملف جزءا من الدرس."
 ],
+"Only the admin gives the classes: write to them in Messages.": [
+"Seul l'administrateur donne les classes : écrivez-lui dans Messages.",
+"المدير وحده يعطي الأقسام: اكتب له في الرسائل."
+],
 "Only the admin opens the test copy.": [
 "Seul l'administrateur ouvre la copie de test.",
 "المدير وحده يفتح نسخة التجربة."
@@ -14866,6 +14990,10 @@
 "Open assistant": [
 "Ouvrir l'assistant",
 "فتح المساعد"
+],
+"Open classes you can take": [
+"Classes ouvertes que vous pouvez prendre",
+"أقسام مفتوحة يمكنك أخذها"
 ],
 "Open each part in one click": [
 "Ouvrir chaque partie en un clic",
@@ -16242,6 +16370,14 @@
 "Professors may not ask": [
 "Les formateurs ne peuvent pas demander",
 "لا يمكن للمكوّنين الطلب"
+],
+"Professors may not take a class": [
+"Les formateurs ne peuvent pas prendre de classe",
+"لا يمكن للمكوّنين أخذ قسم"
+],
+"Professors may take an open class.": [
+"Les formateurs peuvent prendre une classe ouverte.",
+"يمكن للمكوّنين أخذ قسم مفتوح."
 ],
 "Professors page": [
 "page Formateurs",
@@ -18571,6 +18707,10 @@
 "Voir la feuille de présence",
 "عرض ورقة الحضور"
 ],
+"See the questions": [
+"Voir les questions",
+"شاهد الأسئلة"
+],
 "See the way a question goes": [
 "Voir le chemin d'une question",
 "رؤية مسار السؤال"
@@ -19030,6 +19170,10 @@
 "Sent once to a candidate who pays for a program while they follow another class: one program at a time, so they start the new one in a class some days after their class ends (Settings, Classes), and are asked whether that suits them. Their answer arrives in the Inbox. When they are in the first month of the program they follow, it also links to a calendar where they choose the month the new one starts.": [
 "Envoyé une fois à un candidat qui paie une formation alors qu'il suit déjà une classe : une formation à la fois, il commence donc la nouvelle dans une classe quelques jours après la fin de la sienne (Paramètres, Classes), et on lui demande si cela lui convient. Sa réponse arrive dans la boîte de réception. Quand il est dans le premier mois de la formation qu'il suit, l'email mène aussi à un calendrier où il choisit le mois où commence la nouvelle.",
 "يُرسل مرة واحدة إلى مترشح يدفع ثمن برنامج وهو يتابع قسما آخر: برنامج واحد في كل مرة، فيبدأ الجديد في قسم بعد بضعة أيام من نهاية قسمه (الإعدادات، الأقسام)، ويُسأل إن كان ذلك يناسبه. تصل إجابته إلى البريد الوارد. وإن كان في الشهر الأول من البرنامج الذي يتابعه، يقوده البريد أيضا إلى رزنامة يختار فيها الشهر الذي يبدأ فيه الجديد."
+],
+"Sent once to a candidate who pays for a program while they follow another class: one program at a time, so they start the new one in a class some days after their class ends (Settings, Classes), and are asked whether that suits them. Their answer arrives in the Inbox. When they are in the first month of the program they follow, it also links to a calendar where they choose the month the new one starts. When the hours of the two programs clash, it says so, with both schedules.": [
+"Envoyé une fois à un candidat qui paie une formation alors qu'il suit déjà une classe : une formation à la fois, il commence donc la nouvelle dans une classe quelques jours après la fin de la sienne (Paramètres, Classes), et on lui demande si cela lui convient. Sa réponse arrive dans la boîte de réception. Quand il est dans le premier mois de la formation qu'il suit, l'email mène aussi à un calendrier où il choisit le mois où commence la nouvelle. Quand les horaires des deux formations se chevauchent, il le dit, avec les deux horaires.",
+"يُرسل مرة واحدة إلى مترشح يدفع ثمن برنامج وهو يتابع قسما آخر: برنامج واحد في كل مرة، فيبدأ الجديد في قسم بعد بضعة أيام من نهاية قسمه (الإعدادات، الأقسام)، ويُسأل إن كان ذلك يناسبه. تصل إجابته إلى البريد الوارد. وإن كان في الشهر الأول من البرنامج الذي يتابعه، يقوده البريد أيضا إلى رزنامة يختار فيها الشهر الذي يبدأ فيه الجديد. وإذا تداخلت مواعيد البرنامجين، يذكر ذلك صراحة مع مواعيد كل منهما."
 ],
 "Sent once when a month of the program is still not paid some days after it started (Settings › Classes › Monthly payments): their session links and their professor's follow-up wait for the payment.": [
 "Envoyé une fois quand un mois de la formation n'est toujours pas payé quelques jours après son début (Paramètres › Classes › Paiements mensuels) : leurs liens de séance et le suivi de leur professeur attendent le paiement.",
@@ -20430,6 +20574,10 @@
 "Take the icon from Facebook now": [
 "Prendre l'icône de Facebook maintenant",
 "خذ الأيقونة من Facebook الآن"
+],
+"Take this class": [
+"Prendre cette classe",
+"خذ هذا القسم"
 ],
 "Take you there": [
 "Vous emmener",
@@ -23891,6 +24039,14 @@
 "Il n'y avait rien à déconnecter.",
 "لم يكن هناك ما يُسجَّل الخروج منه."
 ],
+"These classes wait for a professor: you teach their program and you are free at their hours. Ask to take one: the admin answers you.": [
+"Ces classes attendent un formateur : vous enseignez leur formation et vous êtes libre à leurs horaires. Demandez à en prendre une : l'administrateur vous répond.",
+"هذه الأقسام تنتظر مكوّنا: أنت تدرّس برنامجها ومتاح في مواعيدها. اطلب أخذ واحد منها: يجيبك المدير."
+],
+"These classes wait for a professor: you teach their program and you are free at their hours. Take one: it is yours at once, and its candidates are told.": [
+"Ces classes attendent un formateur : vous enseignez leur formation et vous êtes libre à leurs horaires. Prenez-en une : elle est à vous tout de suite, et ses candidats sont prévenus.",
+"هذه الأقسام تنتظر مكوّنا: أنت تدرّس برنامجها ومتاح في مواعيدها. خذ واحدا: يصبح لك فورا، ويُعلَم مترشحوه."
+],
 "These files are too large for the server.": [
 "Ces fichiers sont trop lourds pour le serveur.",
 "هذه الملفات كبيرة جدا على الخادم."
@@ -23970,6 +24126,10 @@
 "They ask from their space, or you note it: Professors › “Note an absence” (first and last day, the hours if not whole days, the reason).": [
 "Il la demande depuis son espace, ou vous la notez : Formateurs › « Noter une absence » (premier et dernier jour, les heures si ce ne sont pas des journées entières, la raison).",
 "يطلبه من فضائه، أو تسجّله أنت: المكوّنون › «تسجيل غياب» (أول يوم وآخر يوم، والساعات إن لم تكن أياما كاملة، والسبب)."
+],
+"They ask; I approve each one": [
+"Ils demandent ; j'approuve chaque demande",
+"يطلبون، وأوافق على كل طلب"
 ],
 "They cannot open a class until someone teaches them.": [
 "Elles ne peuvent pas ouvrir de classe tant que personne ne les enseigne.",
@@ -24071,6 +24231,14 @@
 "Il s'est arrêté après",
 "توقف بعد"
 ],
+"They take it at once": [
+"Ils la prennent tout de suite",
+"يأخذونه فورا"
+],
+"They take it at once; I am told": [
+"Ils la prennent tout de suite ; je suis prévenu(e)",
+"يأخذونه فورا، وأُعلَم بذلك"
+],
 "They talk about": [
 "Ils parlent de",
 "يتحدثون عن"
@@ -24163,6 +24331,10 @@
 "Cette classe",
 "هذا القسم"
 ],
+"This class can no longer be theirs: it has a professor, or they are no longer free at its hours.": [
+"Cette classe ne peut plus être la sienne : elle a un formateur, ou il n'est plus libre à ses horaires.",
+"لم يعد ممكنا أن يكون هذا القسم له: صار له مكوّن، أو لم يعد متاحا في مواعيده."
+],
 "This class has no session yet": [
 "Cette classe n'a pas encore de séance",
 "هذا القسم ليس له حصة بعد"
@@ -24174,6 +24346,10 @@
 "This class is fully on site: no meeting link is needed.": [
 "Cette classe est entièrement sur place : aucun lien de réunion n'est nécessaire.",
 "هذا القسم حضوري بالكامل: لا حاجة إلى رابط اجتماع."
+],
+"This class is no longer open to you: it has a professor, or its hours no longer suit you.": [
+"Cette classe ne vous est plus ouverte : elle a un formateur, ou ses horaires ne vous conviennent plus.",
+"هذا القسم لم يعد متاحا لك: صار له مكوّن، أو لم تعد مواعيده تناسبك."
 ],
 "This class runs into": [
 "Cette classe dure",
@@ -26247,6 +26423,10 @@
 "Ce qu'elle raconte",
 "ماذا يروي"
 ],
+"What its subject covers, read on the web": [
+"Ce que couvre son sujet, lu sur le web",
+"ما يغطيه موضوعه، مقروءا على الويب"
+],
 "What kind of reminder": [
 "Quel genre de rappel",
 "أي نوع من التذكير"
@@ -26798,6 +26978,10 @@
 "What your website says, kept here": [
 "Ce que dit votre site, gardé ici",
 "ما يقوله موقعك، محفوظ هنا"
+],
+"What {0} covers, as read on the web:": [
+"Ce que couvre {0}, d'après le web :",
+"ما يغطيه {0}، كما قُرئ على الويب:"
 ],
 "What “evaluate” should cover for you, then a speech-to-text tool on this computer.": [
 "Ce que « évaluer » doit couvrir pour vous, puis un outil de transcription sur cet ordinateur.",
@@ -28015,6 +28199,10 @@
 "Lui écrire un nouvel email",
 "كتابة بريد جديد إليه"
 ],
+"Write them again": [
+"Les écrire de nouveau",
+"أعد كتابتها"
+],
 "Write to": [
 "Écrire à",
 "الكتابة إلى"
@@ -28122,6 +28310,10 @@
 "Written by hand": [
 "Écrit à la main",
 "مكتوب يدويا"
+],
+"Written by the assistant for this program, and kept only when a second reading found each right answer.": [
+"Écrites par l'assistant pour cette formation, et gardées seulement quand une deuxième lecture a trouvé chaque bonne réponse.",
+"كتبها المساعد لهذا البرنامج، ولم يُحتفظ إلا بالأسئلة التي وجدت قراءة ثانية جوابها الصحيح."
 ],
 "Written by you": [
 "Écrit par vous",
@@ -28274,6 +28466,14 @@
 "You answer once": [
 "Vous répondez une fois",
 "تجيب مرة واحدة"
+],
+"You approve each one": [
+"Vous approuvez chaque demande",
+"توافق على كل طلب"
+],
+"You approved it: {0} teaches {1} ({2}).": [
+"Vous l'avez approuvé : {0} enseigne {1} ({2}).",
+"وافقت على ذلك: {0} يدرّس {1} ({2})."
 ],
 "You are looking as": [
 "Vous regardez en tant que",
@@ -29594,6 +29794,14 @@
 "asks to be away": [
 "demande à s'absenter",
 "يطلب الغياب"
+],
+"asks to take": [
+"demande à prendre",
+"يطلب أخذ"
+],
+"asks to take the class": [
+"demande à prendre la classe",
+"يطلب أخذ القسم"
 ],
 "asks to teach": [
 "demande à enseigner",
@@ -31198,6 +31406,10 @@
 "it tells you what to do next": [
 "il vous dit quoi faire ensuite",
 "يخبرك بما يجب فعله بعد ذلك"
+],
+"its level check and its agent are ready": [
+"son test de niveau et son agent sont prêts",
+"اختبار مستواه ووكيله جاهزان"
 ],
 "its own word: easy to find online": [
 "son propre mot : facile à trouver en ligne",
@@ -33591,6 +33803,10 @@
 "a participé",
 "شارك"
 ],
+"took the class": [
+"a pris la classe",
+"أخذ القسم"
+],
 "topic": [
 "thème",
 "موضوع"
@@ -34202,6 +34418,26 @@
 "your phone": [
 "votre téléphone",
 "هاتفك"
+],
+"{0} asks to take {1} ({2}): approve or refuse it.": [
+"{0} demande à prendre {1} ({2}) : approuvez ou refusez.",
+"يطلب {0} أخذ {1} ({2}): وافق أو ارفض."
+],
+"{0} is your class now: its candidates are told.": [
+"{0} est votre classe maintenant : ses candidats sont prévenus.",
+"{0} قسمك الآن: أُعلم مترشحوه."
+],
+"{0} professors ask to take a class": [
+"{0} formateurs demandent à prendre une classe",
+"{0} من المكوّنين يطلبون أخذ قسم"
+],
+"{0} took {1} ({2}) from their space.": [
+"{0} a pris {1} ({2}) depuis son espace.",
+"أخذ {0} القسم {1} ({2}) من فضائه."
+],
+"{0}: its level check and its agent are ready": [
+"{0} : son test de niveau et son agent sont prêts",
+"{0}: اختبار مستواه ووكيله جاهزان"
 ],
 "{brand} 💪 {lines} Thank you to every candidate who trusts us. Your success is our proudest achievement! 🎓 👉 Join us: {link}": [
 "{brand} 💪 {lines} Merci à chaque candidat qui nous fait confiance. Votre réussite est notre plus belle fierté ! 🎓 👉 Rejoignez-nous : {link}",

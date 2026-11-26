@@ -302,6 +302,10 @@ def catalogue_tick():
     try:
         program_assistant.queue_missing(db)
         program_icons.assign_missing(db)
+        # A program just added gets its level check and its agent's lesson by itself (one piece per pass).
+        from app.services import program_setup
+        program_setup.queue_missing(db)
+        program_setup.work_one(db)
     except Exception as exc:
         db.rollback()
         logger.exception("Catalogue tick failed.")

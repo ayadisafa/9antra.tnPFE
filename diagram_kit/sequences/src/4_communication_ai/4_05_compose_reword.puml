@@ -1,0 +1,42 @@
+@startuml
+!include ../_style.iuml
+title Write a message: reword, preview, send
+' scenario: Under every message box a Reword bar turns a few words (Tunisian, French or English) into a proper message, keeping figures and hours; the admin's words come back with one tap. In a discussion, "Reword and send" can send by itself after three seconds when nothing important changed. In Compose, the email is previewed with the signature and sent to each candidate with their own values.
+' covers: page:/inbox/compose, new:reword-bar, new:reword-send
+autonumber
+actor "Admin" as A
+boundary "Compose, Team chat,\nReminders, a discussion" as P
+control "rewording" as RW
+control "email_composer" as EC
+control "channels" as CH
+actor "Candidate" as C
+
+A -> P ++ : "ija ghodwa m3a 9h", Reword
+P -> RW ++ : reformulate_any(): reword(words)
+RW -> RW : the cloud writer, else the local one; figures(text) before and after
+return reply, warning (a figure changed or a name added), by
+P --> A : the proper message; "Put my words back" brings them back
+alt in a discussion with "Send by itself when well reworded" on
+  A -> P : "Reword and send"
+  P -> RW ++ : reformulate(thread_id): for_reply(note)
+  return reply, ready, why
+  alt ready
+    P --> A : a green bar for 3 seconds ("Stop" sends nothing)
+    P -> CH : reply(thread_id, body)
+    CH ->> C : the answer
+  else a figure changed or a name added
+    P --> A : it waits, the reason in red
+  end
+else Compose
+  A -> P : subject, title, body with {variables}, picture, button, files
+  P -> EC ++ : compose_preview(): render(db, ...)
+  return subject, text, HTML as it will arrive
+  A -> P : Send
+  P ->> EC : compose_send(): send_many_task(candidate_ids, fields)
+  loop each candidate
+    EC -> CH : send_one(candidate): their own values, the signature
+    CH ->> C : the email, kept in their discussion
+  end
+end
+deactivate P
+@enduml

@@ -1,0 +1,39 @@
+@startuml
+!include ../_style.iuml
+title An absence written in a message
+' scenario: A professor writes by email, WhatsApp or SMS that they cannot come. The words are read by rules (no model): the day is asked back when none is said; the request always waits for the admin, with who is free, and can be decided from the team chat. "Finally I will be there" takes it back.
+' covers: new:absence-message, new:absence-no-day
+autonumber
+actor "Professor" as PR
+control "mailbox_service,\nwhatsapp_inbox" as IN
+control "team_messages" as TM
+control "absence_messages" as AM
+control "absences" as AB
+entity "TeamMessage,\nProfessorAbsence" as E
+actor "Admin" as A
+
+PR -> IN : "Je ne pourrai pas venir demain, je suis malade"
+IN -> TM ++ : from_email() / from_whatsapp(): receive(key "professor:id", text, channel)
+TM -> E : TeamMessage (in), kept in their conversation
+TM -> AM ++ : on_message(person, row, text)
+AM -> AM : read(text, today, next_session): is_absence(), the days, the hours, reason_of()
+alt no day is said ("Je serai absent")
+  AM ->> PR : _answer(): "Which day?"
+  PR -> IN : "jeudi"
+  IN -> TM : receive()
+  TM -> AM : on_message(): the day asked for
+end
+alt they will come after all ("Finalement je serai là")
+  AM -> AB : cancel(absence) while it waits
+  AM ->> PR : "taken back"
+  AM ->> A : told when it was already accepted
+else an absence with its days
+  AM -> AB : request(professor, first, last, start, end, reason)
+  AB -> E : ProfessorAbsence (waits for the admin)
+  AM ->> PR : "Bien reçu", the days and that the admin decides
+end
+return handled
+TM ->> A : notification: the absence, who is free to replace them, Accept / Refuse
+deactivate TM
+A -> AB : decides from Inbox › Team or Professors › Absences (diagram 2.5); change_period() when the days were read wrong
+@enduml

@@ -474,6 +474,28 @@
          .tr-what { flex:1 1 220px; min-width:0; font-size:.86rem; } .tr-what span { color:var(--muted); }</style>
 </section>
 
+{% if take_mode == 'approve' or take_waiting %}
+<section class="ui-card mb-3" id="take-requests" data-tab-of="pf" data-tab-panel="coverage">
+  <div class="ui-card-head">
+    <div><div class="ui-card-title"><i class="bi bi-door-open"></i>Ask to take an open class <span class="ui-chip {{ 'warn' if take_waiting else 'muted' }}">{{ take_waiting | length }}</span></div>
+      <div class="ui-card-sub">An available professor can take, from their space, an open class of their programs that fits their hours. <a href="/settings#take-rule" class="ui-link">{{ 'You approve each one' if take_mode == 'approve' else ('They take it at once' if take_mode == 'now' else 'Professors may not take a class') }}</a></div></div>
+  </div>
+  {% for item in take_waiting %}
+  <div class="tr-row">
+    {{ ui.avatar(item.professor.name, 36) }}
+    <div class="tr-what"><b data-no-i18n>{{ item.professor.name }}</b> <span>asks to take</span> <a href="/classes/{{ item.class.id }}" class="ui-link" data-no-i18n>{{ item.class.name }}</a>
+      <span data-no-i18n>{{ item.class.program.name if item.class.program else '' }}</span></div>
+    <form method="post" action="/professors/take-requests/{{ item.request.id }}/approve" class="m-0"><button class="ui-btn sm primary"><i class="bi bi-check2"></i>Approve</button></form>
+    <form method="post" action="/professors/take-requests/{{ item.request.id }}/refuse" class="m-0 d-flex gap-1">
+      <input name="note" maxlength="600" class="form-control form-control-sm" placeholder="Why (they read it)" aria-label="Why it is refused" style="max-width:220px;">
+      <button class="ui-btn sm danger"><i class="bi bi-x-lg"></i>Refuse</button></form>
+  </div>
+  {% else %}
+  <div class="small text-muted">No request waits for you.</div>
+  {% endfor %}
+</section>
+{% endif %}
+
 {# ================= Who teaches each program ================= #}
 {% set nobody = coverage | selectattr('nobody') | list %}
 <section class="ui-card mb-3" id="coverage" data-tab-of="pf" data-tab-panel="coverage">

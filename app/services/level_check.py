@@ -125,7 +125,8 @@ def build_form(db: Session, program: Program | None, program_name: str, seed: st
     ]
     items += [{"type": "topic", "question": topic} for topic in topics_of(db, program)]
     mixer = random.Random(seed)
-    checks = level_bank.questions_for(program_name, program.website_slug if program else None)
+    # The hand-written questions of its subject, else the ones written for this program and checked (program_setup).
+    checks = __import__("app.services.program_setup", fromlist=["questions_for"]).questions_for(db, program, program_name)
     for check in sorted(checks, key=lambda item: item["step"]):
         order = list(range(len(check["options"])))
         mixer.shuffle(order)

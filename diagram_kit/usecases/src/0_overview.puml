@@ -1,0 +1,42 @@
+@startuml
+left to right direction
+skinparam shadowing false
+title Use cases - Overview: who uses 9antra, and for what
+' scenario: The people around the training centre, the automatic work, and the outside services, with the five packages of the application (the packages of the class diagrams). Each package has its own use case diagram.
+actor "Candidate" as C
+actor "Somebody not\nregistered" as V
+actor "Professor" as P
+actor "Team member" as T
+actor "Admin" as A
+rectangle "9antra application" {
+  usecase "Registrations & payments" as U1
+  usecase "Programs, classes & professors" as U2
+  usecase "Learning follow-up & analysis" as U3
+  usecase "Communication & AI assistants" as U4
+  usecase "Administration, website & market" as U5
+}
+actor "Scheduler\n(by itself)" as S
+actor "Outside services\n(Gemini, Firebase, Gmail,\nWhatsApp, SMS phone)" as O
+A --|> T
+C --> U1
+C --> U3
+C --> U4
+V --> U1
+V --> U4
+P --> U2
+P --> U3
+P --> U4
+T --> U4
+T --> U5
+A --> U1
+A --> U2
+A --> U3
+A --> U5
+S --> U1
+S --> U2
+S --> U3
+S --> U4
+S --> U5
+O --> U1
+O --> U4
+@enduml

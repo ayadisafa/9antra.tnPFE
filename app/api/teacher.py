@@ -328,6 +328,27 @@ def ask_to_teach(request: Request, program_id: str = Form(""), note: str = Form(
     return RedirectResponse(f"/teacher/profile?{urlencode({'notice': _t('Sent to the admin: you are told when they answer.')})}#teach", status_code=303)
 
 
+@router.post("/teacher/classes/{class_id}/take")
+def take_open_class(class_id: str, request: Request, db: Session = Depends(get_db)):
+    """An available professor takes an open class of their programs (services/class_takes.py): theirs at once, or asked
+    to the admin, as Settings › Classes says."""
+    from app.services import class_takes
+
+    professor = _my_professor(request, db)
+    group = db.get(ClassGroup, class_id)
+    if professor is None or group is None:
+        return RedirectResponse("/teacher/space#classes", status_code=303)
+    try:
+        done, _row = class_takes.take(db, professor, group)
+    except ValueError as exc:
+        return RedirectResponse(f"/teacher/space?{urlencode({'error': str(exc)})}#open-classes", status_code=303)
+    if done == "taken":
+        return RedirectResponse(f"/teacher/space?{urlencode({'notice': _t('{0} is your class now: its candidates are told.', group.name)})}#classes",
+                                status_code=303)
+    return RedirectResponse(f"/teacher/space?{urlencode({'notice': _t('Sent to the admin: you are told when they answer.')})}#open-classes",
+                            status_code=303)
+
+
 # ------------------------------------------------------------------
 # Presence of candidates
 # ------------------------------------------------------------------

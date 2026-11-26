@@ -1,0 +1,53 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 4.7 - The automatic emails: change their words, try them, reset them
+' scenario: Every email the system sends by itself has its template: the admin changes its words and design, previews it, sends it to their own address to see it in a real mailbox, switches it on or off, and can bring back the original.
+' covers: page:/inbox/templates
+autonumber
+actor "Admin" as A
+boundary "Templates\n/inbox/templates" as P
+control "email_templates" as ET
+entity "EmailTemplate" as T
+participant "SMTP server" as M
+
+A -> P ++ : opens a template (welcome, payment_reminder, review_qr ...)
+A -> P : changes the subject, the title, the body, the button, the design
+P -> ET ++ : auto_preview(payload)
+return the email as candidates will see it
+A -> P : "Send me a test"
+P -> ET ++ : auto_test(): send_test(to_email, rendered)
+ET -> M : to the centre's own address
+return the error, if any
+A -> P : Save
+P -> T : save_auto(key, subject, title, body, closing, style, is_active)
+opt "Reset"
+  A -> P : The original
+  P -> T : reset_auto(key): the original words and design
+end
+P --> A -- : the next automatic email uses it (email_templates.send)
+@enduml

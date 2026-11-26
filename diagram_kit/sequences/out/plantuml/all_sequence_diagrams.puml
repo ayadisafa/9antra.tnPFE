@@ -1,0 +1,4448 @@
+' Every 9antra sequence diagram, one after the other: PlantUML draws each @startuml ... @enduml
+' as its own picture. On plantuml.com, paste one diagram at a time.
+
+' ===== Sequence diagram 1.1 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 1.1 - A candidate registers and is welcomed
+' scenario: The 9antra.tn form writes the registration to Firebase; the application hears it at once and keeps the candidate and their registration. The welcome goes within the minute, by email, else WhatsApp, else SMS. The admin can also add a candidate by hand.
+' covers: auto:welcome, page:/candidate/all
+autonumber
+actor "Candidate" as C
+participant "9antra.tn form\n+ Firebase" as F
+control "firebase_service" as FS
+control "candidate_service" as CS
+entity "Candidate,\nRegistration" as R
+control "welcome\n(each minute)" as W
+control "channels" as CH
+actor "Admin" as A
+
+alt registers on the website
+  C -> F : fills the form (program, online or on site)
+  F ->> FS : new document (realtime listener)
+  activate FS
+  FS -> CS ++ : process_registration_event(email, courses, mode, ...)
+  CS -> CS : resolve_program_with_transformers(program name)
+  CS -> R : create or update the Candidate, add a Registration (PENDING, UNPAID)
+  opt the program name is not recognised
+    CS ->> A : notification: say which program it is
+  end
+  opt it arrives already paid in full
+    CS -> CS : enroll_paid_registration() (diagram 1.3)
+  end
+  return candidate
+  deactivate FS
+else added by hand (Candidates › Add)
+  A -> CS : create_candidate(name, email, phone, program, way)
+  CS -> R : Candidate + Registration
+end
+...within the minute...
+W -> R ++ : send_due(): registered since the clock started, not welcomed yet
+return the new registrations
+loop each new candidate
+  W -> CH ++ : email_templates.send(db, "welcome")
+  CH ->> C : welcome message (email, else WhatsApp, else SMS)
+  return delivered, kept in their discussion
+end
+@enduml
+
+' ===== Sequence diagram 1.2 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 1.2 - The one payment reminder
+' scenario: A candidate who registered and did not pay gets one reminder for everything they owe, after the delay set (24 hours by default). It never goes a second time by itself: after some days of silence the dashboard proposes it again and the admin reads it before it goes.
+' covers: auto:payment
+autonumber
+participant "Scheduler\n(check_payments,\neach hour)" as J
+control "payment_reminders" as PR
+entity "Registration" as R
+entity "CandidateReminder" as CR
+control "email_templates,\nchannels" as CH
+actor "Candidate" as C
+actor "Admin" as A
+
+J -> PR ++ : send_first(db)
+PR -> R : owing(candidate): unpaid registrations older than first_after()
+loop each candidate who owes and was never reminded
+  PR -> CR : _attempt(candidate, oldest debt)
+  alt an earlier reminder failed
+    PR -> CH : email_threads.resend(earlier)
+  else the first time
+    PR -> CH ++ : send(db, candidate): email_templates.send(db, "payment_reminder")
+    CH ->> C : one message for everything owed (programs, amounts, how to pay)
+    return delivered
+  end
+  PR -> CR : sent_at = now (never again by itself)
+end
+return how many went
+...some days without a payment...
+A -> A : the dashboard (advisor) proposes another reminder
+A -> PR ++ : /candidate/{id}/payment-reminder: draft(candidate), read and changed
+PR -> CH : send(db, candidate)
+CH ->> C : the admin's reminder
+return sent
+@enduml
+
+' ===== Sequence diagram 1.3 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 1.3 - Record a payment and place the candidate in a class
+' scenario: The admin records what a candidate paid. The payment is saved first; once the registration is paid in full the candidate joins an open class of the program, or a new class is created, and the admin gets one notification.
+' covers: page:/payments, auto:classes
+autonumber
+actor "Admin" as A
+boundary "Payments page\n/payments" as P
+control "payment_service" as PS
+entity "Payment,\nRegistration" as R
+control "enrollment_service" as ES
+entity "ClassGroup" as CG
+control "class_emails,\nlevel_check" as CE
+actor "Candidate" as C
+
+A -> P ++ : amount, method
+P -> PS ++ : confirm_payment(registration_id, amount, method)
+PS -> PS : amount at most what the whole program still costs (monthly.program_total)
+PS -> R : add Payment; paid_amount, payment_status; commit
+alt paid in full
+  PS -> PS : monthly.resume_if_paid(registration)
+  PS -> ES ++ : enroll_paid_registration(registration)
+  ES -> CG : find_open_class(program, starts_from = not_before())
+  ES -> ES : class_in_the_way(registration, slot)
+  alt they already follow another class
+    ES -> ES : one program at a time (diagram 1.9)
+  else no open class and auto_create_class_on_payment
+    ES -> CG : create_class(program, auto_created) and tell_professor()
+  else no open class, automatic classes off
+    ES ->> A : ASSIGNMENT_PENDING "Paid registration awaiting a class"
+  end
+  ES -> CG : _attach(registration, class); schedule_by_enrollment()
+  ES ->> A : ASSIGNMENT "Payment confirmed · candidate enrolled"
+  ES ->> CE : send_enrollment_email_task (background)
+  CE ->> C : enrollment email: class, professor, first session
+  return placed
+else partly paid
+  PS ->> A : _create_payment_notification()
+end
+PS ->> CE : _payment_followup_task (background)
+CE ->> C : payment confirmation, or "month received"
+CE -> CE : level_check.after_payment() (diagram 3.1)
+return payment
+P --> A -- : the amount left, the class
+@enduml
+
+' ===== Sequence diagram 1.4 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 1.4 - A receipt is read and checked
+' scenario: A candidate sends a picture or a PDF of a cheque, a transfer or a receipt (or the admin drops it on the Payments page). It is read at once, matched with what they owe and checked; the payment is recorded only when the admin confirms it.
+' covers: auto:proofs
+autonumber
+actor "Candidate" as C
+control "email_assistant" as EA
+control "payment_proofs" as PP
+control "proof_reader" as RD
+entity "PaymentProof" as PF
+boundary "Payments › proofs" as P
+actor "Admin" as A
+
+alt sent by email or WhatsApp
+  C -> EA ++ : a message with a picture or a PDF
+  EA -> PP ++ : from_message(message, candidate, files)
+else dropped on the Payments page
+  A -> P : proofs_upload(files)
+  P -> PP : create(), read_now()
+end
+loop each picture or PDF
+  PP -> PF : create(file, candidate)
+  PP -> RD ++ : read_now(proof): read(data, content_type)
+  RD -> RD : read_text (OCR); amounts_in, words_amount_in, dates_in, ribs_in, beneficiary_in, drawer_in
+  return kind, amount, date, RIB, bank
+  PP -> PP : guess_candidate(), guess_registration(); checks: centre RIB, centre name, amount in words, editor_of, fingerprint
+end
+return proofs
+opt the program it pays is unclear
+  EA ->> C : program_question(): which program does it pay?
+  C -> EA : "Python": program_answer(candidate, text)
+end
+EA ->> A : summary(proof): "Confirm or refuse it on the Payments page"
+deactivate EA
+A -> P ++ : Confirm (or Refuse)
+P -> PP ++ : confirm(proof)
+PP -> PP : payment_service.confirm_payment(registration, amount, method) (diagram 1.3)
+return recorded
+P --> A -- : the payment, the amount left
+@enduml
+
+' ===== Sequence diagram 1.5 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 1.5 - Monthly prices: the month coming, the month owed, the access paused
+' scenario: Prices are for one month. Before each month the candidate is asked whether they continue; a month started and not paid after its days of grace pauses their access (links, questions to the professor, course files) until they pay.
+' covers: page:/payments
+autonumber
+participant "Scheduler\n(reminders_tick)" as J
+control "monthly" as M
+entity "Registration" as R
+control "email_templates" as ET
+actor "Candidate" as C
+boundary "Payments page\n(monthly part)" as B
+actor "Admin" as A
+
+J -> M ++ : tick(db, today)
+M -> R : follow_rows(): everyone in a program of more than a month
+loop each registration
+  alt the next month starts within month_remind_days
+    M -> ET : values(registration, "month_due")
+    ET ->> C : "Do you continue with month N?" (yes / no)
+  else the month started
+    M -> R : charge(registration, N) at its price now
+    opt still not paid after month_grace_days
+      M -> R : paused(): access waits for the payment
+      M -> ET : values(registration, "month_paused")
+      ET ->> C : what to pay to continue
+    end
+  end
+end
+deactivate M
+C -> M ++ : yes or no (a reply "oui" / "non": reply_answer(text))
+M -> R : answer(registration, yes)
+alt yes
+  M -> R : month N owed when it starts
+else no
+  M -> R : they stop after this month (last_month_day)
+end
+return told
+A -> B : board(): months starting soon, owed, paused, to decide
+opt a month that started before monthly prices
+  A -> M : leave_free(registration, N) or charge(registration, N)
+end
+@enduml
+
+' ===== Sequence diagram 1.6 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 1.6 - Sessions done: complete the payment
+' scenario: After the last session a candidate paid for, while more sessions follow (or when the program is over and something is still owed), they are told their sessions are done and how to complete the payment to keep going.
+' covers: new:sessions-done
+autonumber
+participant "Scheduler\n(reminders_tick)" as J
+control "after_sessions" as AS
+control "monthly" as M
+entity "Registration" as R
+control "email_templates" as ET
+actor "Candidate" as C
+actor "Admin" as A
+
+J -> AS ++ : tick(db, now)
+AS -> ET : is_on("sessions_done")
+AS -> AS : _sessions_done(db, now)
+loop each candidate of a class
+  AS -> R : paid_period(registration)
+  alt case "month": the last session their months cover is over, sessions follow
+    AS -> M : answer_for(registration, next month)
+    opt they did not say yes or no
+      AS -> ET : send "sessions_done" (month)
+      ET ->> C : "Your paid sessions are done: complete the payment to keep going"
+    end
+  else case "end": the program is over and something is owed
+    AS -> ET : send "sessions_done" (end)
+    ET ->> C : "Complete the payment" (the certificate follows it)
+  end
+end
+return how many went
+A -> AS : Reminders › "sessions done": timer, switch, reset
+@enduml
+
+' ===== Sequence diagram 1.7 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 1.7 - A candidate asks to register in another program
+' scenario: A candidate who is already registered writes that they want a place in another program they name. They are answered at once; the admin gets the request in the bell with one button that registers them.
+' covers: new:register-request
+autonumber
+actor "Candidate" as C
+control "email_assistant" as EA
+control "registration_requests" as RR
+entity "Notification" as N
+actor "Admin" as A
+boundary "Bell\n/candidate/requests" as B
+entity "Registration" as R
+
+C -> EA ++ : "Je veux m'inscrire aussi en DevOps" (email, WhatsApp or SMS)
+EA -> EA : mode_change.handle() first: not a change of way
+EA -> RR ++ : from_candidate(candidate, subject, body)
+RR -> RR : own_words(body); asks_for_a_place(text); program_named(subject, body)
+alt they are already registered in that program
+  RR --> EA : "you are already registered" (with where they stand)
+else a program they do not follow yet
+  RR -> N : REGISTRATION_REQUEST (program, the candidate)
+  RR --> EA : "your request is passed on to the team"
+end
+deactivate RR
+EA ->> C : the answer, the same way they wrote
+deactivate EA
+A -> B ++ : "Register them in DevOps"
+B -> RR ++ : accept_request(): accept(notification)
+RR -> R : add Registration (UNPAID) to the program asked
+return candidate, registration
+B --> A -- : done; the request closes itself
+note over C, R : then the payment reminder (1.2) and, once paid, a class (1.3, one program at a time: 1.9)
+@enduml
+
+' ===== Sequence diagram 1.8 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 1.8 - Somebody not registered asks for a place (email, WhatsApp, SMS)
+' scenario: A person who is not a candidate writes to ask about a program or to register. They get the facts and the registration form link when the assistant may answer alone; the admin gets a request with their address or number and one button.
+' covers: new:register-whatsapp
+autonumber
+actor "Somebody not\nregistered" as S
+participant "Mailbox, WhatsApp,\nSMS phone" as IN
+control "email_assistant,\nwhatsapp_inbox" as EI
+control "prospects,\nregistration_form" as PF
+control "registration_requests" as RR
+entity "Notification" as N
+actor "Admin" as A
+boundary "Candidates\n/candidate/all" as CP
+
+S -> IN : "Bonjour, je veux m'inscrire à la formation Python"
+IN -> EI ++ : ingest_inbound() / receive() / receive_sms()
+EI -> EI : no candidate has this address or number
+opt it is a professor or a member of the team
+  EI -> EI : team_messages.from_email() / from_whatsapp() (diagram 4.10)
+end
+EI -> PF ++ : prospects.answer_stranger() or registration_form.answer_stranger()
+PF ->> S : prices, next start, the registration form link (when it may answer alone)
+return answered or not
+EI -> PF : registration_form.tell_admin(): sent, or ready to send with one button
+alt by email
+  EI -> RR : notice(db, sender, subject, body)
+else by WhatsApp or SMS
+  EI -> RR : notice_by_phone(db, phone, text, name, channel)
+end
+RR -> N : REGISTRATION_REQUEST "Asks to register: Python"
+deactivate EI
+A -> N : opens the request
+alt it came by email
+  N -> RR : accept(): Candidate + Registration added
+else it came by phone (an email is needed)
+  N -> CP : "Add them in Python": /candidate/all?add=1&name=&phone=&program=
+  A -> CP : writes their email, saves: create_candidate()
+end
+@enduml
+
+' ===== Sequence diagram 1.9 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 1.9 - One program at a time: held until their class ends, then a class added
+' scenario: A candidate pays for a second program while they follow a class. They are always told by email, with the clash of hours named when the two schedules meet, and asked whether starting after it suits them; they are placed in a class that starts some days after their current class ends, or held and placed when it ends, a class being added for them if none is open.
+' covers: new:held-class-end, new:clash-email
+autonumber
+actor "Admin" as A
+control "payment_service" as PS
+control "enrollment_service" as ES
+entity "ClassGroup" as CG
+entity "Notification" as N
+control "class_emails,\nnext_start" as CE
+actor "Candidate" as C
+participant "Scheduler\n(each minute)" as J
+
+A -> PS ++ : confirm_payment(): paid in full
+PS -> ES ++ : enroll_paid_registration(registration)
+ES -> ES : class_in_the_way(registration, days, hours): they follow another class
+alt automatic classes on
+  ES -> CG : find_open_class(starts_from = its end + gap_days) or create_class(first_week_on_or_after())
+  ES -> CG : _attach(registration, class)
+  ES -> N : "Payment confirmed · placed after their current class"
+  ES ->> CE : ask_to_wait_task(registration, current class), always
+else automatic classes off
+  ES -> N : ASSIGNMENT_PENDING: held until their class ends (HELD_TITLE)
+  ES ->> CE : ask_to_wait_task(registration, current class)
+end
+CE -> CE : hours_clash(registration, current): both schedules in French, when a day and hours meet
+opt the hours clash
+  CE -> CE : CLASH_LINE: "Les horaires se chevauchent : ... aux mêmes moments que ..."
+end
+CE ->> C : "Une formation après l'autre": starts after your current class, does it suit you? (+ the calendar in their first month: 1.10)
+return placed or held
+deactivate PS
+...the current class's last session is over...
+J -> ES ++ : assign_pending_paid_registrations()
+ES -> ES : held_for_class_end(registration); last_ended_class(registration)
+ES -> CG : find_open_class(), else create_class() (even with automatic classes off)
+ES -> CG : _attach(registration, class)
+ES -> N : held notice settled; "Their first class ended · placed in a class"
+ES ->> CE : send_enrollment_email_task
+CE ->> C : enrollment email: the class, the professor, the first session
+deactivate ES
+@enduml
+
+' ===== Sequence diagram 1.10 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 1.10 - The calendar: which month the second program starts
+' scenario: A candidate in the first month of the program they follow is offered a calendar in the "one program at a time" email: they choose how many months of the current program they keep, and the new program starts after them.
+' covers: new:next-start-calendar
+autonumber
+actor "Candidate" as C
+boundary "Calendar page\n/start/{token}" as B
+control "next_start" as NS
+control "monthly" as M
+control "enrollment_service" as ES
+entity "Registration" as R
+actor "Admin" as A
+
+note over C, B : the link came in the email: email_values() gives it when offered() (first month or before)
+C -> B ++ : opens the link
+B -> NS ++ : by_token(token); open_now(registration)
+NS -> NS : calendar(registration): their program month by month, then where the new one would start
+return the months, or "the choice is closed"
+B --> C : month calendar
+opt the choice is still open
+  C -> B : "I keep 2 months, then I start"
+  B -> NS ++ : choose(registration, after = 2)
+  NS -> M : current.months = 2; the answer for month 3 is "no"
+  NS -> ES : move_registration(registration, a class starting after month 2)
+  NS -> R : start_choice, start_chosen_at
+  NS ->> A : NEXT_START_CHOICE notification
+  return chosen
+  B --> C : "You start on ..."
+end
+deactivate B
+@enduml
+
+' ===== Sequence diagram 1.11 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 1.11 - Online or on site, changed by a message
+' scenario: A candidate writes they prefer to follow on site instead of online (or the other way). The change is made at once by the rules, they are told what changes (price, links, place), and the admin is told; a class that does not take that way waits for the admin's one button.
+' covers: auto:answers
+autonumber
+actor "Candidate" as C
+control "email_assistant" as EA
+control "mode_change" as MC
+control "monthly" as M
+entity "Registration,\nClassGroup" as R
+entity "Notification" as N
+actor "Admin" as A
+
+C -> EA ++ : "Je préfère passer en présentiel"
+EA -> MC ++ : handle(candidate, text, language)
+MC -> MC : wanted(text, current) = "onsite"
+MC -> R : delivery_mode changed
+MC -> M : month_price(registration): the price of that way
+alt their class takes that way
+  MC -> N : MODE_CHANGE_DONE
+else their class does not
+  MC -> N : MODE_CHANGE (one button: make the class mixed)
+end
+return text, changed
+EA ->> C : what changed: the price, the links, the place
+deactivate EA
+opt the class does not take that way
+  A -> N : "Make the class mixed"
+  N -> MC : fix(notification)
+  MC -> R : the class becomes mixed; settled(notification)
+end
+@enduml
+
+' ===== Sequence diagram 2.1 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 2.1 - Create a class and change its dates
+' scenario: The admin makes a class of a program (or the system makes one when someone pays). Its weekly sessions follow the program's weeks; when its dates or hours change later, its candidates are told and nobody ends up in two classes at once.
+' covers: page:/classes/
+autonumber
+actor "Admin" as A
+boundary "Classes page\n/classes/" as P
+control "enrollment_service" as ES
+entity "ClassGroup" as CG
+entity "ClassSession" as CS
+control "class_emails" as CE
+actor "Professor" as PR
+actor "Candidates" as C
+
+A -> P ++ : program, professor, capacity, start rule, days and hours
+P -> ES ++ : create_class(db, program, professor_id, ...)
+ES -> ES : default_schedule(); generate_unique_class_name()
+opt a professor is chosen
+  ES -> ES : teaches(professor, program); professor_clash(); absent_on()
+end
+ES -> CG : ClassGroup (NOT_STARTED, start by rule: a date, days after, enough candidates, next month)
+ES -> CS : seed_class_sessions(): one session per curriculum week
+ES ->> PR : tell_professor(): their new class (application, email, WhatsApp)
+return the class
+P --> A -- : the class page
+...later: the admin changes the class's parameters...
+A -> P ++ : new start date, days or hours
+P -> ES ++ : update_class_parameters(class, ...)
+ES -> ES : checks: capacity >= enrolled, professor teaches and is free
+ES -> CS : reschedule_sessions(class)
+ES -> ES : sync_members(class): reminders follow the new dates
+ES ->> CE : send_class_update_email_task(registration, reason)
+CE ->> C : "your class changed": new first session, days, hours
+ES -> ES : keep_one_at_a_time(candidates): a next class must start after this one ends
+return saved
+P --> A -- : the class, its candidates told
+@enduml
+
+' ===== Sequence diagram 2.2 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 2.2 - A class's life, checked every minute
+' scenario: Every minute the application brings the classes in line by itself: empty classes go, a class waiting for a professor takes one who can teach it, a class that reached its minimum is scheduled, classes start and finish on their dates, paid candidates still without a class are placed and the reminders due go.
+' covers: auto:classes
+autonumber
+participant "Scheduler\n(class_lifecycle_tick,\neach minute)" as J
+control "enrollment_service" as ES
+control "empty_classes" as EC
+entity "ClassGroup" as CG
+entity "CandidateReminder" as CR
+control "class_emails" as CE
+actor "Professor" as PR
+actor "Candidates" as C
+
+J -> ES ++ : sync_class_lifecycle(db)
+ES -> EC : sweep(db, now) (diagram 2.3)
+ES -> ES : assign_waiting_professors(): able_to_take(class)
+opt a professor was found
+  ES ->> PR : tell_professor(class, professor)
+  ES ->> C : tell_class_of_professor(): "your professor"
+end
+loop each class not finished
+  ES -> CG : schedule_by_enrollment(class): enough candidates, the start date is fixed
+  ES -> CG : refresh_class_status(class): NOT_STARTED, ONGOING or COMPLETED, current week
+end
+opt a class was just scheduled
+  ES ->> CE : send_class_update_email_task(registration, "scheduled")
+  CE ->> C : the first session's date
+end
+return how many changed
+J -> ES ++ : assign_pending_paid_registrations(): enroll_paid_registration() for each (diagram 1.3)
+deactivate ES
+J -> ES ++ : dispatch_due_reminders(db) (diagram 2.10)
+ES -> CR : reminders whose time has come
+deactivate ES
+@enduml
+
+' ===== Sequence diagram 2.3 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 2.3 - A class never runs empty
+' scenario: When the last candidate leaves a class (moved, removed, stopped), the class page first says why and when; then a class not started is removed and a running one ends today. Its professor and the admin are told why.
+' covers: new:empty-class
+autonumber
+actor "Admin" as A
+boundary "Class page" as P
+control "enrollment_service" as ES
+control "empty_classes" as EC
+entity "ClassGroup" as CG
+entity "Notification" as N
+actor "Professor" as PR
+
+A -> P ++ : moves the last candidate to another class
+P -> ES : move_registration(registration, target class)
+ES -> EC : because("moved", detail): the departure is written down
+P --> A -- : the class is empty
+A -> P ++ : opens the empty class
+P -> EC : state(class, now): "emptied", why(), removes_at
+P --> A -- : why it is empty and when it goes; told_how()
+...on the next check (each minute) once the delay is over...
+ES -> EC ++ : sweep(db, now)
+EC -> EC : departures(class): who left and why
+alt the class has not started
+  EC -> CG : remove(class, left)
+else the class is running
+  EC -> CG : close(class, left, now): it ends today, its history stays
+end
+EC ->> PR : why the class is removed or ended
+EC -> N : notification for the admin with the reason
+return removed, ended
+@enduml
+
+' ===== Sequence diagram 2.4 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 2.4 - Professors: who teaches what, their space, a program they ask to teach
+' scenario: The admin adds a professor and lets them sign in; the Professors page shows their classes, absences and reviews, and who teaches each program. A professor can ask to teach another program, which the admin approves or refuses.
+' covers: page:/professors
+autonumber
+actor "Admin" as A
+boundary "Professors page\n/professors" as P
+control "classgroup,\nprofessor_space" as PS
+entity "Professor,\nUser" as PU
+control "teach_requests" as TR
+boundary "Professor's space\n/teacher/space" as T
+actor "Professor" as PR
+
+A -> P ++ : Classes › Professors: name, specialities, email, phone, availability
+P -> PS : create_professor(...)
+PS -> PU : Professor
+A -> P : give access: email, password
+P -> PS : give_professor_access(professor_id, email, password)
+PS -> PU : User (role professor)
+P --> A -- : professors_coverage(): each program and who teaches it
+PR -> T ++ : signs in: my_whole_space()
+T --> PR : their classes, what candidates thought of them, messages, what waits
+PR -> T : asks to teach "DevOps": ask_to_teach()
+T -> TR ++ : ask(db, professor, program, note)
+TR ->> A : request in the bell
+return asked
+deactivate T
+A -> P ++ : Approve (or Refuse)
+P -> TR ++ : approve(db, row)
+TR -> PU : the program joins their specialities
+return done
+P --> A -- : they can now be given classes of DevOps
+@enduml
+
+' ===== Sequence diagram 2.5 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 2.5 - A professor asks to be absent
+' scenario: A professor asks, from their space, to be away a day or a period. It is accepted at once when a colleague is free for each session; otherwise the admin decides. Accepted: each session looks for a replacement. Refused: the professor answers with one click.
+' covers: new:absence
+autonumber
+actor "Professor" as PR
+boundary "Professor's space\n/teacher/absence" as T
+control "absences" as AB
+entity "ProfessorAbsence" as PA
+boundary "Professors page\n(Absences)" as P
+actor "Admin" as A
+control "replacements" as RP
+
+PR -> T ++ : the days (and hours) and why
+T -> AB : check(professor, first, last, start, end): each session and who is free
+T --> PR : what it means for their sessions
+PR -> T : sends it
+T -> AB ++ : request(professor, first, last, start, end, reason)
+AB -> PA : ProfessorAbsence
+alt a colleague is free for every session
+  AB -> AB : accepted at once
+else
+  AB ->> A : waits for the admin, with who is free
+end
+return the request
+deactivate T
+A -> P ++ : Accept (or Refuse, with a word)
+alt accepted
+  P -> AB : accept(absence)
+  AB ->> PR : accepted
+  AB -> RP : open_for_absence(absence) (diagram 2.7)
+else refused
+  P -> AB : refuse(absence, note)
+  AB ->> PR : refused, with the admin's word and a link
+  PR -> AB : answer_refusal(): "I will be there" or "I still cannot come": respond()
+  opt they still cannot come
+    AB ->> A : back to the admin
+  end
+end
+deactivate P
+@enduml
+
+' ===== Sequence diagram 2.6 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 2.6 - An absence written in a message
+' scenario: A professor writes by email, WhatsApp or SMS that they cannot come. The words are read by rules (no model): the day is asked back when none is said; the request always waits for the admin, with who is free, and can be decided from the team chat. "Finally I will be there" takes it back.
+' covers: new:absence-message, new:absence-no-day
+autonumber
+actor "Professor" as PR
+control "mailbox_service,\nwhatsapp_inbox" as IN
+control "team_messages" as TM
+control "absence_messages" as AM
+control "absences" as AB
+entity "TeamMessage,\nProfessorAbsence" as E
+actor "Admin" as A
+
+PR -> IN : "Je ne pourrai pas venir demain, je suis malade"
+IN -> TM ++ : from_email() / from_whatsapp(): receive(key "professor:id", text, channel)
+TM -> E : TeamMessage (in), kept in their conversation
+TM -> AM ++ : on_message(person, row, text)
+AM -> AM : read(text, today, next_session): is_absence(), the days, the hours, reason_of()
+alt no day is said ("Je serai absent")
+  AM ->> PR : _answer(): "Which day?"
+  PR -> IN : "jeudi"
+  IN -> TM : receive()
+  TM -> AM : on_message(): the day asked for
+end
+alt they will come after all ("Finalement je serai là")
+  AM -> AB : cancel(absence) while it waits
+  AM ->> PR : "taken back"
+  AM ->> A : told when it was already accepted
+else an absence with its days
+  AM -> AB : request(professor, first, last, start, end, reason)
+  AB -> E : ProfessorAbsence (waits for the admin)
+  AM ->> PR : "Bien reçu", the days and that the admin decides
+end
+return handled
+TM ->> A : notification: the absence, who is free to replace them, Accept / Refuse
+deactivate TM
+A -> AB : decides from Inbox › Team or Professors › Absences (diagram 2.5); change_period() when the days were read wrong
+@enduml
+
+' ===== Sequence diagram 2.7 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 2.7 - A session without its professor: replaced, moved or postponed
+' scenario: An absence is accepted: each session in its period looks for a replacement. Colleagues who teach the program and are free are asked one after the other; the admin can also choose who, move the session to another day, or postpone it and every session after it by a week.
+' covers: new:absence
+autonumber
+control "absences" as AB
+control "replacements" as RP
+actor "Colleague" as CO
+participant "Scheduler\n(weekly_questions_tick)" as J
+actor "Admin" as A
+boundary "Class page" as P
+actor "Candidates" as C
+
+AB -> RP ++ : open_for_absence(absence)
+loop each session in the period
+  RP -> RP : candidates_for(row): the program among their specialities, not busy_then()
+  RP ->> CO : ask_next(row): "Can you take this session?" (a link)
+end
+deactivate RP
+alt the colleague answers
+  CO -> RP ++ : answer(row, yes)
+  alt yes
+    RP -> RP : they take that session
+    RP ->> C : who teaches that day
+  else no
+    RP ->> CO : ask_next(row): the next one is asked
+  end
+  deactivate RP
+else no answer in time
+  J -> RP : tick(): the next professor is asked; nobody left: the admin is told
+end
+opt the admin decides instead
+  A -> P ++ : on the class page
+  alt somebody chosen
+    P -> RP : give_to(row, professor_id)
+  else another day
+    P -> RP : move_session(row, day, start, end)
+  else it does not take place
+    P -> RP : postpone_week(row): this session and every one after it, a week later
+  end
+  P ->> C : the new date or the new professor
+  deactivate P
+end
+@enduml
+
+' ===== Sequence diagram 2.8 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 2.8 - What professors see about their candidates
+' scenario: The admin chooses which parts of a candidate's file professors see (for everyone, or one professor's own choice). A professor then sees only the candidates of their classes, and only those parts; "Kept by the admin" names what stays hidden.
+' covers: new:professor-sees
+autonumber
+actor "Admin" as A
+boundary "Professors ›\nWhat they see" as P
+control "professor_sees" as PS
+entity "Professor,\nSystemSettings" as E
+actor "Professor" as PR
+boundary "My candidates\n/teacher/candidates" as T
+
+A -> P ++ : "Learning and profile" for everyone
+P -> PS : what_every_professor_sees(): set_for_everyone(parts)
+PS -> E : the parts, in the settings
+A -> P : "Email and phone" too, for one professor
+P -> PS : what_one_professor_sees(): set_own(professor, parts)
+PS -> E : their own choice
+P --> A -- : board(): every professor and the label of what they see
+PR -> T ++ : My candidates
+T -> PS ++ : of(professor); my_candidates(professor_id, sees)
+PS -> PS : only the candidates of their classes (registrations_of)
+return each class: name, level, weekly results, presence, engagement as allowed
+PR -> T : one candidate
+T -> PS ++ : candidate_file(professor_id, candidate, sees)
+return the parts opened, "Kept by the admin": the hidden ones
+deactivate T
+note over A, T : "See the application as" lets the admin check it with the professor's eyes; with "Names only" the course page hides each result (on_class_pages)
+@enduml
+
+' ===== Sequence diagram 2.9 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 2.9 - One person, more than one role
+' scenario: A professor can also be given parts of the application (or be made an admin), and a team member or an admin can be linked to a professor and teach. The menu shows each role; removing the professor later keeps the account and its other roles.
+' covers: new:multi-role, new:teaches-too
+autonumber
+actor "Admin" as A
+boundary "Team and access\n/settings/team" as P
+control "access" as AC
+entity "User,\nProfessor" as U
+control "auth" as AU
+actor "Professor\n(or member)" as PR
+
+alt a professor given other parts
+  A -> P ++ : on the professor's card: Candidates "Can look", Inbox "Can change"
+  P -> AC : clean(value): {section: none | view | edit}
+  AC -> U : permissions on their account
+  P --> A -- : chips "Professor" and "Team member" (other_roles(account))
+else a member or an admin who also teaches
+  A -> P ++ : "They also teach": link to a professor, or "Make an admin too"
+  P -> U : user.professor link (or is_admin), their classes kept
+  P --> A -- : the member gets "My classes", the admin "My teaching"
+end
+PR -> AU ++ : signs in
+AU -> U : the account and its roles
+AU -> AC : menu(permissions): their own pages, then "Also given to you"
+return home_of(permissions)
+PR -> AU : opens a page of another part
+AU -> AC : allows(permissions, path, method)
+AC --> AU : view only (an eye) or change
+...later the professor is removed...
+A -> AC : professor_removal.remove(): keep_other_roles(account)
+AC -> U : the account stays with its other roles
+@enduml
+
+' ===== Sequence diagram 2.10 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 2.10 - Before the sessions: countdown, reminder, meeting link
+' scenario: Before a class starts its candidates get the countdown (7, 3 and 1 days before by default). Before each session each candidate is reminded (24 hours before by default). For an online session, the professor is asked for the meeting link three days before the class starts, and within the hour before each session every online candidate gets their own link.
+' covers: auto:countdown, auto:session_reminder, auto:links
+autonumber
+participant "Scheduler" as J
+control "enrollment_service,\nclass_emails" as ES
+control "session_reminders" as SR
+control "meetings" as MT
+entity "SessionJoin" as SJ
+actor "Professor" as PR
+actor "Candidate" as C
+
+== Countdown (each minute) ==
+J -> ES ++ : dispatch_due_reminders(db, now)
+loop each CandidateReminder due (J-7, J-3, J-1)
+  ES ->> C : send_training_reminder(registration, days_before): date, hour, what to bring
+end
+deactivate ES
+== The day before (each minute) ==
+J -> SR ++ : send_due(db, now): due(): sessions whose reminder time came
+SR ->> C : the day, the hours, the place, what it is about
+deactivate SR
+== The meeting link (every 10 minutes) ==
+J -> MT ++ : ask_links_due(): three days before an online class starts
+MT ->> PR : "paste the private meeting link of your class"
+deactivate MT
+PR -> MT ++ : save_class_link(): set_class_link(class, address)
+return kept for every session to come
+J -> MT ++ : send_due(db, base_url, now): a session starts within the hour
+MT -> MT : follows_online(registration); room_of(session): the professor's link, else new_room()
+MT -> SJ : links_for(class, session): each candidate's own link
+MT ->> C : send_links(): their own link
+deactivate MT
+C -> MT ++ : opens their link: enter(join, now)
+MT -> MT : door(session, now): early, open or closed
+MT -> SJ : the arrival (on time or late)
+return the meeting, when the door is open
+@enduml
+
+' ===== Sequence diagram 2.11 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 2.11 - A week without its course file: the professor reminded
+' scenario: Some days before a week is taught, a professor whose week has no course file yet is reminded once, with the link where to add it. The file is checked against the program before anything is learnt from it or sent.
+' covers: auto:resources
+autonumber
+participant "Scheduler\n(reminders_tick)" as J
+control "resource_reminders" as RR
+entity "ResourceReminder" as R
+actor "Professor" as PR
+boundary "Course page\n/classes/{id}/course" as P
+control "course_materials,\nprogram_match" as CM
+entity "ClassMaterial" as M
+actor "Admin" as A
+
+J -> RR ++ : send_due(db, today, base_url)
+RR -> RR : due(today): weeks whose session comes within the days chosen, with no resource
+loop each week due, once per class and week
+  RR ->> PR : "add the resources of week N" + the course page link
+  RR -> R : ResourceReminder
+end
+return how many went
+PR -> P ++ : uploads the week's file
+P -> CM ++ : the file kept for that week; judge(): does it fit the program?
+alt it fits
+  CM -> M : ClassMaterial accepted: the assistants learn it, it can be sent
+else it looks like another program's, or none
+  CM -> M : review_status "waiting"
+  CM ->> A : accept, move to a class of the right program, or make it a file of that program
+end
+return done
+deactivate P
+A -> RR : Classes › Professors: on or off, how many days before, the text (save_resource_reminders)
+@enduml
+
+' ===== Sequence diagram 2.12 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 2.12 - Programs: their weeks, files, PDFs and videos
+' scenario: The admin adds a program (by hand or from its PDF), the system proposes what it misses, files are checked against it and can write its weekly plan; any program can become a clean PDF (or all of them a catalogue) prepared in an email; the website's videos play inside the application.
+' covers: page:/programs/all, page:/programs/documents, page:/programs/videos
+autonumber
+actor "Admin" as A
+boundary "Programs\n/programs/all" as P
+control "program_files,\nprogram_match" as PF
+control "jobs\n(catalogue_tick)" as CT
+control "program_pdf" as PD
+boundary "Compose\n/inbox/compose" as CO
+control "videos" as V
+
+A -> P ++ : create_program_manual() or process_program_pdf(file)
+P -> CT : catalogue_tick() (every 3 min): a proposal for what is missing
+CT --> P : accept_proposal() / dismiss_proposal()
+A -> P : add files: add_program_files()
+P -> PF ++ : save(program, upload); judge(): fits, other, off, unknown
+alt fits
+  PF -> PF : accept(row); best_plan(program)
+  A -> P : "Use the file's plan": use_file_plan()
+  P -> PF : apply_plan(program, plan): week by week
+else other program or off
+  PF -> PF : waits for the admin: accept, move, or make it a file of that program
+end
+return done
+A -> P : PDF of the program: pdf_page()
+P -> PD ++ : build(program, style, lang): brochure, classic, one page
+return the PDF (download)
+A -> P : send it to a candidate
+P -> PD ++ : send_to_candidate(): store(program, style, lang); message_for(program)
+PD -> CO : the email prepared with the PDF attached (nothing is sent here)
+return done
+deactivate P
+A -> CO : reads, changes, presses Send (diagram 4.5)
+A -> V ++ : Programs › Videos: videos_page()
+V -> V : library(): of_program() week by week, of_website(); embed_url(url)
+return they play inside the application
+@enduml
+
+' ===== Sequence diagram 2.13 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 2.13 - The job market compared with the programs, and suggestions
+' scenario: Once a day the public job boards are read (only public offers; LinkedIn and Facebook are never read, an offer can be pasted by hand). Each program's skills are counted against the offers of its field; the news feeds rank the ideas the Control room suggests.
+' covers: page:/programs/market, new:market-ideas
+autonumber
+participant "Scheduler\n(market_tick, each hour)" as J
+control "market" as MK
+participant "Public job boards,\nnews feeds" as W
+entity "MarketOffer,\nMarketSignal" as E
+control "recommender" as RC
+boundary "Market page\n/programs/market" as P
+actor "Admin" as A
+control "journal,\ncontrol_room" as CR
+
+J -> MK ++ : read_if_due(db): not read in the last 24 hours
+MK -> W : fetch_public(): offers in one shape
+MK -> E : read_public(): keep the offers of the fields taught
+return done
+J -> RC ++ : refresh_if_due(): github_count, devto_count, hn_posts
+RC -> E : today's signals per field
+return done
+A -> P ++ : opens the market page
+P -> MK : overview(): every program against the market
+MK -> MK : analysis(program, offers): what offers ask, what it covers, what to add; trends(offers)
+P --> A : skills counted and compared, the offers behind the figures
+opt an offer copied from LinkedIn or anywhere
+  A -> P : paste_offer(text, title)
+  P -> MK : add_pasted(db, text, title)
+end
+deactivate P
+A -> CR ++ : Control room › Suggestions › "Read the market again now"
+CR -> W : journal.read_all(db) (in the background)
+CR -> CR : suggestions(): ranked, with the training news articles behind each idea
+return the ranking
+@enduml
+
+' ===== Sequence diagram 2.14 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 2.14 - A professor takes an open class
+' scenario: An available professor sees, in their space, the open classes of their programs that wait for a professor and fit their hours and absences (the same checks as the automatic pick). As Settings › Classes says, they take one at once (the admin and its candidates are told), or ask and the admin approves or refuses; a request closes by itself when the class gets a professor another way.
+' covers: new:take-class
+autonumber
+actor "Professor" as PR
+boundary "My space\n/teacher/space" as T
+control "class_takes" as CT
+control "enrollment_service" as ES
+entity "ClassGroup,\nClassTake" as E
+actor "Admin" as A
+actor "Candidates" as C
+
+PR -> T ++ : opens My space
+T -> CT ++ : open_for(db, professor)
+CT -> CT : mode(db): now, approve or off
+loop each class waiting for a professor
+  CT -> ES : able_to_take(class): their program, available, free at its hours, not away on its first day
+end
+return the classes they can take, the soonest first
+T --> PR : "Open classes you can take"
+PR -> T : "Take this class": take_open_class()
+T -> CT ++ : take(db, professor, class): may_take(), checked again
+alt "They take it at once; I am told"
+  CT -> E : professor_id, professor_name
+  CT ->> A : notification "X took the class Y"
+  CT -> ES : tell_class_of_professor([class])
+  ES ->> C : who teaches them, how to write to them
+else "They ask; I approve each one"
+  CT -> E : ClassTake (requested), once
+  CT ->> A : CLASS_TAKE "X asks to take the class Y"
+else "No: only I give the classes", or no longer possible
+  CT -> CT : refused, with the reason
+end
+return taken, or asked
+T --> PR -- : the class is theirs, or "Asked: waiting for the admin"
+opt the admin decides (Professors › Who teaches what)
+  A -> CT ++ : approve_taking_a_class(): approve(row), checked again
+  CT -> E : the class is theirs, the request closes
+  CT ->> PR : "C'est validé" (application, email)
+  CT ->> C : who teaches them
+  deactivate CT
+  note over A, CT : refuse(row, note): the professor is told with the admin's word. waiting(): a class given another way closes its request.
+end
+@enduml
+
+' ===== Sequence diagram 2.15 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 2.15 - A new program gets its level check and its agent
+' scenario: A program is added (by hand, from its PDF or from the website). Within a few minutes, by itself: when the hand-written questions do not cover its subject, its level check questions are written by the cloud model and kept only when a second reading without the answers finds each right one; its agent, which exists from the start, reads on the web what the subject covers, for the team only. The admin is told once both are ready.
+' covers: new:program-setup
+autonumber
+actor "Admin" as A
+participant "Scheduler\n(catalogue_tick,\nevery 3 minutes)" as J
+control "program_setup" as PS
+control "level_bank,\nlevel_check" as LB
+participant "Gemini\n(cloud)" as G
+entity "ProgramSetup" as E
+actor "Candidate" as C
+
+A -> PS : a program is added (Programs, its PDF, or 9antra.tn)
+J -> PS ++ : queue_missing(db): a ProgramSetup row for it
+PS -> LB : subject_of(program): do the hand-written questions cover it?
+alt its subject is covered
+  PS -> E : level_state "bank"
+else another subject
+  PS -> E : level_state "queued"
+end
+deactivate PS
+J -> PS ++ : work_one(db): one piece per pass
+alt its level check
+  PS -> G : write_level(): 12 questions, 4 per step, the right answer and three wrong ones
+  PS -> PS : fits(item): four distinct choices, no "all of the above", short
+  PS -> G : second_reading(questions): answered without the answers
+  PS -> E : kept: the ones it got right, 2 to 3 per step; else "failed", tried again 6 hours later (3 times)
+else its agent's lesson
+  PS -> G : learn(): search "what it teaches, its tools, the work it leads to"
+  PS -> E : agent_notes, agent_sources
+end
+PS -> PS : tell_if_done(): both done
+PS ->> A : "X: its level check and its agent are ready"
+deactivate PS
+...the candidate pays for it...
+C -> LB ++ : their level check: build_form(program)
+LB -> PS : questions_for(db, program): hand-written, else the checked ones
+return the check questions, the choices mixed
+note over A, C : its agent uses what it read only for the team (program_agents.answer(for_team=True)); candidates are answered from the records
+@enduml
+
+' ===== Sequence diagram 3.1 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 3.1 - The level check
+' scenario: Once a candidate has paid in full, their level check is prepared from what the program teaches. It goes at once or some days before the class starts, as the admin chose, with one reminder if they do not answer. Their answers are graded by rules; the admin and the professor see the level and how they answered.
+' covers: auto:level, page:/quiz/all
+autonumber
+control "payment_service" as PS
+control "level_check" as LC
+entity "Quiz" as Q
+participant "Scheduler\n(every 10 minutes)" as J
+actor "Candidate" as C
+boundary "Level check page\n(their link)" as P
+actor "Admin" as A
+
+PS ->> LC : after_payment(registration) (background)
+activate LC
+LC -> LC : can_have_one(registration): paid, still to be trained
+LC -> Q : prepare(): build_form(program): topics_of(program), questions mixed per candidate
+alt timing "paid": at once
+  LC ->> C : send(quiz, base_url): the link
+else timing "before": some days before the first session
+  J -> LC : send_due(now): goes_on(registration) has come
+  LC ->> C : send(quiz, base_url): the link
+end
+deactivate LC
+opt no answer after remind_after()
+  J -> LC ++ : remind_due(base_url, now)
+  LC ->> C : one reminder, never a second
+  deactivate LC
+end
+C -> P ++ : opens the link: by_token(token)
+P -> LC ++ : items_of(quiz)
+return the questions
+C -> P : answers (the page measures the time)
+P -> LC ++ : submit(quiz, answers, timing)
+LC -> LC : read_answers(); missing(); grade(items, answers): the level
+LC -> Q : the answers, the result, read_timing()
+LC ->> A : the level found
+return result_of(quiz)
+P --> C -- : thank you
+A -> LC ++ : Level checks page /quiz/all: overview()
+return each paid candidate: state_of(quiz), answers_of(quiz), how they behaved (attention)
+@enduml
+
+' ===== Sequence diagram 3.2 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 3.2 - The weekly questions, answered "1-B, 2-A"
+' scenario: Every running class gets questions on what it studied once the week's last session is over. They are written from the course files and checked (the local model never decides alone), or from the course plan when there is no file. Candidates answer on a page or by replying "1-B, 2-A"; they get their score and the corrections at once.
+' covers: auto:weekly
+autonumber
+participant "Scheduler\n(every 10 minutes)" as J
+control "weekly_questions" as WQ
+participant "Local model\n(writing_tick)" as LM
+entity "WeekQuestion,\nQuiz" as E
+actor "Candidate" as C
+control "email_assistant" as EA
+actor "Professor" as PR
+
+J -> WQ ++ : send_due(db, base_url)
+loop each running class
+  WQ -> WQ : week_is_over(class, week, now)
+  alt the week has ready questions
+    WQ -> E : ready_questions(class, week)
+  else a course file to read
+    WQ -> E : queue(class, week)
+    LM -> WQ : work_one(): write_week(week): write_for_passage(passage)
+    WQ -> WQ : supported_by(quote, passage); second_reading(); badly_written(): kept only if checked
+  else no file
+    WQ -> E : plan_week_questions(): from the course plan, right by construction
+  end
+  WQ -> E : a Quiz per candidate
+  WQ ->> C : send_week(): the link, or written_out() in the email when the address is local
+end
+deactivate WQ
+PR -> WQ : corrects a question: save_question() (it is theirs now)
+alt answers on the page
+  C -> WQ : the page's answers, graded
+else answers by replying "1-B, 2-A"
+  C -> EA ++ : the reply
+  EA -> WQ ++ : handle_reply(candidate, subject, body)
+  WQ -> WQ : answers_from_text(text, count); read_answers(): replies add up
+  WQ -> E : graded once every question has an answer
+  return result_text(result): the score, the right answer of each one missed
+  EA ->> C : the score and the corrections
+  deactivate EA
+end
+@enduml
+
+' ===== Sequence diagram 3.3 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 3.3 - After each session: its questions and the presence sheet
+' scenario: Some hours after a session, its candidates get two questions on what was taught (from the course plan). Whoever had a link and never came in is marked absent, and the professor confirms the sheet in one tap; the answers show on the presence sheet.
+' covers: auto:session
+autonumber
+participant "Scheduler" as J
+control "session_check" as SC
+control "meetings" as MT
+entity "Attendance,\nSessionJoin" as AT
+actor "Candidate" as C
+actor "Professor" as PR
+boundary "Presence sheet\n/classes/{id}/attendance" as P
+
+J -> SC ++ : send_due(db, base_url, now) (every 10 minutes)
+SC -> SC : plan(now): every session that ended some hours ago
+SC -> SC : plan_questions(class, week, topic): the session's subject, one thing it taught
+SC ->> C : the questions (a link, or questions_written() to answer by replying)
+return how many went
+J -> MT ++ : after_sessions(db, base_url, now) (each minute)
+MT -> AT : sheet(class, session): who came in through their link
+MT -> AT : never came in: absent
+MT ->> PR : confirm the presence in one tap
+deactivate MT
+PR -> P ++ : attendance_page(class)
+P -> SC : evidence(class): sent, answered, score of each candidate
+P --> PR : the sheet with arrivals and answers
+PR -> P : confirms or corrects: save_attendance(class, session)
+P -> AT : Attendance
+deactivate P
+opt the admin resets the session's questions
+  PR -> SC : send_again(class, base_url): those who did not answer get their link again
+end
+@enduml
+
+' ===== Sequence diagram 3.4 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 3.4 - A course question goes to the candidate's professor
+' scenario: A paid candidate of a class running now asks a technical question. It goes to their professor (application, email, WhatsApp), with the passage of their own course that holds the question's words; the candidate is told. The professor's answer goes back the way chosen, signed, and is learnt for the program.
+' covers: auto:questions, new:course-question-running, new:prof-technical
+autonumber
+actor "Candidate" as C
+control "email_assistant" as EA
+control "course_questions" as CQ
+entity "TeamMessage,\nProfessorAnswer" as E
+actor "Professor" as PR
+participant "Scheduler\n(reminders_tick)" as J
+actor "Admin" as A
+
+C -> EA ++ : "Quelle est la différence entre une liste et un tuple ?"
+EA -> CQ : is_learning_question(text) / is_technical(text)
+EA -> CQ ++ : ongoing_class_of(candidate, text)
+return (registration, class) of the class running now
+alt no class running for it
+  EA -> CQ : not_ongoing(candidate, text): not started, ended, or the month not paid
+  EA ->> C : why it is not taken now
+else not paid
+  EA -> CQ : unpaid_registration(); pay_first_text()
+  EA ->> C : pay first
+else asked before by this program
+  EA -> EA : answered_before() (diagram 3.5)
+else a new question
+  EA -> CQ ++ : forward(candidate, message, registration, class, professor_of(class))
+  CQ -> E : the question in the professor's conversation
+  CQ ->> PR : the question (application, email, WhatsApp)
+  return team message
+  EA -> CQ : from_course(class, question): the passage of their course
+  EA ->> C : forwarded_text(professor) + course_passage_text(passage)
+end
+deactivate EA
+PR -> CQ ++ : Messages: answer(question_row, text), the way: as asked, email, WhatsApp or both
+CQ ->> C : the answer, reworded, signed by the professor
+CQ -> E : learn(): kept for the next candidates of the program (not for their own work: own_work())
+deactivate CQ
+J -> CQ : remind_due(): no answer, the professor after a day, the admin after two
+CQ ->> A : still waiting
+@enduml
+
+' ===== Sequence diagram 3.5 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 3.5 - Asked before: answered by itself with the professor's answer
+' scenario: Another candidate of the same program asks the very same question: the professor's earlier answer goes at once and the professor is told. A question that is only alike gives the professor a one-tap draft. A candidate of another program goes to their own professor; "that's not quite it" goes back to the professor.
+' covers: new:prof-learnt
+autonumber
+actor "Candidate\n(same program)" as C
+control "email_assistant" as EA
+control "course_questions" as CQ
+entity "ProfessorAnswer" as PA
+actor "Professor" as PR
+actor "Candidate\n(other program)" as O
+
+C -> EA ++ : the same question
+EA -> CQ ++ : answered_before(program_id, question_of(message), asked)
+CQ -> PA : learnt_answers(): one of its sure wordings, word for word once
+return the earlier answer
+EA ->> C : answered_before_text(entry, registration): the professor's answer
+EA -> CQ : given_again(entry, candidate, message, thread)
+CQ -> PA : counted, kept for the admin to read
+CQ ->> PR : told in the application
+deactivate EA
+opt the candidate replies "that's not quite it"
+  C -> EA ++ : the reply
+  EA -> CQ : follows_given_again(thread): yes
+  EA -> CQ : forward(): to the professor, as promised (diagram 3.4)
+  deactivate EA
+end
+O -> EA ++ : the same question, another program
+EA -> CQ : answered_before(program_id of their program): nothing
+EA -> CQ : forward() to their own professor
+deactivate EA
+PR -> CQ ++ : Messages: help_for(rows): alike(program_id, question): earlier answers in one tap
+CQ --> PR -- : the draft to send or change
+@enduml
+
+' ===== Sequence diagram 3.6 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 3.6 - Every conversation with the professors, and a word to warn them
+' scenario: The admin sees every question candidates asked and every answer professors gave. On an answer they can warn the professor with a word and stop it being given by itself. From the inbox, a candidate's message waiting for the admin can be sent to their professor in one tap.
+' covers: new:prof-supervise, new:ask-professor
+autonumber
+actor "Admin" as A
+boundary "Professors ›\nQuestions & answers" as P
+boundary "Inbox\n/inbox" as I
+control "course_questions" as CQ
+entity "ProfessorAnswer,\nTeamMessage" as E
+actor "Professor" as PR
+actor "Candidate" as C
+
+A -> P ++ : opens Questions & answers
+P -> CQ ++ : conversations(db)
+return waiting and answered, the latest first
+A -> P : on an answer: "Warn them", a word, "Stop giving this answer by itself"
+P -> CQ ++ : warn_about_an_answer(): warn(row, text, stop)
+CQ -> E : the word kept on the answer
+CQ ->> PR : the word with the question and their answer (application, email, WhatsApp)
+opt stop
+  CQ -> E : change_learnt(row): no longer given by itself
+end
+return done
+deactivate P
+note over C, CQ : the next candidate who asks goes to the professor again
+A -> I ++ : on a message waiting for the admin: "Ask their professor"
+I -> CQ ++ : send_on(db, message)
+CQ -> E : the question in the professor's Messages
+CQ ->> PR : the question
+CQ ->> C : "your question went to your professor"
+return done
+I --> A -- : it leaves the admin's list
+PR -> CQ : answer(question_row, text): learnt like the others (diagram 3.4)
+@enduml
+
+' ===== Sequence diagram 3.7 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 3.7 - The course files, only once the admin allows them
+' scenario: A candidate asks for a week's course. When its files are there and the admin allowed the class's files, they are attached at once. Not allowed yet: the request waits and the admin gets one button. Not there yet: the professor is asked, and the files go by themselves when they are added.
+' covers: new:files-switch
+autonumber
+actor "Candidate" as C
+control "email_assistant" as EA
+control "course_requests" as CR
+entity "ClassGroup,\nClassMaterial" as E
+actor "Admin" as A
+boundary "Course page\n(files switch)" as P
+actor "Professor" as PR
+
+C -> EA ++ : "Pouvez-vous m'envoyer le cours de la semaine 2 ?"
+EA -> CR : asks_for_material(text)
+EA -> CR ++ : lookup(candidate, text): their class, week_asked(), files_of(class, week)
+return state: ready, held or missing
+alt ready and allowed(class)
+  EA -> CR : answer(): attach(files)
+  EA ->> C : the week's files attached
+else the files are there, not allowed yet
+  EA -> CR : keep_waiting(candidate, found, message); tell_admin_held(candidate, found)
+  CR ->> A : bell: "Allow the files for this class"
+  EA ->> C : passed_on_text(): the team sends them
+else missing
+  EA -> CR : keep_waiting(); course_questions.forward() to the professor
+  EA ->> C : passed_on_text(professor)
+end
+deactivate EA
+A -> P ++ : turns the switch on (files_to_candidates)
+P -> CR ++ : set_allowed(class, on, by): files_allowed_at, files_allowed_by
+CR -> E : the switch kept on the class
+return waiting_count(class)
+P ->> CR : deliver_all_task(class_id) (background)
+CR ->> C : every request waiting for these files
+deactivate P
+PR -> P ++ : adds the files of the week
+P -> E : ClassMaterial of that week
+P ->> CR : deliver_waiting_task(class_id, week): deliver_waiting() (when allowed)
+CR ->> C : the files
+deactivate P
+@enduml
+
+' ===== Sequence diagram 3.8 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 3.8 - After the sessions: rating QR code, review QR code, certificate
+' scenario: The admin chooses which QR codes go (off at first): after each session a QR code to rate it, after the last session the review QR code, and the certificate with a QR code anyone can check, once paid in full. The rating QR code can also be sent now from the class's page.
+' covers: new:qr-choice, new:certificate, new:rating-now
+autonumber
+actor "Admin" as A
+participant "Scheduler\n(reminders_tick)" as J
+control "after_sessions" as AS
+control "certificates,\nqr_codes" as CT
+entity "SessionRating,\nCertificate" as E
+actor "Candidate" as C
+actor "Anyone" as X
+
+A -> AS : Reminders: switch on the cards wanted, set when each goes (mark_since(kind))
+J -> AS ++ : tick(db, now)
+loop each session that ended: last_held(class, now)
+  opt session_qr is on
+    AS -> E : rating_for(session, class, registration): SessionRating
+    AS ->> C : the QR code and its link /rate/{token}
+  end
+  opt review_qr is on and it was the last session
+    AS ->> C : review_qr(class, registrations): their own review page as a QR code
+  end
+end
+opt certificate is on
+  AS -> AS : may_have_certificate(registration, last_day): paid in full?
+  AS -> CT ++ : send_certificate(registration): issue(registration)
+  CT -> E : Certificate, code 9A-XXXX-XXXX-XXXX
+  CT -> CT : pdf(certificate): landscape A4, name, program, dates, hours, the QR code
+  return the PDF
+  AS ->> C : the certificate (who still owes gets it when they pay)
+end
+deactivate AS
+A -> AS ++ : class page: "Send the rating QR code of the last session now"
+AS -> AS : session_qr_now(class)
+AS ->> C : the QR code at once (even with the card off)
+deactivate AS
+C -> AS : scans, gives the stars: save_rating(row, stars, words)
+AS -> E : the session's stars show on the class's page (class_view)
+X -> CT ++ : scans the certificate's QR code: /certificate/{code}: by_code(code)
+return "Certificat authentique": the name and the program
+@enduml
+
+' ===== Sequence diagram 3.9 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 3.9 - The review when a class finishes
+' scenario: When a class finishes, each candidate is asked what they thought, with five stars to tap (WhatsApp first when it sends by itself). A happy candidate is invited to leave a public review; one who is not is thanked privately and the team contacts them. A reply by email is read as an opinion or as a question.
+' covers: auto:reviews
+autonumber
+control "enrollment_service" as ES
+control "program_feedback" as PF
+entity "CandidateFeedback" as E
+participant "Scheduler\n(every 10 minutes)" as J
+actor "Candidate" as C
+boundary "Their review page\n/opinion/{token}" as P
+actor "Admin" as A
+
+ES -> PF : the class is COMPLETED: queue_class(class, registrations)
+PF -> E : review_row() for each candidate, waiting
+J -> PF ++ : send_due(db)
+PF -> PF : first_way(): WhatsApp first, else email; asked_by_qr(row): not twice
+PF ->> C : ask(registration): star_links(row): five stars, each a link
+deactivate PF
+alt taps a star
+  C -> P ++ : by_token(token) with that rating
+  P -> PF ++ : change(row): the stars, then a few words, then their professor
+  PF -> E : answer(row)
+  alt is_low(row): 1 to 3 stars
+    PF ->> A : notification: contact them
+    A -> PF : contacted(row, by)
+  else happy
+    PF --> C : google_reviews(): where to leave a public review
+  end
+  return done
+  deactivate P
+else replies by email
+  C -> PF ++ : from_reply(registration_id, body, message_id)
+  PF -> PF : reading_of(text): opinion, question or both
+  opt a question read as an opinion
+    PF -> PF : withdraw(message, row): the request waits again
+  end
+  deactivate PF
+end
+A -> PF : Feedback: overview(), of_program(), of_professor(name)
+@enduml
+
+' ===== Sequence diagram 3.10 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 3.10 - Who may drop out, and what to do for them
+' scenario: The admin asks Yasmine who may drop out. Each candidate at risk is scored from the records (absences, unanswered questions, payments, feelings in their messages) with the reasons in plain words, and the first thing to do: a message already prepared, sent only by the admin.
+' covers: yasmine:keep
+autonumber
+actor "Admin" as A
+boundary "Yasmine's window" as Y
+control "orchestrator" as O
+control "keep_them" as K
+control "dropout" as D
+entity "Registration,\nAttendance,\nCandidateEmail" as E
+boundary "Compose\n/inbox/compose" as CO
+
+A -> Y ++ : "Qui risque d'abandonner ?"
+Y -> O ++ : the message
+O -> K : wants(message)
+O -> K ++ : answer(db, message, history)
+K -> D ++ : at_risk(db, limit, now)
+loop each registration in a running class
+  D -> E : of_registration(registration, now): absences, late, unanswered questions, owed months, feelings
+end
+return the likeliest first: score, level, reasons
+K -> K : _with_step(item): the message prepared for them, else the step for why
+return who, why, what to do (cards and links)
+return done
+Y --> A -- : the people at risk, each with one step
+opt one person named ("et Karim ?")
+  A -> K : _person(db, person): how likely, why, what to do
+end
+A -> CO : opens the prepared message, reads, sends (diagram 4.5)
+@enduml
+
+' ===== Sequence diagram 4.1 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 4.1 - An email from a candidate: answered alone or prepared for the admin
+' scenario: Every minute the mailbox is read. Each email of a candidate is kept in their discussion and read by the assistant: the special cases first (receipts, answers to questions, a change of way, a wish to register, how things work), then any question is read by the cloud model and answered only from this candidate's facts. Only a sure, whole answer goes alone; anything else waits in the Inbox with a draft and the reason.
+' covers: auto:answers, page:/inbox
+autonumber
+actor "Candidate" as C
+participant "Mailbox\n(IMAP / SMTP)" as MB
+control "mailbox_service" as MS
+control "email_assistant" as EA
+control "cloud_reply,\nknowledge_service" as CR
+entity "EmailThread,\nCandidateEmail" as E
+boundary "Inbox\n/inbox" as I
+actor "Admin" as A
+
+== The email arrives ==
+C -> MB : an email
+MS -> MB : poll(db) each minute: _poll_once()
+MS -> EA ++ : ingest_inbound(sender, subject, body, message_id, attachments)
+EA -> EA : the candidate by their address (a stranger: diagram 1.8; a professor: diagram 4.10)
+EA -> E : find_thread() or open_thread(); record_message(); email_files.store_inbound()
+EA ->> EA : queue_processing(message_id)
+deactivate EA
+== It is read ==
+EA -> EA ++ : process_inbound(message): _process_inbound()
+EA -> EA : analyse(subject, body, rules): language, intent, does it need a reply?
+opt no reply needed ("merci", an automatic email)
+  EA -> E : set aside, with why (reply_rules)
+end
+opt a picture or a PDF of a payment
+  EA -> EA : payment_proofs.from_message() (diagram 1.4)
+end
+opt answers "1-B, 2-A" to questions waiting
+  EA -> EA : weekly_questions.handle_reply() (diagram 3.2)
+end
+opt "oui" / "non" to the month coming
+  EA -> EA : monthly.answer() (diagram 1.5)
+end
+opt online instead of on site, or the other way
+  EA -> EA : mode_change.handle() (diagram 1.11)
+end
+opt a place in another program
+  EA -> EA : registration_requests.from_candidate() (diagram 1.7)
+end
+deactivate EA
+newpage
+== It is answered ==
+activate EA
+alt the assistant is off, a "never alone" subject, or sensitive (refund, complaint)
+  EA -> I : _ask_admin(thread, message, reason): no draft
+else
+  EA -> EA : how_answer(): how things work (diagram 4.3)
+  EA -> CR ++ : read(candidate, message, subject) (diagram 4.4), else find_answer(): taught, knowledge, their record
+  return answer, confidence, what blocks it
+  EA -> EA : course questions and files: diagrams 3.4, 3.5, 3.7
+  EA -> EA : missed_requests(): is every point answered? the tone: worried, frustrated
+  alt sure, whole, mode "auto", fewer than 6 automatic replies today
+    EA -> MB : compose_reply(); email_threads.deliver()
+    MB ->> C : the answer
+  else
+    EA -> I : _ask_admin(thread, message, reason, draft)
+  end
+end
+EA -> EA : orchestrator.note(): which agent, what came of it
+deactivate EA
+A -> I ++ : reads the draft, changes it, sends: reply(thread_id, body, learn)
+I ->> C : the admin's answer
+opt "learn"
+  I -> CR : save_entry(): the next same question is answered alone
+end
+deactivate I
+@enduml
+
+' ===== Sequence diagram 4.2 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 4.2 - A WhatsApp or SMS from a candidate
+' scenario: A candidate writes on WhatsApp (the Business number) or by SMS (the centre's Android phone). The message joins their discussion, marked with its way, and the same assistant as for emails reads and answers it, by the same way, when the admin lets it answer alone there.
+' covers: auto:whatsapp, auto:sms, new:test-copy-write
+autonumber
+actor "Candidate" as C
+participant "WhatsApp Cloud API /\nAndroid SMS phone" as W
+boundary "Webhooks\n/whatsapp, /sms" as H
+control "whatsapp_inbox" as WI
+control "email_assistant" as EA
+entity "EmailThread,\nCandidateEmail" as E
+control "whatsapp, sms" as S
+actor "Admin" as A
+
+C -> W : "kifech nkhallas ?"
+W -> H ++ : the message (signed)
+H -> WI ++ : receive(phone, text, wa_id, name) / receive_sms()
+WI -> WI : the candidate by their number
+alt not a candidate
+  WI -> WI : a professor: team_messages.from_whatsapp(); a stranger: diagram 1.8
+else a candidate
+  WI -> E : email_threads.record_message(channel "whatsapp" or "sms", status "processing")
+  opt a photo or a document
+    WI -> S : whatsapp.download_media(id); email_files.store_inbound()
+  end
+end
+return message
+H ->> EA : queue_processing(message_id)
+deactivate H
+EA -> EA ++ : process_inbound(message) (diagram 4.1), in Tunisian when they wrote in Tunisian
+alt whatsapp_mode_of(settings) is "auto" and the answer is sure
+  EA -> S : send_tracked(): the answer by the same way
+  S -> W : the message
+  W ->> C : the answer
+  W ->> S : sent, delivered, read (delivery tracking)
+else review, or not sure
+  EA ->> A : in the Inbox, marked WhatsApp, with the draft
+end
+deactivate EA
+@enduml
+
+' ===== Sequence diagram 4.3 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 4.3 - How things work, answered when asked
+' scenario: A message that asks only how registering, paying, the placement in a class or the course work goes is answered from the centre's own rules and settings, without the cloud reader, with where this candidate stands. Anything else it asks waits for the reader or the admin.
+' covers: new:how-it-works
+autonumber
+actor "Candidate" as C
+control "email_assistant" as EA
+control "how_it_works" as HW
+entity "SystemSettings" as S
+entity "Registration,\nClassGroup" as R
+control "cloud_reply" as CR
+actor "Admin" as A
+
+C -> EA ++ : "Comment ça marche l'inscription et le paiement ?"
+EA -> HW ++ : how_answer(): answer(db, text, lang)
+HW -> HW : topics(text): registration, payment, placement, course (not refund, cancel, complaint, a problem)
+HW -> S : paragraphs(found, lang): form link, RIB, month_remind_days, month_grace_days, gap_days, auto_create
+HW -> R : personal(candidate, found): their payment, their class, its days and hours ("Pour vous :")
+HW -> HW : left_over(text, found): what these topics do not answer
+return text, topics, left
+alt nothing left over
+  EA ->> C : the answer (method "how"), in their language
+else something else is asked (a trainer's name, a refund...)
+  EA -> CR : read(): the rest (diagram 4.4)
+  opt still not whole
+    EA ->> A : the Inbox, with the draft and what is missing
+  end
+end
+deactivate EA
+@enduml
+
+' ===== Sequence diagram 4.4 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 4.4 - Any question: read by the cloud model, answered only from the facts
+' scenario: The cloud model (Gemini, the centre's free keys in turn) reads the question with read-only tools scoped to this candidate, then writes the answer from the facts found, point by point with its evidence. The application checks every figure, link and quoted fact; an answer that is not supported never goes alone.
+' covers: auto:answers
+autonumber
+control "email_assistant" as EA
+control "cloud_reply" as CR
+control "cloud_answer" as CA
+control "lookups" as L
+control "cloud_model" as CM
+participant "Gemini\n(cloud)" as G
+
+EA -> CR ++ : read(candidate, message, subject)
+CR -> CA ++ : answer(question, tools, role "candidate")
+CA -> CM ++ : 1. read: the question and the tools
+CM -> CM : the next key and model that is not resting (PerDay quota)
+CM -> G : READING model (flash-lite)
+G --> CM : the tools it wants
+return calls
+CA -> L : my_payments, my_progress, rules, search ... (only this candidate's records)
+L --> CA : FACTS
+CA -> CM ++ : 2. write a JSON answer from FACTS, each point with its evidence
+CM -> G : WRITING model
+G --> CM : route, kind, answer, asks, sensitive
+return reply
+CA -> CA : check(reply, facts, question, asks): figures, links, quoted facts not in FACTS
+return answer, checks
+CR -> CR : route: answer, course_question, course_files, quiz_answers, review, sensitive
+return as_found(found)
+alt sensitive
+  EA -> EA : _ask_admin(): no draft
+else course question or course files
+  EA -> EA : the professor or the files (diagrams 3.4, 3.7)
+else checked and whole
+  EA -> EA : method "cloud": may go alone
+else something unsupported
+  EA -> EA : a draft for the admin, with what was not supported
+end
+@enduml
+
+' ===== Sequence diagram 4.5 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 4.5 - Write a message: reword, preview, send
+' scenario: Under every message box a Reword bar turns a few words (Tunisian, French or English) into a proper message, keeping figures and hours; the admin's words come back with one tap. In a discussion, "Reword and send" can send by itself after three seconds when nothing important changed. In Compose, the email is previewed with the signature and sent to each candidate with their own values.
+' covers: page:/inbox/compose, new:reword-bar, new:reword-send
+autonumber
+actor "Admin" as A
+boundary "Compose, Team chat,\nReminders, a discussion" as P
+control "rewording" as RW
+control "email_composer" as EC
+control "channels" as CH
+actor "Candidate" as C
+
+A -> P ++ : "ija ghodwa m3a 9h", Reword
+P -> RW ++ : reformulate_any(): reword(words)
+RW -> RW : the cloud writer, else the local one; figures(text) before and after
+return reply, warning (a figure changed or a name added), by
+P --> A : the proper message; "Put my words back" brings them back
+alt in a discussion with "Send by itself when well reworded" on
+  A -> P : "Reword and send"
+  P -> RW ++ : reformulate(thread_id): for_reply(note)
+  return reply, ready, why
+  alt ready
+    P --> A : a green bar for 3 seconds ("Stop" sends nothing)
+    P -> CH : reply(thread_id, body)
+    CH ->> C : the answer
+  else a figure changed or a name added
+    P --> A : it waits, the reason in red
+  end
+else Compose
+  A -> P : subject, title, body with {variables}, picture, button, files
+  P -> EC ++ : compose_preview(): render(db, ...)
+  return subject, text, HTML as it will arrive
+  A -> P : Send
+  P ->> EC : compose_send(): send_many_task(candidate_ids, fields)
+  loop each candidate
+    EC -> CH : send_one(candidate): their own values, the signature
+    CH ->> C : the email, kept in their discussion
+  end
+end
+deactivate P
+@enduml
+
+' ===== Sequence diagram 4.6 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 4.6 - Before answering: about the candidate, what to say
+' scenario: An open discussion shows, beside the messages, what to know about the candidate (programs, payments, class, presence, feelings) and a few sentences to say, the likeliest first; one tap puts a sentence in the answer.
+' covers: new:about-say
+autonumber
+actor "Admin" as A
+boundary "Inbox discussion\n/inbox" as I
+control "discussion_help" as DH
+control "emotions,\nbehaviour" as EB
+entity "Candidate,\nRegistration,\nAttendance" as E
+
+A -> I ++ : opens a discussion
+I -> DH ++ : for_discussion(candidate, last message)
+DH -> DH : about(candidate, now): their first name, programs, tiles
+DH -> E : payments, class, presence, level, weekly results
+DH -> EB : how they feel in their messages, how they behave (counted once)
+DH -> DH : to_say(candidate, last): the sentences, likeliest first; language_of(candidate)
+return about, say, lang
+I --> A : "About" and "What to say"
+A -> I : taps a sentence
+I --> A -- : the sentence is in the answer box (then Reword, Send: diagram 4.5)
+@enduml
+
+' ===== Sequence diagram 4.7 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 4.7 - The automatic emails: change their words, try them, reset them
+' scenario: Every email the system sends by itself has its template: the admin changes its words and design, previews it, sends it to their own address to see it in a real mailbox, switches it on or off, and can bring back the original.
+' covers: page:/inbox/templates
+autonumber
+actor "Admin" as A
+boundary "Templates\n/inbox/templates" as P
+control "email_templates" as ET
+entity "EmailTemplate" as T
+participant "SMTP server" as M
+
+A -> P ++ : opens a template (welcome, payment_reminder, review_qr ...)
+A -> P : changes the subject, the title, the body, the button, the design
+P -> ET ++ : auto_preview(payload)
+return the email as candidates will see it
+A -> P : "Send me a test"
+P -> ET ++ : auto_test(): send_test(to_email, rendered)
+ET -> M : to the centre's own address
+return the error, if any
+A -> P : Save
+P -> T : save_auto(key, subject, title, body, closing, style, is_active)
+opt "Reset"
+  A -> P : The original
+  P -> T : reset_auto(key): the original words and design
+end
+P --> A -- : the next automatic email uses it (email_templates.send)
+@enduml
+
+' ===== Sequence diagram 4.8 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 4.8 - Teach the assistants: answers, facts, pages, and what they know per program
+' scenario: The admin teaches an answer, tells a fact in any language, or lets the assistant learn from a public page or a pasted text (LinkedIn, Facebook and Google are never fetched). Every assistant knows it at once; a test shows what would be found for a question and how sure it is.
+' covers: page:/inbox/knowledge, page:/programs/expertise
+autonumber
+actor "Admin" as A
+boundary "What the assistant knows\n/inbox/knowledge" as P
+control "knowledge_service" as KS
+control "knowledge_import" as KI
+entity "KnowledgeEntry" as K
+participant "Scheduler\n(knowledge_tick, 30 min)" as J
+boundary "What it knows per program\n/programs/expertise" as X
+
+alt an answer
+  A -> P ++ : question and answer
+  P -> KS : save_entry(): same_question()? add_wording()
+else a fact
+  A -> P : "Le centre est fermé le 15 novembre"
+  P -> KS : save_fact(text, program_id)
+else a page or a text
+  A -> P : a public link or a pasted text
+  P -> KI : import_knowledge(url, text, title): private addresses refused
+end
+KS -> K : KnowledgeEntry, embedded
+A -> P : Test: "quels sont les horaires ?"
+P -> KS ++ : test_knowledge(): search(db, query)
+return the best passages, quality_of(score)
+deactivate P
+J -> KS ++ : sync_knowledge(db): programs, classes, website, posts, course files
+KS -> K : only what changed is embedded again
+deactivate KS
+A -> X ++ : programs_expertise()
+X --> A -- : each program week by week, and what is still thin
+@enduml
+
+' ===== Sequence diagram 4.9 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 4.9 - Frequent questions, answered by every assistant within their event
+' scenario: The frequent questions are kept in the database (the Summer Camp carousel first, then the most asked, counted every 30 minutes). Every assistant answers them, but an event's answer only when the event is named. A carousel's pictures can be read to fill them.
+' covers: new:faq, new:faq-read
+autonumber
+actor "Admin" as A
+boundary "Frequent questions\n/inbox/knowledge" as P
+control "faq" as F
+entity "FaqItem,\nKnowledgeEntry" as E
+participant "Scheduler\n(every 30 minutes)" as J
+actor "Candidate\nor admin" as C
+control "email_assistant,\norchestrator" as AS
+
+F -> E : ensure_seed(): the Summer Camp FAQ, written in once
+J -> F ++ : refresh(db): frequent(days, most): questions grouped by meaning, counted
+F -> E : counts, new frequent questions
+deactivate F
+A -> P ++ : writes or changes one: save_faq()
+P -> F : save(db, question, answer, theme): its taught answer and its line
+opt "Read a carousel's pictures"
+  A -> P : the slides of a post
+  P -> F ++ : read_faq_pictures(): read_slides(pictures): read_slide(data) for each
+  return each slide's question and answer, ready to check and keep
+end
+deactivate P
+C -> AS ++ : "kifech el wa9t fel summer camp ?"
+AS -> F : theme_of(entry); fits(entry): the event is named
+AS --> C : the Summer Camp's Saturdays and Wednesdays
+C -> AS : "quels sont les horaires ?"
+AS -> F : fits(entry): no event named, the Summer Camp answer is not used
+return the centre's usual hours
+@enduml
+
+' ===== Sequence diagram 4.10 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 4.10 - The team chat with professors and members
+' scenario: The admin writes to a professor or a team member in the application, by email or WhatsApp; their answer comes back into the same conversation whatever way they use. The assistant prepares an answer to what they ask, sent alone only when the admin allowed it and it is a taught answer, matched surely.
+' covers: page:/inbox/team
+autonumber
+actor "Admin" as A
+boundary "Team chat\n/inbox/team" as P
+control "team_messages" as TM
+entity "TeamMessage" as E
+participant "Email, WhatsApp" as W
+actor "Professor\nor member" as PR
+
+A -> P ++ : person, words, ways (application, email, WhatsApp)
+P -> TM ++ : team_send(): send(key, text, channels, author)
+TM -> E : TeamMessage (out)
+alt the application
+  TM ->> PR : in their Messages (and on their phone: phone_push)
+else email or WhatsApp
+  TM -> W : _email(found, text) / WhatsApp (inside the 24 hours window, else "To send on WhatsApp")
+  W ->> PR : the message
+end
+return done
+deactivate P
+alt answers in the application
+  PR -> TM ++ : my_messages_write() / member_write(user, text)
+else answers by email or WhatsApp
+  PR -> W : the answer
+  W -> TM : from_email() / from_whatsapp(): receive(key, text, channel)
+end
+TM -> E : TeamMessage (in), in the same conversation
+TM -> TM : absence_messages.on_message() for a professor (diagram 2.6)
+TM -> TM : suggest(text): a taught answer?
+opt answers_alone(db) and a sure taught answer
+  TM ->> PR : send(): the assistant's answer
+end
+TM ->> A : notification "X wrote to you"
+deactivate TM
+@enduml
+
+' ===== Sequence diagram 4.11 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 4.11 - The agents and the orchestrator
+' scenario: Every request (an email, a WhatsApp, a question to Yasmine) is routed by rules to the agent that handles it, and written down. The Agents page shows what each agent did lately and the graph every question travels through; a test question lights the step and the agent that would take it.
+' covers: page:/assistant/agents
+autonumber
+actor "Admin" as A
+boundary "Agents\n/assistant/agents" as P
+control "orchestrator" as O
+control "message_categories" as MC
+entity "AgentRun" as R
+participant "LangGraph" as G
+
+note over O, R : each request handled: note(db, agent, category, channel, outcome, took_ms)
+A -> P ++ : opens the page
+P -> O ++ : overview(db, days): what each agent did, the latest requests, the ways they came
+O -> R : the runs of the last weeks
+return figures
+P -> O ++ : drawing(): the graph's steps in rows
+O -> G : graph(): read, talk, page, go, summary, write, keep, cases, system, review, set_aside, cloud, marketing, trends, program, tools, consult, finish
+return the steps and their links
+P --> A : the agents and the graph
+A -> P : a test question
+P -> O ++ : route(text, user)
+O -> MC : the category (by words, or by the reader)
+O -> O : first_step(db, message, user, agent): rules only, in order
+return category, agent, step
+P --> A -- : the step and the agent that would take it light up
+O -> R : forget_old(now): runs older than KEEP_DAYS go
+@enduml
+
+' ===== Sequence diagram 4.12 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 4.12 - Yasmine answers a question
+' scenario: The admin (or a team member) asks Yasmine anything, in Tunisian, French, Arabic or English. The question goes through the graph: small talk and jokes, "where were we?", a summary, or any question read by the cloud model with read-only tools (figures, search, the job market). She asks back when it is unclear, answers only what was asked, in the language chosen, with cards drawn from the facts; the conversation is remembered.
+' covers: yasmine:figures, yasmine:cards, yasmine:search, yasmine:summary, yasmine:ask, yasmine:languages, yasmine:joke, yasmine:remember, yasmine:market
+autonumber
+actor "Admin" as A
+boundary "Yasmine's window" as Y
+control "orchestrator" as O
+control "conversation" as CV
+control "lookups,\ncloud_answer" as L
+control "cards,\npictures" as CD
+entity "ChatLine" as E
+
+A -> Y ++ : "Combien ont payé ce mois ?"
+Y -> O ++ : chat_with_assistant(): dispatch_chat(message, history)
+O -> CV : history(user): what was said before
+O -> O : graph(): read, then first_step(message, user, agent)
+alt only small talk or a joke
+  O -> O : talk: small_talk.JOKES, "Une autre !"
+else "where were we?"
+  O -> CV : recall(user, lang)
+else "résume ..."
+  O -> O : summary: summarize (a candidate, a class, the day, the page)
+else any other question
+  O -> L ++ : cloud: answer(question, tools, role "admin")
+  L -> L : the lookups: figures, search, job_market, news, waiting_today, what_happened ...
+  L -> L : ask_back when the question is unclear; check(reply, facts)
+  return reply, facts
+end
+O -> CD : finish: from_facts(facts, reply, lang): tiles, bars, ring, people, timeline
+O -> CD : pictures.for_answer(): a moving picture
+return the answer in the language chosen, short, the rest one tap away
+Y -> CV : save(user, question, found, path)
+CV -> E : the conversation (60 days)
+Y --> A -- : the answer and its cards
+@enduml
+
+' ===== Sequence diagram 4.13 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 4.13 - Yasmine writes and sends: "write to ... winik"
+' scenario: The admin tells Yasmine to write to someone, in any words ("write to Ahmed winik", "ab3athli message l Fares"). She reads who and what, asks which one when several people have that name (one tap each, then the one chosen is remembered), rewords the words into a proper message and sends it at once when "Send at once" is on, else prepares it. She can also send a program's PDF or prepare an email.
+' covers: yasmine:send, yasmine:prepare, yasmine:documents, new:yasmine-write
+autonumber
+actor "Admin" as A
+boundary "Yasmine's window" as Y
+control "orchestrator" as O
+control "chatbot_send" as CS
+control "reminder_writer,\nrewording" as RW
+control "channels" as CH
+actor "Candidate" as C
+
+A -> Y ++ : "write to Ahmed winik"
+Y -> O ++ : dispatch_chat(): first_step: chatbot_send.wants() = "write"
+O -> CS ++ : handle(db, message)
+CS -> CS : from_tunisian(message): the order in French words
+CS -> CS : parse(message): who, what, ways; split_names(): ("ahmed", "winik")
+CS -> CS : resolve(db, who): people found, unknown names, names several people have
+alt several people are called Ahmed
+  CS --> O : "Which Ahmed?" one tap each
+  A -> Y : taps one (the next time she takes the one chosen, and says so)
+end
+alt a program's PDF ("envoie le programme DevOps à Fares")
+  CS -> CS : document_order(message): chatbot_actions.document()
+else words to send
+  CS -> RW : reword_from_tunisian(words, first_name): "winik = où es-tu"
+end
+alt auto_send(db): "Send at once" is on
+  CS -> CH : the message, by the way asked or the first that reaches them
+  CH ->> C : the message
+else
+  CS -> CS : prepared: /inbox/compose?candidate=&body= (navigate)
+end
+return what she did, in the admin's language
+return done
+Y --> A -- : "sent to Ahmed Ben Ali" (or the message to read and send)
+@enduml
+
+' ===== Sequence diagram 4.14 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 4.14 - Yasmine guides: what a page does, and going there
+' scenario: Asked what a page is for, Yasmine gives the page's tour as steps with a button that walks through it. Asked to open a page or someone's file, to go back, or for the visit, she checks the person may open it and takes them there.
+' covers: yasmine:guide, yasmine:go
+autonumber
+actor "Admin\nor professor" as A
+boundary "Yasmine's window" as Y
+control "orchestrator" as O
+control "page_help,\npage_tours" as PH
+control "navigate" as N
+boundary "The page" as P
+
+A -> Y ++ : "à quoi sert cette page ?"
+Y -> O ++ : dispatch_chat(message, path)
+O -> PH ++ : page: answer(db, message, user, lang, path)
+PH -> PH : guide(db, path, lang): title, purpose, parts (what, do, change)
+return a "steps" card and a walk button
+return done
+Y --> A : the page's parts
+A -> P : "walk me through it": ?tour=1, the spotlight goes part to part
+A -> Y : "ouvre le dossier de Karim"
+Y -> O ++ : dispatch_chat()
+O -> N ++ : go: answer(db, message, user, lang)
+N -> N : wants(message): a page, a file, back, the visit, an email to prepare
+N -> N : may_open(db, user, url): the same rules as the pages
+return the address, or "which page?" with the main ones
+return done
+Y -> P : opens it (her window reopens there)
+deactivate Y
+@enduml
+
+' ===== Sequence diagram 4.15 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 4.15 - Yasmine changes the system
+' scenario: The admin asks Yasmine to change a setting, a reminder or the look ("mets le rappel de paiement à 48 heures"). She finds the setting the words name, changes it when the person may, says what it was and what it is now; "undo" puts it back.
+' covers: yasmine:system
+autonumber
+actor "Admin" as A
+boundary "Yasmine's window" as Y
+control "orchestrator" as O
+control "system_actions" as SA
+entity "SystemSettings" as S
+control "realtime" as RT
+
+A -> Y ++ : "mets le rappel de paiement à 48 heures"
+Y -> O ++ : dispatch_chat(): first_step: system_actions.wants() = "system"
+O -> SA ++ : answer(db, text)
+SA -> SA : find(text): the setting named (the longest match wins); may(user)
+SA -> S : current(db, item)
+SA -> S : change(db, item, value): what it was is written down
+SA -> RT : every open page changes at once
+return "before: 24 h, now: 48 h"
+return done
+Y --> A : what changed
+A -> Y : "annule"
+Y -> SA ++ : undo(db)
+SA -> S : the value before
+return put back
+deactivate Y
+@enduml
+
+' ===== Sequence diagram 4.16 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 4.16 - Reminders: a timer, the automatic board, kinds, reset
+' scenario: The admin writes a reminder to a candidate, a class, a program or the professors, at a time or after a timer (seconds to months), once or again and again; "Write it for me" writes it from a topic. The board shows every automatic reminder with its timer, its switch and a reset; kinds suggested from how the classes stand are set up in one click.
+' covers: page:/reminders, new:reminder-timer, new:reset
+autonumber
+actor "Admin" as A
+boundary "Reminders\n/reminders" as P
+control "reminders,\nreminder_writer" as R
+control "reminder_board,\nreminder_kinds" as B
+entity "AdminReminder" as E
+participant "Scheduler\n(every 10 seconds)" as J
+control "channels" as CH
+actor "Candidate" as C
+
+A -> P ++ : to my test candidate, "In 2 minutes"
+opt "Write it for me"
+  P -> R : write_for_me(): reminder_writer.write(topic): only the topic goes to the writer
+end
+P -> R : preview(payload): as its first recipient will see it
+P -> R ++ : create(): reminders.create(send_at, repeat)
+R -> E : AdminReminder
+return done
+deactivate P
+J -> R ++ : reminders_quick_tick(): send_scheduled(now)
+R -> R : send(reminder): recipients(audience)
+R -> CH : each person, by the first way that reaches them
+CH ->> C : the reminder
+deactivate R
+A -> P ++ : the automatic board
+P -> B : items(db), rule_items(db): each with its timer and picture
+A -> P : a timer changed: time_automatic(key, value, unit)
+P -> B : set_timing(key, values, units)
+A -> P : a suggested kind: set_up_kind(key)
+P -> B : recommend(db): why; the kind's words and timer
+opt "The original" / "Put every reminder back as at first"
+  A -> P : reset
+  P -> B : reset(key) / reset_all(db): words, design, timer; on or off stays
+end
+deactivate P
+@enduml
+
+' ===== Sequence diagram 4.17 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 4.17 - No email? WhatsApp or SMS instead
+' scenario: Every message the system sends goes by the first way that can reach the person: email, else WhatsApp, else SMS (the centre's Android phone). An email that failed is tried again once while it is still useful; the admin sees who was not reached.
+' covers: auto:ways
+autonumber
+control "email_templates,\nreminders" as S
+control "channels" as CH
+participant "SMTP server" as M
+participant "WhatsApp\nCloud API" as W
+participant "Android\nSMS phone" as P
+actor "Candidate" as C
+control "reach" as R
+actor "Admin" as A
+
+S -> CH ++ : deliver(db, candidate, rendered)
+CH -> CH : order_for(db, candidate, first): only the ways that can reach them
+alt they have an email
+  CH -> M : the email
+  M ->> C : the email
+else no email, or it failed
+  CH -> W : whatsapp.send_tracked(number, short text)
+  W ->> C : WhatsApp
+else no WhatsApp
+  CH -> P : sms.send_tracked(number, text)
+  P ->> C : SMS
+  P ->> CH : sent / delivered / failed (delivery.from_sms)
+end
+return the message, with its way and status
+...later...
+R -> R : retry_due(db, now): each email that failed, once, while not stale()
+R -> M : retry(message)
+A -> R : not_reached(db): who was not reached, newest first
+@enduml
+
+' ===== Sequence diagram 4.18 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 4.18 - The first page of the day: Yasmine says hi, the dashboard says what waits
+' scenario: On the first page of the day Yasmine greets the admin with what waits for them, the most pressing first. The dashboard lists what waits with why; a notification closes by itself once what it asked for is done.
+' covers: auto:friend, page:/
+autonumber
+actor "Admin" as A
+boundary "Dashboard /" as D
+control "friend" as F
+control "overview,\nadvisor" as OV
+control "notification_rules" as NR
+entity "Notification" as N
+participant "Scheduler\n(reminders_tick)" as J
+
+A -> D ++ : the first page of the day
+D -> F ++ : talk(db, user, path, ui_lang, guide_lang, since)
+F -> F : look(db): her character; voice_of(chosen)
+F -> F : lines_for_admin(words, now): what is waiting today, the most pressing first
+F -> F : place_facts(path, lang) on a program's or a class's page
+return what she says, in the language chosen
+D -> OV ++ : what waits, with why (payments, classes, messages, suggestions)
+OV -> N : the open notifications
+return done
+D --> A -- : Yasmine's hello and the list
+J -> NR ++ : tidy(db, force): each notification whose subject is done
+NR -> N : closed by itself
+deactivate NR
+@enduml
+
+' ===== Sequence diagram 5.1 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 5.1 - Sign in, forgotten password, who is connected
+' scenario: A person signs in with their email and password and lands where their roles allow. A forgotten password gets a link by email (the same answer whether the account exists or not). Every open page says it is looked at, so the admin sees who is connected and where, and can sign out one browser, one person or everyone.
+' covers: page:/settings/team
+autonumber
+actor "Person" as U
+boundary "Sign-in page\n/login" as L
+control "auth" as AU
+entity "User,\nUserSession" as E
+control "presence" as PR
+boundary "Team and access\n/settings/team" as T
+actor "Admin" as A
+
+U -> L ++ : email, password
+L -> AU ++ : login(): verify_password(password, stored)
+AU -> E : UserSession (a cookie), device_of(user_agent)
+return home_of(permissions) or last_page(request, user)
+deactivate L
+opt forgotten password
+  U -> L : forgot_send(email)
+  L -> AU : start_reset(db, email): (user, token); the email in the background
+  U -> L : reset_save(token, password): finish_reset(): every browser of the account signed out
+end
+loop every open page, while it is looked at
+  U -> PR : i_am_here(): beat(db, token_hash, path, ip)
+end
+A -> T ++ : who is connected
+T -> PR : connected(db, my_token_hash, now): who, how, where, since when
+A -> T : sign out one browser, one person, or everyone else
+T -> PR : sign_out_people(): disconnect(db, key / user_id / everyone)
+PR ->> U : _tell(tags): their pages go to the sign-in page at once
+deactivate T
+U -> AU : each request: user_for(db, token); may_open(db, user, path, method)
+@enduml
+
+' ===== Sequence diagram 5.2 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 5.2 - A team member and what they may do
+' scenario: The admin adds a team member and gives each part of the application a level (none, look, change) in the table "who can do what". The member sees only those parts, without the buttons they may not use; the admin can see the application exactly as they do.
+' covers: page:/settings/team
+autonumber
+actor "Admin" as A
+boundary "Team and access\n/settings/team" as T
+control "access" as AC
+entity "User" as E
+control "auth" as AU
+actor "Team member" as M
+boundary "Payments\n/payments" as P
+
+A -> T ++ : name, email, password: team_add()
+T -> E : User (role staff)
+A -> T : Payments "Can look": team_cell(user_id, part, level)
+T -> AC : clean(value): every section present
+AC -> E : permissions {"payments": "view"}
+A -> T : "See the application as": team_view_as(user_id)
+T -> AU : seen_as(db, admin, user_id): looking only, nothing can change
+deactivate T
+M -> AU ++ : signs in
+AU -> AC : menu(permissions): only Payments
+return home_of(permissions)
+M -> P ++ : opens Payments
+P -> AC : allows(permissions, "/payments", "GET"): yes
+P --> M : the page, without the buttons that change
+M -> P : tries to record a payment (POST)
+P -> AC : allows(permissions, path, "POST"): no
+P --> M -- : refused
+@enduml
+
+' ===== Sequence diagram 5.3 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 5.3 - Settings change at once on every page and device
+' scenario: The admin changes how the application behaves (the centre, classes, the assistant, monthly payments, the design...). The change is saved and every open page, on every device, changes at once through the live stream.
+' covers: page:/settings
+autonumber
+actor "Admin" as A
+boundary "Settings\n/settings" as S
+control "settings_service" as SS
+entity "SystemSettings" as E
+control "realtime" as RT
+boundary "Every open page\n(any device)" as P
+actor "Others" as O
+
+O -> RT ++ : GET /events/stream: event_stream(request)
+deactivate RT
+A -> S ++ : e.g. the design colour, or monthly payments: save_appearance() / save_monthly()
+S -> SS : get_settings(db)
+S -> E : the new values; commit
+E ->> RT : install_session_hooks(): publish_change() on commit
+RT ->> P : the change topic
+P -> P : reloads the part that changed
+P --> O : the new colour, the new rule
+S --> A -- : saved
+note over A, O : secrets (WhatsApp, SMS phone, Facebook, LinkedIn keys) go to the .env file, never in the database
+@enduml
+
+' ===== Sequence diagram 5.4 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 5.4 - The application in French and Arabic
+' scenario: The pages are written in English; French and Arabic come from translations written by hand for each delivery, and the local model translates what a page showed without one. The admin reads and corrects any translation; their wording is never overwritten.
+' covers: page:/settings/translations
+autonumber
+actor "User" as U
+boundary "Any page" as P
+control "translations" as TR
+entity "UiTranslation" as E
+participant "Scheduler\n(translations_tick, 1 min)" as J
+participant "Local model" as LM
+actor "Admin" as A
+boundary "Translations\n/settings/translations" as T
+
+U -> P ++ : chooses Français or العربية
+P -> TR ++ : dictionary(db, lang)
+TR -> E : the translations (hand-made first)
+return t, and the texts not translated yet
+P -> TR : mark_seen(db, lang, texts)
+P --> U -- : the page in that language
+J -> TR ++ : work(db)
+TR -> LM : translate_batch(lang, limit): the texts seen first
+TR -> E : kept
+deactivate TR
+A -> T ++ : listing(db, lang, search): the model's first
+A -> T : corrects one
+T -> TR : correct(db, lang, source, text)
+TR -> E : the admin's wording, never overwritten
+deactivate T
+@enduml
+
+' ===== Sequence diagram 5.5 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 5.5 - 9antra.tn followed
+' scenario: Every few hours the website is read: formations, events, testimonials. Each formation is linked to its program, which follows what the website says, without replacing the admin's own words; a new formation becomes a program and the admin is told. What disappears stays until the admin removes it; the assistants learn what changed.
+' covers: auto:website, page:/website
+autonumber
+participant "Scheduler\n(catalogue_tick)" as J
+control "website_sync" as WS
+participant "9antra.tn" as W
+entity "WebsiteItem,\nWebsiteCheck" as E
+entity "Program" as P
+control "knowledge_service" as KS
+actor "Admin" as A
+boundary "Website\n/website" as B
+
+J -> WS ++ : check_if_due(db): is_due()
+WS -> W : fetch(): everything published
+WS -> WS : normalise(kind, raw); amount(), days_of(), slots_of()
+WS -> E : each item kept or updated; WebsiteCheck
+WS -> WS : link_programs(db, items): likeness(program, formation, technologies)
+loop each formation
+  alt it has its program
+    WS -> P : apply_to_program(program, item): only what the website says, the admin's own words kept
+  else a new formation
+    WS -> P : a new program
+    WS ->> A : notification "New program from the website: X"
+  end
+end
+return the check
+J -> KS : sync_knowledge(db): knowledge_chunks(): what the website adds
+A -> B ++ : overview(db): differences(program, item), recent_changes(), kept()
+opt an item the website no longer has
+  A -> B : remove(item): the only way one leaves
+end
+A -> B : "Read it now": website_now()
+deactivate B
+@enduml
+
+' ===== Sequence diagram 5.6 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 5.6 - The journal: what is new in every field taught
+' scenario: Every six hours the news feeds of each field taught are read; each article is kept once with its field. The journal beside every page shows the latest with their pictures; what the articles suggest for each program feeds the dashboard and the Control room.
+' covers: page:/journal
+autonumber
+participant "Scheduler\n(journal_tick, 30 min)" as J
+control "journal" as JN
+participant "News feeds\n(RSS, Atom)" as F
+entity "NewsItem" as E
+actor "Admin\nor professor" as A
+boundary "Journal\n/journal" as P
+
+J -> JN ++ : read_if_due(db, now): last_read() older than 6 hours
+JN -> JN : read_all(db)
+loop each feed
+  JN -> F : fetch(url)
+  JN -> JN : parse(data): title, url, summary, published; terms_in(text, domain)
+  JN -> E : keep(db, domain, source, item): once, by its link
+end
+return new, feeds, failed
+A -> P ++ : opens the journal
+P -> JN : panel(db, user): the latest, field after field (a professor: their programs)
+P -> JN : suggestions(db, days, most): what the articles suggest for each program
+P --> A : articles with their photo
+opt a LinkedIn post or an article pasted
+  A -> P : add_pasted(db, text, domain, url): its field found from its words
+end
+deactivate P
+@enduml
+
+' ===== Sequence diagram 5.7 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 5.7 - Social media: posts, FAQ carousels, what to post
+' scenario: The Social media page proposes every post the records allow today (true figures, testimonials, next sessions, "you said, we did"), each as a square picture ready to download. FAQ posts are drawn in the centre's design with a theme per season, the caption in Tunisian. Yasmine plans the week's posts at the best moments.
+' covers: page:/social, new:faq-posts, yasmine:marketing
+autonumber
+actor "Admin" as A
+boundary "Social media\n/social" as P
+control "social_content" as SC
+control "social_images" as SI
+control "faq_posts" as FP
+boundary "Yasmine's window" as Y
+control "marketing" as MK
+
+A -> P ++ : opens the page
+P -> SC ++ : ideas(db, lang)
+SC -> SC : success_figures(), testimonials(), next_sessions(), answers()
+return every post possible today
+A -> P : a picture: GET /social/image
+P -> SI ++ : render_png(idea, fmt, look, accent): background(), picture()
+return a 1080 x 1080 PNG to download
+A -> P : FAQ posts: the season, then download
+P -> FP ++ : season_of(day); carousel_zip(items, theme, phone, handle, topic)
+FP -> FP : slide(question, answer, theme_key) for each; closing(); caption(items) in Tunisian
+return the slides and the caption (zip)
+deactivate P
+A -> Y ++ : "Qu'est-ce que je poste cette semaine ?"
+Y -> MK ++ : wants(text); answer(db, text)
+MK -> MK : best_times(db): when the centre's people are active
+MK -> MK : week_plan(db, lang): four posts, each at its best moment
+return the plan
+Y --> A -- : what, which format, which look and music, when
+@enduml
+
+' ===== Sequence diagram 5.8 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 5.8 - The progress report by email
+' scenario: On the rhythm the admin chose (every week by default, or every N days or weeks), a report goes to the admins' own addresses or the ones written in Settings: the main figures, what to improve first, and two PDFs.
+' covers: auto:report
+autonumber
+actor "Admin" as A
+boundary "Settings › report" as S
+control "report_email" as RE
+control "report_pdf" as RP
+participant "Scheduler\n(reminders_tick)" as J
+participant "SMTP server" as M
+actor "Recipients" as R
+
+A -> S ++ : on, every 1 day, addresses
+S -> RE : save_report(): choose(settings)
+deactivate S
+J -> RE ++ : send_if_due(db, now): the clock starts at the first minute
+RE -> RE : next_at(settings) has come?
+RE -> RE : message(db): subject, the main figures, what to improve first
+RE -> RP : files(db): the two PDFs
+RE -> RE : recipients(db, settings)
+RE -> M : send(db, now)
+M ->> R : the report
+return ok, to, problem
+A -> RE : "Send it now": send_report_now()
+@enduml
+
+' ===== Sequence diagram 5.9 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 5.9 - The System page and the daily copy of the data
+' scenario: Once a day a copy of the data is made, checked and kept (also in a second folder when one is chosen). The System page shows how each part is working, the copies, and runs any automatic work at once when asked.
+' covers: auto:backup, page:/system
+autonumber
+participant "Scheduler\n(backup_tick, each hour)" as J
+control "backups" as B
+database "app.db" as DB
+participant "Backup folders" as F
+actor "Admin" as A
+boundary "System\n/system" as S
+control "system_status,\njobs" as ST
+
+J -> B ++ : make_if_due(db, now): due(now)?
+B -> DB : database_file(): a consistent copy
+B -> F : kept in folder(), and second_folder(db)
+B -> B : checked
+return ok, name, size, second, problem
+A -> S ++ : opens System
+S -> ST : each part: working, or its last problem
+S -> B : view(db): the copies, where they go, the last one recent?
+S --> A : "the last copy is from today, checked"
+A -> S : download a copy: download_backup(name)
+S -> B : find(name)
+A -> S : "Run now" on a piece of automatic work: run_now(key)
+S -> ST : that job at once (website_now, market_now, backup_now ...)
+S --> A -- : it runs and says when it is done
+@enduml
+
+' ===== Sequence diagram 5.10 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 5.10 - All the data, in tables
+' scenario: Every kind of record can be read, searched, changed, added or deleted in a table, with the same rules as the pages; each change is written in the edit log, and any table opens in Excel.
+' covers: page:/data
+autonumber
+actor "Admin" as A
+boundary "Data\n/data" as P
+control "data_editor" as DE
+entity "Candidate, Payment,\nClassGroup ..." as T
+entity "EditLog" as L
+
+A -> P ++ : data_index(): every kind of record
+A -> P : a table, a search: data_table(key, q, page)
+P -> DE : table(key); columns(model)
+P -> T : the records
+A -> P : opens a record: data_row(key, row_id)
+P -> DE : choices_for(db, target): the records a field may point to, by their names
+A -> P : changes it: data_save(key, row_id)
+P -> T : saved
+P -> L : who changed what, before and after
+A -> P : data_export(key, q)
+P --> A -- : a CSV file Excel opens
+@enduml
+
+' ===== Sequence diagram 5.11 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 5.11 - The Control room: the live map, and a test for everything
+' scenario: The Control room draws the parts of the application and what flows between them; light runs along a line when that part just worked, and the figures change by themselves. It also tracks what is followed, what is needed from the admin, suggestions, what is new, and a test for every functionality that the admin marks "It works" or "Problem".
+' covers: new:control-room
+autonumber
+actor "Admin" as A
+boundary "Control room\n/system/control" as P
+control "control_room" as CR
+control "realtime" as RT
+control "test_book" as TB
+entity "TestMark" as TM
+
+A -> P ++ : opens System › Control room
+P -> CR ++ : snapshot(db): flows(db), _figures(db, flow)
+return nodes, edges, at
+P -> CR : tracking(db); needs(db, base_url, local); suggestions(db)
+P -> TB : book(db, user): news, pages, by itself, Yasmine, progress
+P --> A : the map, the tests
+...a payment is recorded in another tab...
+RT ->> P : a change
+P -> CR ++ : GET /system/control/data: snapshot(db)
+return the flows that moved
+P --> A : light runs along the lines that worked, their figures change
+A -> P : a test: "It works" or "Problem" with what
+P -> TB : mark_test(): mark(db, key, status, note, by)
+TB -> TM : the mark
+deactivate P
+@enduml
+
+' ===== Sequence diagram 5.12 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 5.12 - The test copy: everything testable without the real data
+' scenario: From the Control room the admin starts a second copy of the application on a sample centre (port 8010). Its emails, WhatsApp and SMS are caught and shown, never sent; the admin writes as any sample person by any way and sees what the real assistant answers. Every test of its Control room has "Try it here".
+' covers: new:test-copy, new:test-copy-try, new:test-copy-write
+autonumber
+actor "Admin" as A
+boundary "Test copy\n/system/test-copy" as R
+control "sandbox_run" as SR
+control "sandbox,\nsandbox_world" as SB
+database "data/test_copy\n(app.db, sent.db)" as DB
+boundary "The copy\n:8010 /test-copy" as C
+control "email_assistant,\nwhatsapp_inbox" as EA
+
+A -> R ++ : "Start the test copy"
+R -> SR ++ : start_test_copy(): a new process, python -m app.sandbox_run
+SR -> SR : environment(port, host): SANDBOX=1, its own database and folders, fake senders
+SR -> SB : install(): SMTP, IMAP, WhatsApp, SMS replaced, its own cookie
+alt first start
+  SB -> DB : sandbox_world.build(db): programs, professors, 5 classes, candidates, dates from today
+end
+return running
+deactivate R
+A -> C ++ : signs in with their own admin account (copied, read only)
+A -> C : Write as: Lina Mansour, WhatsApp, "kifech nkhallas ?"
+C -> SB : test_copy_write(): write_as(db, key, way, text)
+SB -> EA ++ : the real intake: whatsapp_inbox.receive(), queue_processing()
+EA -> SB : the answer goes out: _whatsapp_send() records it
+return done
+SB -> DB : SentMessage
+C -> SB : sent(limit, after) (polled)
+C --> A : "What it sent": the answer to her number
+A -> C : a Control room test: "Try it here"
+C -> SB : prepared(db, key): who writes, the way, the words, from the test's steps
+A -> C : "Run the automatic work now": run_jobs()
+A -> C : "New sample centre": rebuild(db)
+deactivate C
+@enduml
+
+' ===== Sequence diagram 5.13 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 5.13 - What to add to a program: its recommendations
+' scenario: Once a day the public signals of each field the programs belong to are read (projects, articles, job posts). A program's page says what to add, from what was read and when, compared with the job market.
+' covers: auto:recommendations
+autonumber
+participant "Scheduler\n(market_tick, each hour)" as J
+control "recommender" as RC
+participant "GitHub, dev.to,\nHacker News" as W
+entity "MarketSignal" as E
+actor "Admin" as A
+boundary "Program page\n/programs/{id}" as P
+control "market" as MK
+
+J -> RC ++ : refresh_if_due(db, now): last_day() is not today
+RC -> RC : subjects_in_use(db); tags_of(skill)
+RC -> W : github_count(topic, since), devto_count(tag), hn_posts()
+RC -> E : today's signals per field
+return what was read
+A -> P ++ : opens a program
+P -> RC ++ : recommend(db, program)
+RC -> E : the signals of its field
+return items, day, compared_with, sources, how
+P -> MK : analysis(db, program, offers)
+P --> A -- : the recommendations card: what was read and when, what to add
+opt "Read again now"
+  A -> RC : refresh_recommendations(): every source again
+end
+@enduml
+
+' ===== Sequence diagram 6.1 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 6.1 - A candidate's whole journey, across the packages
+' scenario: From the registration form to the certificate: each step of a candidate's life in the centre and the detailed sequence diagram that shows it.
+autonumber
+actor "Candidate" as C
+participant "9antra.tn form" as W
+participant "9antra application" as APP
+actor "Admin" as A
+actor "Professor" as PR
+
+== Registrations & payments ==
+C -> W : registers in a program
+W ->> APP : the registration
+APP ->> C : welcome (1.1)
+APP ->> C : one payment reminder (1.2)
+C -> APP : asks how it works, sends a receipt (4.3, 1.4)
+A -> APP : records the payment (1.3)
+APP ->> C : placed in a class, level check (1.3, 3.1)
+== Before the class ==
+APP ->> C : countdown, the day-before reminder, their own link (2.10)
+APP ->> PR : the class, its link to give, its files to add (2.1, 2.10, 2.11)
+== Each week of the class ==
+loop each week
+  C -> PR : the sessions (presence: 3.3)
+  APP ->> C : the session's questions, the weekly questions (3.3, 3.2)
+  C -> APP : course questions, course files (3.4, 3.5, 3.7)
+  APP ->> PR : the questions only their professor can answer (3.4)
+  opt a month to pay
+    APP ->> C : the month coming, the month owed (1.5)
+  end
+end
+== The end ==
+APP ->> C : the review, the QR codes, the certificate (3.9, 3.8)
+opt something still owed
+  APP ->> C : sessions done: complete the payment (1.6)
+end
+== Another program ==
+C -> APP : asks to register in another program (1.7)
+APP ->> C : one program at a time, and the calendar (1.9, 1.10)
+note over C, PR : any message they send, by email, WhatsApp or SMS, is read by the same assistant (4.1, 4.2)
+@enduml
+
+' ===== Sequence diagram 6.2 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 6.2 - A professor's whole journey, across the packages
+' scenario: From being added to the centre to the reviews of their classes: each step of a professor's work with the application and the detailed sequence diagram that shows it.
+autonumber
+actor "Admin" as A
+participant "9antra application" as APP
+actor "Professor" as PR
+actor "Candidates" as C
+
+== Joining ==
+A -> APP : adds the professor, their programs, their access (2.4)
+opt more than one role
+  A -> APP : other parts, or admin too (2.9)
+end
+A -> APP : what professors see of candidates (2.8)
+== A class ==
+APP ->> PR : a class given to them (2.1, 2.2)
+APP ->> PR : the meeting link to give, the week's files to add (2.10, 2.11)
+PR -> APP : the link, the files
+== Teaching ==
+loop each session
+  PR -> C : the session
+  PR -> APP : the presence sheet in one tap (3.3)
+  APP ->> PR : candidates' course questions (3.4)
+  PR -> APP : answers, learnt for the program (3.4, 3.5)
+  A -> APP : reads every answer, warns when needed (3.6)
+end
+== Away ==
+PR -> APP : an absence, from their space or in a message (2.5, 2.6)
+APP ->> A : decide, with who is free
+APP ->> PR : replaced, moved or postponed (2.7)
+== Talking ==
+A -> PR : the team chat (4.10)
+== The end of a class ==
+C -> APP : reviews and stars (3.8, 3.9)
+APP ->> PR : what their candidates thought of them (2.4)
+@enduml
+
+' ===== Sequence diagram 6.3 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 6.3 - What runs by itself, and how often
+' scenario: The scheduler (APScheduler, started with the application) runs every piece of automatic work at its own rhythm; each one writes its problems to the System page and never stops the others.
+autonumber
+participant "Scheduler\n(scheduler.jobs)" as J
+control "reminders" as R
+control "enrollment_service,\npayment_reminders" as ES
+control "mailbox_service,\nemail_assistant" as M
+control "weekly_questions,\nlevel_check, meetings" as W
+control "website_sync,\njournal, market" as WS
+control "backups,\nsystem_status" as B
+
+loop every 10 seconds
+  J -> R : reminders_quick_tick(): the reminders at a time (4.16)
+end
+loop every minute
+  J -> ES : class_lifecycle_tick(): classes, placements, countdown (2.2, 2.10)
+  J -> R : reminders_tick(): reminders, resources, welcome, session reminders, monthly, after the sessions, letters, retries, notifications, report (4.16, 2.11, 1.1, 1.5, 3.8, 4.17, 5.8)
+  J -> M : mailbox_tick(): new emails, then requeue_stuck() (4.1)
+  J -> W : translations_tick(); writing_tick() every 45 seconds (5.4, 3.2)
+end
+loop every 2 to 10 minutes
+  J -> W : answers_tick() (2 min); catalogue_tick() (3 min): proposals, the website (2.12, 5.5)
+  J -> W : weekly_questions_tick() (10 min): weekly and session questions, reviews, level checks, links, replacements (3.2, 3.3, 3.9, 3.1, 2.10, 2.7)
+end
+loop every 30 minutes
+  J -> WS : knowledge_tick(): what the assistants know, frequent questions (4.8, 4.9)
+  J -> WS : journal_tick(): the news feeds, every 6 hours (5.6)
+end
+loop every hour
+  J -> ES : check_payments(): the one payment reminder (1.2)
+  J -> WS : market_tick(): job boards and signals, once a day (2.13, 5.13)
+  J -> B : backup_tick(): the copy of the data, once a day (5.9)
+end
+B -> B : system_status.problem(part, error): shown on the System page
+@enduml

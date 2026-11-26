@@ -1,0 +1,23 @@
+@startuml
+!include ../_style.iuml
+title Before answering: about the candidate, what to say
+' scenario: An open discussion shows, beside the messages, what to know about the candidate (programs, payments, class, presence, feelings) and a few sentences to say, the likeliest first; one tap puts a sentence in the answer.
+' covers: new:about-say
+autonumber
+actor "Admin" as A
+boundary "Inbox discussion\n/inbox" as I
+control "discussion_help" as DH
+control "emotions,\nbehaviour" as EB
+entity "Candidate,\nRegistration,\nAttendance" as E
+
+A -> I ++ : opens a discussion
+I -> DH ++ : for_discussion(candidate, last message)
+DH -> DH : about(candidate, now): their first name, programs, tiles
+DH -> E : payments, class, presence, level, weekly results
+DH -> EB : how they feel in their messages, how they behave (counted once)
+DH -> DH : to_say(candidate, last): the sentences, likeliest first; language_of(candidate)
+return about, say, lang
+I --> A : "About" and "What to say"
+A -> I : taps a sentence
+I --> A -- : the sentence is in the answer box (then Reword, Send: diagram 4.5)
+@enduml

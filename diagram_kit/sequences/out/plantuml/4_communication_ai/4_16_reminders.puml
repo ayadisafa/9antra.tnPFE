@@ -1,0 +1,66 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 4.16 - Reminders: a timer, the automatic board, kinds, reset
+' scenario: The admin writes a reminder to a candidate, a class, a program or the professors, at a time or after a timer (seconds to months), once or again and again; "Write it for me" writes it from a topic. The board shows every automatic reminder with its timer, its switch and a reset; kinds suggested from how the classes stand are set up in one click.
+' covers: page:/reminders, new:reminder-timer, new:reset
+autonumber
+actor "Admin" as A
+boundary "Reminders\n/reminders" as P
+control "reminders,\nreminder_writer" as R
+control "reminder_board,\nreminder_kinds" as B
+entity "AdminReminder" as E
+participant "Scheduler\n(every 10 seconds)" as J
+control "channels" as CH
+actor "Candidate" as C
+
+A -> P ++ : to my test candidate, "In 2 minutes"
+opt "Write it for me"
+  P -> R : write_for_me(): reminder_writer.write(topic): only the topic goes to the writer
+end
+P -> R : preview(payload): as its first recipient will see it
+P -> R ++ : create(): reminders.create(send_at, repeat)
+R -> E : AdminReminder
+return done
+deactivate P
+J -> R ++ : reminders_quick_tick(): send_scheduled(now)
+R -> R : send(reminder): recipients(audience)
+R -> CH : each person, by the first way that reaches them
+CH ->> C : the reminder
+deactivate R
+A -> P ++ : the automatic board
+P -> B : items(db), rule_items(db): each with its timer and picture
+A -> P : a timer changed: time_automatic(key, value, unit)
+P -> B : set_timing(key, values, units)
+A -> P : a suggested kind: set_up_kind(key)
+P -> B : recommend(db): why; the kind's words and timer
+opt "The original" / "Put every reminder back as at first"
+  A -> P : reset
+  P -> B : reset(key) / reset_all(db): words, design, timer; on or off stays
+end
+deactivate P
+@enduml

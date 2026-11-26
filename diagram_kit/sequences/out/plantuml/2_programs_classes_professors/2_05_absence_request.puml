@@ -1,0 +1,67 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 2.5 - A professor asks to be absent
+' scenario: A professor asks, from their space, to be away a day or a period. It is accepted at once when a colleague is free for each session; otherwise the admin decides. Accepted: each session looks for a replacement. Refused: the professor answers with one click.
+' covers: new:absence
+autonumber
+actor "Professor" as PR
+boundary "Professor's space\n/teacher/absence" as T
+control "absences" as AB
+entity "ProfessorAbsence" as PA
+boundary "Professors page\n(Absences)" as P
+actor "Admin" as A
+control "replacements" as RP
+
+PR -> T ++ : the days (and hours) and why
+T -> AB : check(professor, first, last, start, end): each session and who is free
+T --> PR : what it means for their sessions
+PR -> T : sends it
+T -> AB ++ : request(professor, first, last, start, end, reason)
+AB -> PA : ProfessorAbsence
+alt a colleague is free for every session
+  AB -> AB : accepted at once
+else
+  AB ->> A : waits for the admin, with who is free
+end
+return the request
+deactivate T
+A -> P ++ : Accept (or Refuse, with a word)
+alt accepted
+  P -> AB : accept(absence)
+  AB ->> PR : accepted
+  AB -> RP : open_for_absence(absence) (diagram 2.7)
+else refused
+  P -> AB : refuse(absence, note)
+  AB ->> PR : refused, with the admin's word and a link
+  PR -> AB : answer_refusal(): "I will be there" or "I still cannot come": respond()
+  opt they still cannot come
+    AB ->> A : back to the admin
+  end
+end
+deactivate P
+@enduml

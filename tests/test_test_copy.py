@@ -83,7 +83,7 @@ db = SessionLocal()
 check("an empty database has no sample centre yet", not sandbox_world.built(db))
 made = sandbox_world.build(db)
 db.expire_all()
-check("the sample centre is made", sandbox_world.built(db) and made["classes"] == 5 and made["candidates"] == 8, made)
+check("the sample centre is made", sandbox_world.built(db) and made["classes"] == 6 and made["candidates"] == 8, made)
 check("only the real admins' sign-ins are taken (not its professors)", db.query(User).filter(User.email == "owner@example.com", User.role == "admin").count() == 1
       and db.query(User).filter(User.email == "real.prof@example.com").count() == 0)
 check("a professor and a team member (Payments only) can sign in", db.query(User).filter(User.role == "professor").count() == 1
@@ -91,7 +91,7 @@ check("a professor and a team member (Payments only) can sign in", db.query(User
 check("three programs with their weeks", {program.name for program in db.query(Program).all()} >= {"Python", "DevOps", "Marketing Digital"})
 groups = db.query(ClassGroup).all()
 by_state = sorted(getattr(group.status, "value", group.status) for group in groups)
-check("classes in every state: running, starting soon, ended", by_state.count("ongoing") == 3 and by_state.count("not_started") == 1 and by_state.count("completed") == 1, by_state)
+check("classes in every state: running, starting soon, ended", by_state.count("ongoing") == 3 and by_state.count("not_started") == 2 and by_state.count("completed") == 1, by_state)
 now = local_now()
 soon = next(group for group in groups if group.status == ClassStatus.NOT_STARTED)
 check("…the one starting soon starts in 7 days (the countdown)", class_start_dt(soon).date() == now.date() + timedelta(days=7), class_start_dt(soon))
@@ -185,7 +185,7 @@ check("running the automatic work now sends what is due (the payment reminder to
 # ---- H. A new sample centre ----
 response = admin.post("/test-copy/fresh")
 db.expire_all()
-check("the sample centre is made again from today", response.status_code == 303 and db.query(ClassGroup).count() == 5
+check("the sample centre is made again from today", response.status_code == 303 and db.query(ClassGroup).count() == 6
       and db.query(Candidate).filter(Candidate.full_name == "Nadia Visiteuse").count() == 0 and db.query(ProfessorAbsence).count() == 0)
 check("…the admin still signs in", admin.get("/test-copy").status_code == 200)
 admin.post("/test-copy/sent/clear")

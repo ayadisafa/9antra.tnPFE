@@ -1,0 +1,32 @@
+@startuml
+!include ../_style.iuml
+title Who may drop out, and what to do for them
+' scenario: The admin asks Yasmine who may drop out. Each candidate at risk is scored from the records (absences, unanswered questions, payments, feelings in their messages) with the reasons in plain words, and the first thing to do: a message already prepared, sent only by the admin.
+' covers: yasmine:keep
+autonumber
+actor "Admin" as A
+boundary "Yasmine's window" as Y
+control "orchestrator" as O
+control "keep_them" as K
+control "dropout" as D
+entity "Registration,\nAttendance,\nCandidateEmail" as E
+boundary "Compose\n/inbox/compose" as CO
+
+A -> Y ++ : "Qui risque d'abandonner ?"
+Y -> O ++ : the message
+O -> K : wants(message)
+O -> K ++ : answer(db, message, history)
+K -> D ++ : at_risk(db, limit, now)
+loop each registration in a running class
+  D -> E : of_registration(registration, now): absences, late, unanswered questions, owed months, feelings
+end
+return the likeliest first: score, level, reasons
+K -> K : _with_step(item): the message prepared for them, else the step for why
+return who, why, what to do (cards and links)
+return done
+Y --> A -- : the people at risk, each with one step
+opt one person named ("et Karim ?")
+  A -> K : _person(db, person): how likely, why, what to do
+end
+A -> CO : opens the prepared message, reads, sends (diagram 4.5)
+@enduml

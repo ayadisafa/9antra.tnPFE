@@ -1,0 +1,39 @@
+@startuml
+!include ../_style.iuml
+title Yasmine writes and sends: "write to ... winik"
+' scenario: The admin tells Yasmine to write to someone, in any words ("write to Ahmed winik", "ab3athli message l Fares"). She reads who and what, asks which one when several people have that name (one tap each, then the one chosen is remembered), rewords the words into a proper message and sends it at once when "Send at once" is on, else prepares it. She can also send a program's PDF or prepare an email.
+' covers: yasmine:send, yasmine:prepare, yasmine:documents, new:yasmine-write
+autonumber
+actor "Admin" as A
+boundary "Yasmine's window" as Y
+control "orchestrator" as O
+control "chatbot_send" as CS
+control "reminder_writer,\nrewording" as RW
+control "channels" as CH
+actor "Candidate" as C
+
+A -> Y ++ : "write to Ahmed winik"
+Y -> O ++ : dispatch_chat(): first_step: chatbot_send.wants() = "write"
+O -> CS ++ : handle(db, message)
+CS -> CS : from_tunisian(message): the order in French words
+CS -> CS : parse(message): who, what, ways; split_names(): ("ahmed", "winik")
+CS -> CS : resolve(db, who): people found, unknown names, names several people have
+alt several people are called Ahmed
+  CS --> O : "Which Ahmed?" one tap each
+  A -> Y : taps one (the next time she takes the one chosen, and says so)
+end
+alt a program's PDF ("envoie le programme DevOps à Fares")
+  CS -> CS : document_order(message): chatbot_actions.document()
+else words to send
+  CS -> RW : reword_from_tunisian(words, first_name): "winik = où es-tu"
+end
+alt auto_send(db): "Send at once" is on
+  CS -> CH : the message, by the way asked or the first that reaches them
+  CH ->> C : the message
+else
+  CS -> CS : prepared: /inbox/compose?candidate=&body= (navigate)
+end
+return what she did, in the admin's language
+return done
+Y --> A -- : "sent to Ahmed Ben Ali" (or the message to read and send)
+@enduml

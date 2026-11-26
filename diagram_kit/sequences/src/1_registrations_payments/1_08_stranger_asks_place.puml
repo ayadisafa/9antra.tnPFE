@@ -1,0 +1,40 @@
+@startuml
+!include ../_style.iuml
+title Somebody not registered asks for a place (email, WhatsApp, SMS)
+' scenario: A person who is not a candidate writes to ask about a program or to register. They get the facts and the registration form link when the assistant may answer alone; the admin gets a request with their address or number and one button.
+' covers: new:register-whatsapp
+autonumber
+actor "Somebody not\nregistered" as S
+participant "Mailbox, WhatsApp,\nSMS phone" as IN
+control "email_assistant,\nwhatsapp_inbox" as EI
+control "prospects,\nregistration_form" as PF
+control "registration_requests" as RR
+entity "Notification" as N
+actor "Admin" as A
+boundary "Candidates\n/candidate/all" as CP
+
+S -> IN : "Bonjour, je veux m'inscrire à la formation Python"
+IN -> EI ++ : ingest_inbound() / receive() / receive_sms()
+EI -> EI : no candidate has this address or number
+opt it is a professor or a member of the team
+  EI -> EI : team_messages.from_email() / from_whatsapp() (diagram 4.10)
+end
+EI -> PF ++ : prospects.answer_stranger() or registration_form.answer_stranger()
+PF ->> S : prices, next start, the registration form link (when it may answer alone)
+return answered or not
+EI -> PF : registration_form.tell_admin(): sent, or ready to send with one button
+alt by email
+  EI -> RR : notice(db, sender, subject, body)
+else by WhatsApp or SMS
+  EI -> RR : notice_by_phone(db, phone, text, name, channel)
+end
+RR -> N : REGISTRATION_REQUEST "Asks to register: Python"
+deactivate EI
+A -> N : opens the request
+alt it came by email
+  N -> RR : accept(): Candidate + Registration added
+else it came by phone (an email is needed)
+  N -> CP : "Add them in Python": /candidate/all?add=1&name=&phone=&program=
+  A -> CP : writes their email, saves: create_candidate()
+end
+@enduml

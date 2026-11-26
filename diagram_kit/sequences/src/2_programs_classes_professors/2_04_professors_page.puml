@@ -1,0 +1,34 @@
+@startuml
+!include ../_style.iuml
+title Professors: who teaches what, their space, a program they ask to teach
+' scenario: The admin adds a professor and lets them sign in; the Professors page shows their classes, absences and reviews, and who teaches each program. A professor can ask to teach another program, which the admin approves or refuses.
+' covers: page:/professors
+autonumber
+actor "Admin" as A
+boundary "Professors page\n/professors" as P
+control "classgroup,\nprofessor_space" as PS
+entity "Professor,\nUser" as PU
+control "teach_requests" as TR
+boundary "Professor's space\n/teacher/space" as T
+actor "Professor" as PR
+
+A -> P ++ : Classes › Professors: name, specialities, email, phone, availability
+P -> PS : create_professor(...)
+PS -> PU : Professor
+A -> P : give access: email, password
+P -> PS : give_professor_access(professor_id, email, password)
+PS -> PU : User (role professor)
+P --> A -- : professors_coverage(): each program and who teaches it
+PR -> T ++ : signs in: my_whole_space()
+T --> PR : their classes, what candidates thought of them, messages, what waits
+PR -> T : asks to teach "DevOps": ask_to_teach()
+T -> TR ++ : ask(db, professor, program, note)
+TR ->> A : request in the bell
+return asked
+deactivate T
+A -> P ++ : Approve (or Refuse)
+P -> TR ++ : approve(db, row)
+TR -> PU : the program joins their specialities
+return done
+P --> A -- : they can now be given classes of DevOps
+@enduml

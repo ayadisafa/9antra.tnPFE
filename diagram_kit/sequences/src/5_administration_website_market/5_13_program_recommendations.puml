@@ -1,0 +1,29 @@
+@startuml
+!include ../_style.iuml
+title What to add to a program: its recommendations
+' scenario: Once a day the public signals of each field the programs belong to are read (projects, articles, job posts). A program's page says what to add, from what was read and when, compared with the job market.
+' covers: auto:recommendations
+autonumber
+participant "Scheduler\n(market_tick, each hour)" as J
+control "recommender" as RC
+participant "GitHub, dev.to,\nHacker News" as W
+entity "MarketSignal" as E
+actor "Admin" as A
+boundary "Program page\n/programs/{id}" as P
+control "market" as MK
+
+J -> RC ++ : refresh_if_due(db, now): last_day() is not today
+RC -> RC : subjects_in_use(db); tags_of(skill)
+RC -> W : github_count(topic, since), devto_count(tag), hn_posts()
+RC -> E : today's signals per field
+return what was read
+A -> P ++ : opens a program
+P -> RC ++ : recommend(db, program)
+RC -> E : the signals of its field
+return items, day, compared_with, sources, how
+P -> MK : analysis(db, program, offers)
+P --> A -- : the recommendations card: what was read and when, what to add
+opt "Read again now"
+  A -> RC : refresh_recommendations(): every source again
+end
+@enduml

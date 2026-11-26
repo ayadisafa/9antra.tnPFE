@@ -1,0 +1,34 @@
+@startuml
+!include ../_style.iuml
+title A week without its course file: the professor reminded
+' scenario: Some days before a week is taught, a professor whose week has no course file yet is reminded once, with the link where to add it. The file is checked against the program before anything is learnt from it or sent.
+' covers: auto:resources
+autonumber
+participant "Scheduler\n(reminders_tick)" as J
+control "resource_reminders" as RR
+entity "ResourceReminder" as R
+actor "Professor" as PR
+boundary "Course page\n/classes/{id}/course" as P
+control "course_materials,\nprogram_match" as CM
+entity "ClassMaterial" as M
+actor "Admin" as A
+
+J -> RR ++ : send_due(db, today, base_url)
+RR -> RR : due(today): weeks whose session comes within the days chosen, with no resource
+loop each week due, once per class and week
+  RR ->> PR : "add the resources of week N" + the course page link
+  RR -> R : ResourceReminder
+end
+return how many went
+PR -> P ++ : uploads the week's file
+P -> CM ++ : the file kept for that week; judge(): does it fit the program?
+alt it fits
+  CM -> M : ClassMaterial accepted: the assistants learn it, it can be sent
+else it looks like another program's, or none
+  CM -> M : review_status "waiting"
+  CM ->> A : accept, move to a class of the right program, or make it a file of that program
+end
+return done
+deactivate P
+A -> RR : Classes › Professors: on or off, how many days before, the text (save_resource_reminders)
+@enduml

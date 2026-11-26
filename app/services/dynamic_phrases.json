@@ -1098,5 +1098,75 @@
 "en": "Add them in {0}",
 "fr": "L'ajouter à {0}",
 "ar": "أضفه في {0}"
+},
+{
+"en": "You approved it: {0} teaches {1} ({2}). Its candidates are told who teaches them.",
+"fr": "Vous l'avez approuvé : {0} enseigne {1} ({2}). Ses candidats sont prévenus de qui les accompagne.",
+"ar": "وافقت على ذلك: {0} يدرّس {1} ({2}). يُعلَم مترشحوه بمن يدرّسهم."
+},
+{
+"en": "{0} took {1} ({2}) from their space. Its candidates are told who teaches them.",
+"fr": "{0} a pris {1} ({2}) depuis son espace. Ses candidats sont prévenus de qui les accompagne.",
+"ar": "أخذ {0} القسم {1} ({2}) من فضائه. يُعلَم مترشحوه بمن يدرّسهم."
+},
+{
+"en": "{0} asks to take {1} ({2}): approve or refuse it.",
+"fr": "{0} demande à prendre {1} ({2}) : approuvez ou refusez.",
+"ar": "يطلب {0} أخذ {1} ({2}): وافق أو ارفض."
+},
+{
+"en": "{0} is your class now: its candidates are told.",
+"fr": "{0} est votre classe maintenant : ses candidats sont prévenus.",
+"ar": "{0} قسمك الآن: أُعلم مترشحوه."
+},
+{
+"en": "{0} professors ask to take a class",
+"fr": "{0} formateurs demandent à prendre une classe",
+"ar": "{0} من المكوّنين يطلبون أخذ قسم"
+},
+{
+"en": "{0} asks to take the class {1}",
+"fr": "{0} demande à prendre la classe {1}",
+"ar": "يطلب {0} أخذ القسم {1}"
+},
+{
+"en": "{0} took the class {1}",
+"fr": "{0} a pris la classe {1}",
+"ar": "أخذ {0} القسم {1}"
+},
+{
+"en": "Its level check asks experience, goal and topics only, until checked questions are written. Its agent knows the program's records; the web could not be read.",
+"fr": "Son test de niveau demande seulement l'expérience, l'objectif et les thèmes, en attendant des questions vérifiées. Son agent connaît les données de la formation ; le web n'a pas pu être lu.",
+"ar": "يسأل اختبار مستواه عن الخبرة والهدف والمواضيع فقط، إلى أن تُكتب أسئلة متحقق منها. يعرف وكيله سجلات البرنامج؛ وتعذّرت قراءة الويب."
+},
+{
+"en": "Its level check asks experience, goal and topics only, until checked questions are written. Its agent learnt about the subject from the web.",
+"fr": "Son test de niveau demande seulement l'expérience, l'objectif et les thèmes, en attendant des questions vérifiées. Son agent a appris sur le sujet grâce au web.",
+"ar": "يسأل اختبار مستواه عن الخبرة والهدف والمواضيع فقط، إلى أن تُكتب أسئلة متحقق منها. تعلّم وكيله عن الموضوع من الويب."
+},
+{
+"en": "Its level check uses the questions written by hand for its subject. Its agent knows the program's records; the web could not be read.",
+"fr": "Son test de niveau utilise les questions écrites à la main pour son sujet. Son agent connaît les données de la formation ; le web n'a pas pu être lu.",
+"ar": "يستعمل اختبار مستواه الأسئلة المكتوبة يدويا لموضوعه. يعرف وكيله سجلات البرنامج؛ وتعذّرت قراءة الويب."
+},
+{
+"en": "Its level check has {0} questions, written and checked. Its agent knows the program's records; the web could not be read.",
+"fr": "Son test de niveau a {0} questions, écrites et vérifiées. Son agent connaît les données de la formation ; le web n'a pas pu être lu.",
+"ar": "في اختبار مستواه {0} أسئلة، مكتوبة ومتحقق منها. يعرف وكيله سجلات البرنامج؛ وتعذّرت قراءة الويب."
+},
+{
+"en": "Its level check uses the questions written by hand for its subject. Its agent learnt about the subject from the web.",
+"fr": "Son test de niveau utilise les questions écrites à la main pour son sujet. Son agent a appris sur le sujet grâce au web.",
+"ar": "يستعمل اختبار مستواه الأسئلة المكتوبة يدويا لموضوعه. تعلّم وكيله عن الموضوع من الويب."
+},
+{
+"en": "Its level check has {0} questions, written and checked. Its agent learnt about the subject from the web.",
+"fr": "Son test de niveau a {0} questions, écrites et vérifiées. Son agent a appris sur le sujet grâce au web.",
+"ar": "في اختبار مستواه {0} أسئلة، مكتوبة ومتحقق منها. تعلّم وكيله عن الموضوع من الويب."
+},
+{
+"en": "{0}: its level check and its agent are ready",
+"fr": "{0} : son test de niveau et son agent sont prêts",
+"ar": "{0}: اختبار مستواه ووكيله جاهزان"
 }
 ]

@@ -1050,6 +1050,31 @@ def last_ended_class(db: Session, registration: Registration) -> ClassGroup | No
     return max(ended, key=lambda group: class_end_dt(group) or datetime.min) if ended else None
 
 
+CLASH_LINE = ("Les horaires se chevauchent : « {program_name} » a lieu {new_schedule}, aux mêmes moments que « {current_program} » "
+              "({current_schedule}). Vous ne pouvez donc pas suivre les deux en même temps.")
+
+
+def hours_clash(db: Session, registration: Registration, current: ClassGroup) -> tuple[str, str] | None:
+    """(the new program's schedule, the current class's), in French, when they meet: a day in common and hours that
+    cross. The new program's hours: its class when it already has one, else the hours a new class of it would take."""
+    from types import SimpleNamespace
+
+    from app.services.schedule_utils import describe_schedule_fr
+
+    new = registration.class_group if registration.class_group_id and registration.class_group_id != current.id else None
+    if new is None:
+        days, start, end = default_schedule(db, db.get(Program, registration.program_id) if registration.program_id else None,
+                                            get_settings(db))
+        new = SimpleNamespace(days_of_week=format_days(days), start_time=start, end_time=end)
+    mine, theirs = parse_days(new.days_of_week), parse_days(current.days_of_week)
+    if not (set(mine) & set(theirs)) or not (new.start_time and new.end_time and current.start_time and current.end_time):
+        return None
+    if not (new.start_time < current.end_time and current.start_time < new.end_time):
+        return None
+    lower = lambda text: text[:1].lower() + text[1:]      # noqa: E731
+    return lower(describe_schedule_fr(new)), lower(describe_schedule_fr(current))
+
+
 def ask_to_wait_task(registration_id: str, current_class_id: str) -> None:
     """Background: tell a candidate their new program starts after their current class, and ask if that suits them."""
     from app.database import SessionLocal
@@ -1067,20 +1092,29 @@ def ask_to_wait_task(registration_id: str, current_class_id: str) -> None:
 
         # In the first month of the program they follow: a calendar to choose the month the new one starts.
         calendar = next_start.email_values(db, registration, public_base_url(db))
-        overrides = None
+        template = email_templates.get(db, "next_program_wait")
+        body, overrides = template.body or "", {}
+        clash = hours_clash(db, registration, current)
+        if clash is not None:
+            # Their hours meet: said in so many words, after the paragraph that names the program they follow.
+            paragraphs = body.split("\n\n")
+            at = next((index + 1 for index, text in enumerate(paragraphs) if "{current_program}" in text), min(1, len(paragraphs)))
+            paragraphs.insert(at, CLASH_LINE)
+            body = "\n\n".join(paragraphs)
+            overrides["body"] = body
         if calendar["calendar_link"]:
-            template = email_templates.get(db, "next_program_wait")
-            overrides = {"body": f"{template.body}\n\n{calendar['calendar_line']}",
-                         "cta_label": template.cta_label or "Choisir mon mois de départ", "cta_url": calendar["calendar_link"]}
+            overrides.update({"body": f"{body}\n\n{calendar['calendar_line']}",
+                              "cta_label": template.cta_label or "Choisir mon mois de départ", "cta_url": calendar["calendar_link"]})
         email_templates.send(
             db, "next_program_wait", registration=registration, manual=True,
             values={
                 "current_program": current.program.name if current.program else current.name,
                 "current_end": f"jusqu'au {ends.day} {months[ends.month - 1]}" if ends else "en ce moment",
                 "gap_days": str(gap_days(get_settings(db))),
+                "new_schedule": clash[0] if clash else "", "current_schedule": clash[1] if clash else "",
                 **calendar,
             },
-            overrides=overrides,
+            overrides=overrides or None,
         )
         db.commit()
     except Exception:
@@ -1230,10 +1264,9 @@ def enroll_paid_registration(db: Session, registration: Registration, *,
     if new_professor is not None:
         tell_professor(db, class_group, new_professor)
     if waits_for is not None and notify_candidate:
-        from app.services import next_start
-
-        if next_start.offered(db, registration):
-            run_in_background(ask_to_wait_task, registration.id, waits_for.id)
+        # Told why by email, always: one program at a time, and the hours that clash (the calendar to choose the
+        # month the new one starts only in the first month of the one they follow: see ask_to_wait_task).
+        run_in_background(ask_to_wait_task, registration.id, waits_for.id)
     if notify_candidate:
         run_in_background(class_emails.send_enrollment_email_task, registration.id)
     for registration_id in others_to_notify:

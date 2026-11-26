@@ -218,6 +218,9 @@ def space(db: Session, professor: Professor, *, own: bool = False) -> dict:
             "figures": figures(db, professor, groups, said),
             "specialties": [item.strip() for item in (professor.specialties or "").split(",") if item.strip()],
             "absences": _absences_of(db, professor), "today_iso": _today().isoformat(),
+            # The open classes they can take themselves (services/class_takes.py): in their own space only.
+            "open_classes": __import__("app.services.class_takes", fromlist=["open_for"]).open_for(db, professor) if own else [],
+            "take_mode": __import__("app.services.class_takes", fromlist=["mode"]).mode(db),
             # The candidates' questions and their answers (services/course_questions.py), for them and for the admin.
             "answers": __import__("app.services.course_questions", fromlist=["conversations"]).conversations(db, professor_id=professor.id)}
 
@@ -311,16 +314,18 @@ def page(db: Session) -> dict:
     professors = db.query(Professor).order_by(Professor.name.asc()).all()
     coverage = professors_coverage(db, programs, professors)
     waiting = absences.waiting(db)
+    take_waiting = __import__("app.services.class_takes", fromlist=["waiting"]).waiting(db)
     return {"rows": rows, "coverage": coverage, "programs": programs,
             "professors": [item for item in professors if not (item.name or "").startswith("À nommer")],
             "waiting_absences": waiting, "coming_absences": absences.coming(db), "refused_absences": absences.refused(db),
             "teach_waiting": __import__("app.services.teach_requests", fromlist=["waiting"]).waiting(db),
             "teach_allowed": __import__("app.services.teach_requests", fromlist=["allowed"]).allowed(db),
+            "take_waiting": take_waiting, "take_mode": __import__("app.services.class_takes", fromlist=["mode"]).mode(db),
             "resource_plan": resource_reminders.settings_of(db), "resource_due": resource_reminders.due(db),
             "resource_recent": resource_reminders.recent(db), "today": _today(),
             "answers": __import__("app.services.course_questions", fromlist=["conversations"]).conversations(db),
             "totals": {"professors": len(rows), "teaching": sum(1 for row in rows if row["teaching"]),
                        "problems": sum(len(row["problems"]) for row in rows), "urgent": sum(row["bad"] for row in rows),
-                       "waiting": len(waiting) + len(__import__("app.services.teach_requests", fromlist=["waiting"]).waiting(db)),
+                       "waiting": len(waiting) + len(take_waiting) + len(__import__("app.services.teach_requests", fromlist=["waiting"]).waiting(db)),
                        "nobody": sum(1 for row in coverage if row["nobody"]),
                        "away": sum(1 for row in rows if row["availability"][0] == "away")}}

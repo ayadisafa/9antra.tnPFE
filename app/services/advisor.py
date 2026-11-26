@@ -631,7 +631,7 @@ def snooze(db: Session, key: str, days: int = SNOOZE_DAYS) -> None:
 
 def monthly_advice(db: Session) -> list[Advice]:
     """Months not paid (paused, or in their days of grace), and the absence and teaching requests that wait."""
-    from app.services import absences, monthly, teach_requests
+    from app.services import absences, class_takes, monthly, teach_requests
 
     found = []
     rows = monthly.follow_rows(db)
@@ -662,6 +662,12 @@ def monthly_advice(db: Session) -> list[Advice]:
                             title=_t("{0} requests to teach a program", len(asks)),
                             why=", ".join(f"{item['professor'].name} → {item['program'].name}" for item in asks[:4]),
                             action=_go("Decide", "/professors#teach-requests")))
+    takes = class_takes.waiting(db)
+    if takes:
+        found.append(Advice(key=f"take-requests:{len(takes)}:{takes[0]['request'].id}", priority=60, tone="important", icon="bi-door-open",
+                            title=_t("{0} professors ask to take a class", len(takes)),
+                            why=", ".join(f"{item['professor'].name} → {item['class'].name}" for item in takes[:4]),
+                            action=_go("Decide", "/professors#take-requests")))
     return found
 
 

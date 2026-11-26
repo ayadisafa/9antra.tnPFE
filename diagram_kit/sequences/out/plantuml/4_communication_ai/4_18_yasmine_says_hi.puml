@@ -1,0 +1,53 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 4.18 - The first page of the day: Yasmine says hi, the dashboard says what waits
+' scenario: On the first page of the day Yasmine greets the admin with what waits for them, the most pressing first. The dashboard lists what waits with why; a notification closes by itself once what it asked for is done.
+' covers: auto:friend, page:/
+autonumber
+actor "Admin" as A
+boundary "Dashboard /" as D
+control "friend" as F
+control "overview,\nadvisor" as OV
+control "notification_rules" as NR
+entity "Notification" as N
+participant "Scheduler\n(reminders_tick)" as J
+
+A -> D ++ : the first page of the day
+D -> F ++ : talk(db, user, path, ui_lang, guide_lang, since)
+F -> F : look(db): her character; voice_of(chosen)
+F -> F : lines_for_admin(words, now): what is waiting today, the most pressing first
+F -> F : place_facts(path, lang) on a program's or a class's page
+return what she says, in the language chosen
+D -> OV ++ : what waits, with why (payments, classes, messages, suggestions)
+OV -> N : the open notifications
+return done
+D --> A -- : Yasmine's hello and the list
+J -> NR ++ : tidy(db, force): each notification whose subject is done
+NR -> N : closed by itself
+deactivate NR
+@enduml

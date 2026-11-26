@@ -1,0 +1,56 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 4.14 - Yasmine guides: what a page does, and going there
+' scenario: Asked what a page is for, Yasmine gives the page's tour as steps with a button that walks through it. Asked to open a page or someone's file, to go back, or for the visit, she checks the person may open it and takes them there.
+' covers: yasmine:guide, yasmine:go
+autonumber
+actor "Admin\nor professor" as A
+boundary "Yasmine's window" as Y
+control "orchestrator" as O
+control "page_help,\npage_tours" as PH
+control "navigate" as N
+boundary "The page" as P
+
+A -> Y ++ : "à quoi sert cette page ?"
+Y -> O ++ : dispatch_chat(message, path)
+O -> PH ++ : page: answer(db, message, user, lang, path)
+PH -> PH : guide(db, path, lang): title, purpose, parts (what, do, change)
+return a "steps" card and a walk button
+return done
+Y --> A : the page's parts
+A -> P : "walk me through it": ?tour=1, the spotlight goes part to part
+A -> Y : "ouvre le dossier de Karim"
+Y -> O ++ : dispatch_chat()
+O -> N ++ : go: answer(db, message, user, lang)
+N -> N : wants(message): a page, a file, back, the visit, an email to prepare
+N -> N : may_open(db, user, url): the same rules as the pages
+return the address, or "which page?" with the main ones
+return done
+Y -> P : opens it (her window reopens there)
+deactivate Y
+@enduml
