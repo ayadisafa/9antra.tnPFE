@@ -175,50 +175,160 @@ def send_sms(db: Session, candidate: Candidate, text: str, *, kind: str, author:
     return message
 
 
-def receive_sms(db: Session, *, phone: str, text: str, sms_id: str = "", when=None) -> CandidateEmail | None:
-    """An SMS someone sent to the Android phone: kept in the candidate's SMS discussion for the assistant to read. A
-    professor's or a team member's goes into the team chat; a stranger's is told to the admin. None when not a candidate."""
+def sender_number(raw) -> str | None:
+    """The number an SMS came from, the international way; None for a short code ("85000"), a name or an email."""
+    value = str(raw or "").strip()
+    digits = "".join(char for char in value if char.isdigit())
+    if value.startswith(("+", "00")):
+        return whatsapp.normalise(value)
+    if len(digits) == 8:                # the phone writes local numbers as they came ("98765432"): those are Tunisian
+        return whatsapp.normalise(digits)
+    return "+" + digits if 9 <= len(digits) <= 15 else None
+
+
+def _plain(text) -> str:
+    import unicodedata
+
+    folded = unicodedata.normalize("NFKD", str(text or "")).encode("ascii", "ignore").decode().lower()
+    return " ".join(folded.replace("-", " ").replace(".", " ").split())
+
+
+def who_sent(db: Session, raw) -> dict:
+    """Who an SMS came from, however the phone wrote them: a number ("+216 98 …", "0021698…", "98123456"), the numbers
+    of one contact, an email (an iMessage), or the contact's name on the iPhone (when only one person of the centre
+    has it). {"number", "candidate", "team" (team_messages.person), "how": "number" | "email" | "name"}."""
+    import re
+
+    from app.models import Professor, User
+    from app.services import team_messages
+
+    value = str(raw or "").strip()
+    found = {"number": None, "candidate": None, "team": None, "how": "name"}
+    for part in [piece.strip() for piece in re.split(r"[\n,;]+", value) if piece.strip()]:
+        if "@" in part:
+            found["how"] = "email"
+            address = part.strip(" <>").lower()
+            candidate = db.query(Candidate).filter(Candidate.email.ilike(address)).first()
+            team = None if candidate is not None else team_messages.find_by_email(db, address)
+            if candidate is not None or team is not None:
+                return {"number": whatsapp.normalise(candidate.phone) if candidate is not None else team.get("number"),
+                        "candidate": candidate, "team": team, "how": "email"}
+            continue
+        number = sender_number(part)
+        if number is None:
+            continue
+        found["how"], found["number"] = "number", found["number"] or number
+        candidate = find_candidate(db, number)
+        team = None if candidate is not None else team_messages.find_by_phone(db, number)
+        if candidate is not None or team is not None:
+            return {"number": number, "candidate": candidate, "team": team, "how": "number"}
+    name = _plain(value)
+    if found["how"] != "name" or len(name) < 3:
+        return found
+    candidates = [row for row in db.query(Candidate).filter(Candidate.full_name.isnot(None)).all() if _plain(row.full_name) == name]
+    keys = [f"professor:{row.id}" for row in db.query(Professor).all() if _plain(row.name) == name]
+    keys += [team_messages.key_of_user(row) for row in db.query(User).filter(User.is_active.is_(True), User.professor_id.is_(None)).all()
+             if _plain(row.name) == name]
+    if len(candidates) == 1 and not keys:
+        found.update(candidate=candidates[0], number=whatsapp.normalise(candidates[0].phone))
+    elif not candidates and len(keys) == 1:
+        team = team_messages.person(db, keys[0])
+        found.update(team=team, number=(team or {}).get("number"))
+    return found
+
+
+def _test_came_back(db: Session, body: str) -> bool:
+    """The test SMS of Settings › SMS came back in (sent to the admin's own number): SMS coming in work."""
+    from app.services import sms
+
+    test = sms.memory(db).get("test") or {}
+    code = test.get("code")
+    # Its own words with its code, once, within a day: a candidate's SMS that only holds the same digits is theirs.
+    if not code or test.get("back_at") or f"SMS de test {code}" not in body:
+        return False
+    try:
+        if email_threads.utcnow() - datetime.fromisoformat(test.get("at") or "") > timedelta(days=1):
+            return False
+    except ValueError:
+        return False
+    test["back_at"] = email_threads.utcnow().isoformat(timespec="seconds")
+    sms.remember(db, test=test)
+    db.flush()
+    return True
+
+
+def receive_sms(db: Session, *, phone: str, text: str, sms_id: str = "", when=None, private: bool = False,
+                seen: dict | None = None) -> CandidateEmail | None:
+    """An SMS someone sent to the centre's phone (the Android phone, or the admin's iPhone through its shortcut): kept in
+    the candidate's SMS discussion for the assistant to read. A professor's or a team member's goes into the team chat;
+    a stranger's is told to the admin. None when not a candidate.
+
+    private: the admin's own iPhone, which also gets their personal messages. Someone who is not of the centre is then
+    kept only when they write about the centre (what the programs' facts answer, how to register, a wish to register);
+    nothing else of theirs is kept or shown. `seen` gets {"how", "who", "kept"} for Settings › SMS."""
+    seen = {} if seen is None else seen
     key = f"sms:{sms_id}" if sms_id else None
     if key and db.query(CandidateEmail.id).filter(CandidateEmail.message_id == key).first() is not None:
+        seen.update(kept="again")
         return None
     body = (text or "").strip() or "(an empty SMS)"
-    digits = "".join(char for char in str(phone) if char.isdigit())
-    # The phone writes local numbers as they came ("98765432"): those are Tunisian; others carry their country code.
-    phone = (whatsapp.normalise(digits) if len(digits) == 8 else None) or ("+" + digits if digits else str(phone))
-    candidate = find_candidate(db, phone)
+    if _test_came_back(db, body):
+        seen.update(how="test", kept="test")
+        return None
+    found = who_sent(db, phone)
+    number, candidate = found["number"], found["candidate"]
+    seen.update(how=found["how"], who=(candidate.full_name if candidate is not None else (found["team"] or {}).get("name")), kept=False)
     if candidate is None:
         from app.services import team_messages
 
-        found = team_messages.find_by_phone(db, phone)
-        if found is not None:
-            team_messages.receive(db, found["key"], body, "sms", message_id=key)
+        if found["team"] is not None:
+            team_messages.receive(db, found["team"]["key"], body, "sms", message_id=key)
+            seen.update(kept="team")
             return None
-        number = whatsapp.normalise("+" + str(phone).lstrip("+")) if not str(phone).startswith("+") else whatsapp.normalise(phone)
+        if number is None:
+            # A short code, an operator, a name nobody of the centre has: nobody to answer.
+            if not private:
+                db.add(Notification(recipient_role="admin", category="CANDIDATE_EMAIL", title="SMS from a number that is not a candidate",
+                                    message=f"{phone}: {body}"[:500], action_url="/inbox"))
+                db.flush()
+            return None
         from app.services import registration_form           # asking how to register: the form's link goes back
 
-        answered = (__import__("app.services.prospects", fromlist=["answer_stranger"]).answer_stranger(db, channel="sms", to=number or str(phone), text=body)
-                    or registration_form.answer_stranger(db, channel="sms", to=number or str(phone), text=body))
+        answered = (__import__("app.services.prospects", fromlist=["answer_stranger"]).answer_stranger(db, channel="sms", to=number, text=body)
+                    or registration_form.answer_stranger(db, channel="sms", to=number, text=body))
         # A wish to register in a program named: the admin's request, with their number (services/registration_requests.py).
         asked = __import__("app.services.registration_requests", fromlist=["notice_by_phone"]).notice_by_phone(
-            db, phone=number or str(phone), text=body, channel="sms")
+            db, phone=number, text=body, channel="sms")
         if answered is not None:
-            registration_form.tell_admin(db, channel="sms", who=number or str(phone), number=number, text=body, answered=answered)
+            registration_form.tell_admin(db, channel="sms", who=number, number=number, text=body, answered=answered)
             db.flush()
+            seen.update(kept="stranger")
             return None
         if asked is not None:
+            seen.update(kept="stranger")
             return None
-        db.add(Notification(recipient_role="admin", category="CANDIDATE_EMAIL", title="SMS from a number that is not a candidate",
-                            message=f"{number or phone}: {body}"[:500], action_url="/inbox"))
-        db.flush()
+        if not private:
+            db.add(Notification(recipient_role="admin", category="CANDIDATE_EMAIL", title="SMS from a number that is not a candidate",
+                                message=f"{number}: {body}"[:500], action_url="/inbox"))
+            db.flush()
         return None
     thread = sms_thread_for(db, candidate)
+    if key is None:
+        # The iPhone gives no id: the same SMS passed on twice in a few minutes is kept once.
+        recent = (db.query(CandidateEmail.id).filter(CandidateEmail.thread_id == thread.id, CandidateEmail.direction == "inbound",
+                                                    CandidateEmail.body == body[:4000],
+                                                    CandidateEmail.received_at >= email_threads.utcnow() - timedelta(minutes=5)).first())
+        if recent is not None:
+            seen.update(kept="again")
+            return None
     message = email_threads.record_message(
         db, thread, channel="sms", direction="inbound", author="candidate", message_id=key or f"sms:{uuid.uuid4()}",
-        sender=whatsapp.normalise(phone if str(phone).startswith("+") else "+" + str(phone).lstrip("+")) or str(phone),
+        sender=number or whatsapp.normalise(candidate.phone) or str(phone),
         recipient="SMS", subject="SMS", body=body[:4000], status="processing", received_at=email_threads.utcnow(),
     )
     db.add(Activity(candidate_id=candidate.id, event_type="SMS_RECEIVED", details=body[:300]))
     db.flush()
+    seen.update(kept="candidate")
     return message
 
 

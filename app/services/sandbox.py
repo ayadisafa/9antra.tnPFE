@@ -178,6 +178,17 @@ def _sms_send(phone, text: str):
     return None, f"test-copy-sms-{uuid.uuid4().hex[:12]}"
 
 
+_hooks: dict = {}
+
+
+def _sms_connect(url: str):
+    from app.services import sms
+
+    for event in sms.EVENTS:
+        _hooks[event] = {"id": "nantra-" + event.replace(":", "-"), "url": url, "event": event}
+    return True, "Test copy: the pretend phone now tells the application what it receives (nothing left this computer)."
+
+
 def install() -> None:
     """In the test copy, before anything can send: the fakes in place of the mail server, WhatsApp and the SMS phone."""
     import imaplib
@@ -195,6 +206,10 @@ def install() -> None:
     whatsapp.send_tracked = _whatsapp_send
     whatsapp.download_media = lambda *args, **kwargs: None
     sms.send_tracked = _sms_send
+    # The Android phone of the test copy is pretend: it answers, and keeps the webhooks it is given, without the network.
+    sms.webhooks = lambda: (list(_hooks.values()), None)
+    sms.connect_webhooks = _sms_connect
+    sms.test_connection = lambda url=None: (True, "Test copy: the pretend phone answers (nothing leaves this computer).")
     auth.COOKIE = COOKIE
     _store().close()
     logger.warning("Test copy: nothing it sends leaves this computer (data in %s).", FOLDER)

@@ -2631,6 +2631,12 @@ document.addEventListener("DOMContentLoaded", function () {
   var secure = window.isSecureContext && "serviceWorker" in navigator;
   if (secure) navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(function () {});
   var ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  // Buttons that open the iPhone's shortcut sending the waiting SMS: shown on an iPhone only (an iPad sends no SMS).
+  function showIphoneOnly() {
+    if (!/iPhone|iPod/.test(navigator.userAgent)) return;
+    document.querySelectorAll("[data-ios-only]").forEach(function (el) { el.hidden = false; });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", showIphoneOnly); else showIphoneOnly();
   function installed() { return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true; }
   function ready() { return navigator.serviceWorker.register("/sw.js", { scope: "/" }).then(function () { return navigator.serviceWorker.ready; }); }
   function keyBytes(text) {
@@ -2747,7 +2753,30 @@ document.addEventListener("DOMContentLoaded", function () {
         button.classList.toggle("is-on", on); button.setAttribute("aria-selected", on ? "true" : "false");
       });
       try { localStorage.setItem(memory, key); } catch (error) {}
-      if (scrollTo) { var target = document.getElementById(scrollTo); if (target) setTimeout(function () { target.scrollIntoView({ block: "start" }); }, 30); }
+      if (scrollTo) { var target = document.getElementById(scrollTo); if (target) setTimeout(function () { below(target); }, 30); }
+    }
+    function below(target, placed) {
+      // The part comes up below these tabs, which stick under the top bar (on a phone, a good third of the screen):
+      // never hidden behind them. A part near the end of the page gets the room under it to come up that far.
+      var cover = (parseFloat(getComputedStyle(nav).top) || 0) + nav.offsetHeight + 12;
+      if (placed && target.getBoundingClientRect().top >= cover - 2) return;
+      var want = Math.max(0, window.scrollY + target.getBoundingClientRect().top - cover);
+      var room = document.documentElement.scrollHeight - window.innerHeight;
+      if (want > room) {
+        var pad = document.getElementById("tabs-anchor-room");
+        if (!pad) { pad = document.createElement("div"); pad.id = "tabs-anchor-room"; pad.setAttribute("aria-hidden", "true"); document.body.appendChild(pad); }
+        pad.style.height = Math.ceil((parseFloat(pad.style.height) || 0) + want - room) + "px";
+      }
+      try { window.scrollTo({ top: want, behavior: "instant" }); } catch (error) { window.scrollTo(0, want); }
+      // The page can still change under it (pictures, parts that fold): looked at once more, unless the reader moved.
+      if (placed) return;
+      var moved = false, ways = ["wheel", "touchstart", "keydown", "mousedown"];
+      function mark() { moved = true; }
+      ways.forEach(function (way) { window.addEventListener(way, mark, { passive: true }); });
+      setTimeout(function () {
+        ways.forEach(function (way) { window.removeEventListener(way, mark); });
+        if (!moved) below(target, true);
+      }, 600);
     }
     var asked = partOf(location.hash.slice(1)), remembered = null;
     try { remembered = localStorage.getItem(memory); } catch (error) {}

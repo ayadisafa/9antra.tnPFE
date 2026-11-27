@@ -5,6 +5,7 @@ refused and nothing is read from it. A candidate's SMS goes to the assistant, li
 """
 import json
 import logging
+from datetime import datetime
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
@@ -27,12 +28,20 @@ async def receive(request: Request):
         return JSONResponse({"ok": False}, status_code=400)
     from app.services import delivery
 
+    _heard(payload)
     status = delivery.from_sms(payload)
     if status is not None:
         # What became of an SMS sent: delivered or failed (services/delivery.py).
         db = SessionLocal()
         try:
             delivery.update(db, status["id"], status["state"], when=status["when"], reason=status["reason"])
+            test = sms.memory(db).get("test") or {}
+            if status["id"] and str(test.get("id") or "") == str(status["id"]):
+                # The test SMS of Settings › SMS: what became of it.
+                test[f"{status['state']}_at"] = datetime.utcnow().isoformat(timespec="seconds")
+                if status["state"] == "failed":
+                    test["problem"] = status["reason"] or "the phone network refused it"
+                sms.remember(db, test=test)
             db.commit()
         except Exception:
             db.rollback()
@@ -59,3 +68,16 @@ async def receive(request: Request):
     if kept:
         email_assistant.queue_processing(kept)
     return {"ok": True, "kept": 1 if kept else 0}
+
+
+def _heard(payload: dict) -> None:
+    """The Android phone spoke (signed): Settings › SMS shows when it was last heard, and of what."""
+    db = SessionLocal()
+    try:
+        sms.remember(db, android_heard_at=datetime.utcnow(), android_event=str((payload or {}).get("event") or "")[:40])
+        db.commit()
+    except Exception:
+        db.rollback()
+        logger.exception("The Android phone's call could not be noted.")
+    finally:
+        db.close()

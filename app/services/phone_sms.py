@@ -5,6 +5,9 @@ a time of day) instead of one tap per SMS.
 
 The shortcut reaches the application by a private link holding a secret (Settings, SMS), over the private Tailscale
 address (or the Wi-Fi at the centre). The link only lists what waits and marks it sent: nothing else can be read or done.
+Each SMS listed carries its own "done" link, so the shortcut needs no address of its own to build; the application can
+open the shortcut by its name (run_link) from the inbox on the iPhone. The SMS that come in to the iPhone are passed on
+by a personal automation ("When I get a message") to the "received" link (whatsapp_inbox.receive_sms, private).
 """
 from __future__ import annotations
 
@@ -13,10 +16,19 @@ import json
 import secrets
 import subprocess
 import time
+from datetime import datetime
+
+from urllib.parse import quote
 
 from sqlalchemy.orm import Session
 
 _tailscale: dict = {"at": 0.0, "address": None}
+SHORTCUT = "Send 9antra SMS"            # the shortcut's name, as Settings › SMS tells to name it
+
+
+def run_link() -> str:
+    """Opens the iPhone's shortcut that sends every SMS waiting (from Safari or the home-screen application)."""
+    return "shortcuts://run-shortcut?name=" + quote(SHORTCUT)
 
 
 def token(db: Session, *, renew: bool = False) -> str:
@@ -56,7 +68,33 @@ def waiting(db: Session) -> list[dict]:
         number = whatsapp.normalise(person.get("number"))
         if number:
             found.append({"id": f"t-{row.id}", "number": number, "text": row.body or "", "to": person.get("name") or number})
+    test = _test_waiting(db)
+    if test:
+        found.insert(0, {"id": "x-test", "number": test["to"], "text": test["text"], "to": "Test"})
     return found
+
+
+def _test_waiting(db: Session) -> dict | None:
+    """The test SMS of Settings › SMS, when it waits for the iPhone."""
+    from app.services import sms
+
+    test = sms.memory(db).get("test") or {}
+    return test if test.get("way") == "iphone" and test.get("to") and not test.get("sent_at") else None
+
+
+def with_links(found: list[dict], prefix: str) -> list[dict]:
+    """Each SMS gets the link the shortcut opens once it went ("done"), so the shortcut builds no address itself."""
+    return [{**item, "done": f"{prefix}/sent/{item['id']}"} for item in found]
+
+
+def address_seen(headers, scheme: str) -> str:
+    """The address the iPhone used to reach this application (its Tailscale https name, or the Wi-Fi address)."""
+    host = (headers.get("x-forwarded-host") or headers.get("host") or "").split(",")[0].strip()
+    secure = secure_address()
+    if secure and (not host or host.split(":")[0] in ("127.0.0.1", "localhost")):
+        return secure
+    proto = (headers.get("x-forwarded-proto") or "").split(",")[0].strip() or ("https" if host.split(":")[0].endswith(".ts.net") else scheme)
+    return f"{proto}://{host}"
 
 
 def mark_sent(db: Session, key: str) -> bool:
@@ -64,17 +102,33 @@ def mark_sent(db: Session, key: str) -> bool:
     from app.models.candidate_email import CandidateEmail
     from app.services import team_messages, whatsapp_inbox
 
+    from app.services import sms
+
     kind, _, row_id = (key or "").partition("-")
+    now = datetime.utcnow()
+    if kind == "x" and row_id == "test":
+        test = _test_waiting(db)
+        if test is None:
+            return False
+        test["sent_at"] = now.isoformat(timespec="seconds")
+        sms.remember(db, test=test, iphone_sent_at=now)
+        db.commit()
+        return True
     if kind == "c":
         row = db.get(CandidateEmail, row_id)
         if row is None or row.channel != "sms" or row.status != "to_send":
             return False
         whatsapp_inbox.mark_sent(db, row)
         row.analysis = "Sent from your iPhone (the shortcut)."
+        sms.remember(db, iphone_sent_at=now)
         db.commit()
         return True
     if kind == "t":
-        return team_messages.mark_sent(db, row_id) is not None
+        done = team_messages.mark_sent(db, row_id) is not None
+        if done:
+            sms.remember(db, iphone_sent_at=now)
+            db.commit()
+        return done
     return False
 
 

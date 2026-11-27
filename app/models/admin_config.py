@@ -159,6 +159,9 @@ class SystemSettings(Base):
     monthly_since = Column(DateTime, nullable=True)      # months that started before this are never charged by themselves
     # The secret of the iPhone's link that sends the waiting SMS from the iPhone (services/phone_sms.py).
     phone_sms_token = Column(String, nullable=True)
+    # What the phones did last for the SMS (services/sms.py remember): the iPhone's shortcut asked / sent / passed one on,
+    # the Android phone was heard, the test SMS; JSON. Shown in Settings › SMS.
+    phone_sms_state = Column(Text, nullable=True)
     # After each session, its questions go this many hours after it ends (services/session_check.py).
     session_check_on = Column(Boolean, nullable=True, default=True)
     session_check_hours = Column(Integer, nullable=True, default=24)

@@ -348,11 +348,13 @@
 {% set keep_filters = ("&q=" ~ (search | urlencode) if search else "") ~ ("&candidate=" ~ candidate_filter.id if candidate_filter else "") ~ ("&category=" ~ current_category if current_category else "") %}
 {% set keep = keep_filters ~ ("&view=all" if whole_history else "") %}
 
-{% if counts.to_send %}
+{% if counts.to_send or counts.sms_to_send %}
 <div class="ix-wa-bar" title="Each opens WhatsApp or your messages with the text written: press send there, then “Sent” here.{% if not whatsapp_ready %} Once your WhatsApp Business number is connected, WhatsApp messages go by themselves.{% endif %}">
   <i class="bi bi-whatsapp"></i>
-  <span><strong>{{ counts.to_send }} message{{ 's' if counts.to_send != 1 }} (WhatsApp or SMS)</strong> wait{{ '' if counts.to_send != 1 else 's' }} for you to send from your phone.</span>
-  <a class="ui-btn sm" href="/inbox?filter=to_send" style="margin-left:auto;">Open them</a>
+  <span>{% if counts.to_send %}<strong>{{ counts.to_send }} message{{ 's' if counts.to_send != 1 }} (WhatsApp or SMS)</strong> wait{{ '' if counts.to_send != 1 else 's' }} for you to send from your phone.{% else %}SMS to professors or the team wait for your phone: <strong>{{ counts.sms_to_send }}</strong>.{% endif %}</span>
+  <span style="margin-left:auto;"></span>
+  {% if counts.sms_to_send %}<a class="ui-btn sm primary" href="{{ iphone_run }}" data-ios-only hidden title="Opens your shortcut “Send 9antra SMS” (Settings › SMS), which sends every SMS waiting from this iPhone."><i class="bi bi-apple"></i> Send the SMS from this iPhone</a>{% endif %}
+  {% if counts.to_send %}<a class="ui-btn sm" href="/inbox?filter=to_send">Open them</a>{% endif %}
 </div>
 {% endif %}
 

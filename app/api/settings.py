@@ -37,6 +37,16 @@ router = APIRouter(prefix="/settings", tags=["Settings"])
 templates = Jinja2Templates(directory="app/templates", context_processors=[notification_context])
 
 
+def _ago(value) -> str:
+    """"5 min ago", as in the inbox (Settings › SMS: when a phone was last heard)."""
+    from app.api.inbox import _ago as ago
+
+    return ago(value)
+
+
+templates.env.filters["ago"] = _ago
+
+
 def _back(notice: str | None = None, error: str | None = None, anchor: str = "") -> RedirectResponse:
     query = urlencode({key: value for key, value in (("notice", notice), ("error", error)) if value})
     return RedirectResponse(f"/settings?{query}{anchor}", status_code=303)
@@ -106,8 +116,14 @@ def _iphone_sms(db) -> dict:
     """The iPhone's shortcut: its link (with its secret), the SMS waiting now, and the address it uses."""
     from app.services import phone_sms
 
+    from app.services import sms
+
     address = phone_sms.secure_address()
-    return {"address": address, "token": phone_sms.token(db), "waiting": len(phone_sms.waiting(db))}
+    kept = sms.memory(db)
+    return {"address": address, "token": phone_sms.token(db), "waiting": len(phone_sms.waiting(db)),
+            "shortcut": phone_sms.SHORTCUT, "run": phone_sms.run_link(),
+            "asked_at": sms.when(db, "iphone_asked_at"), "sent_at": sms.when(db, "iphone_sent_at"),
+            "heard_at": sms.when(db, "iphone_heard_at"), "heard": kept.get("iphone_heard") or {}}
 
 
 def _cloud_state() -> dict:
@@ -252,11 +268,23 @@ def save_whatsapp(token: str = Form(""), phone_id: str = Form(""), app_secret: s
 
 def _sms_view(db: Session, request) -> dict:
     """What the SMS card shows. Secrets are never shown: only whether they are there."""
+    from datetime import datetime
+
     from app.services import sms
 
+    test = dict(sms.memory(db).get("test") or {})
+    for name in ("at", "sent_at", "delivered_at", "failed_at", "back_at"):
+        try:
+            test[name] = datetime.fromisoformat(test[name]) if test.get(name) else None
+        except (TypeError, ValueError):
+            test[name] = None
+    webhook = _sms_webhook(db, request)
     return {"configured": sms.configured(), "receives": sms.receives(), "url": (os.getenv("SMS_GATEWAY_URL") or "").strip(),
             "user": (os.getenv("SMS_GATEWAY_USER") or "").strip(), "has_password": bool((os.getenv("SMS_GATEWAY_PASSWORD") or "").strip()),
-            "has_key": bool((os.getenv("SMS_SIGNING_KEY") or "").strip()), "webhook": f"{public_base_url(db, request)}/sms/webhook"}
+            "has_key": bool((os.getenv("SMS_SIGNING_KEY") or "").strip()), "webhook": webhook,
+            "webhook_secure": webhook.startswith("https://"), "cloud": sms.cloud() if sms.configured() else False,
+            "heard_at": sms.when(db, "android_heard_at"), "heard_event": sms.memory(db).get("android_event") or "",
+            "test": test, "my_phone": _my_phone(db, request)}
 
 
 def _facebook_view() -> dict:
@@ -310,19 +338,55 @@ def save_sms(url: str = Form(""), user: str = Form(""), password: str = Form("")
     """The Android phone that sends and receives the SMS (kept in .env, never in the database)."""
     from app.services import sms
 
-    url = url.strip().rstrip("/")
+    url = sms.address(url) if url.strip() else ""        # "192.168.1.20:8080" -> http://…, "api.sms-gate.app" -> https://…
     if url and not url.lower().startswith(("http://", "https://")):
         return _back(error="The phone's address starts with http:// (the app shows it, for example http://192.168.1.20:8080).", anchor="#sms")
     sms.save_account({"SMS_GATEWAY_URL": url, "SMS_GATEWAY_USER": user, "SMS_GATEWAY_PASSWORD": password, "SMS_SIGNING_KEY": key})
-    return _back(notice="Saved. Press “Test the phone” to check it answers.", anchor="#sms")
+    return _back(notice="Saved. Press “Test the phone”, then “Connect the SMS coming in”.", anchor="#sms")
+
+
+def _sms_webhook(db: Session, request) -> str:
+    """Where the Android phone tells what it receives: this computer's private https address on Tailscale first (the
+    phone wants https), else the application's address."""
+    from app.services import phone_sms
+
+    return (phone_sms.secure_address() or public_base_url(db, request)).rstrip("/") + "/sms/webhook"
 
 
 @router.post("/sms/test")
-def test_sms():
+def test_sms(request: Request, db: Session = Depends(get_db)):
     from app.services import sms
 
-    ok, text = sms.test_connection()
+    ok, text = sms.test_connection(_sms_webhook(db, request))
     return _back(notice=text, anchor="#sms") if ok else _back(error=text, anchor="#sms")
+
+
+@router.post("/sms/connect")
+def connect_sms(request: Request, db: Session = Depends(get_db)):
+    """The Android phone is asked to tell this application each SMS it receives and what became of each SMS sent."""
+    from app.services import sms
+
+    ok, text = sms.connect_webhooks(_sms_webhook(db, request))
+    return _back(notice=text, anchor="#sms") if ok else _back(error=text, anchor="#sms")
+
+
+@router.post("/sms/test-sms")
+def test_sms_to_me(request: Request, number: str = Form(""), db: Session = Depends(get_db)):
+    """A test SMS to the admin's own number, by the Android phone or waiting for the iPhone's shortcut."""
+    from app.services import sms
+
+    ok, text = sms.start_test(db, number.strip() or _my_phone(db, request))
+    db.commit()
+    return _back(notice=text, anchor="#sms-test") if ok else _back(error=text, anchor="#sms-test")
+
+
+def _my_phone(db: Session, request) -> str:
+    from app.models import User
+    from app.services import auth
+
+    me = auth.current(request)
+    user = db.get(User, me.id) if me is not None else None
+    return (getattr(user, "phone", None) or "").strip()
 
 
 @router.post("/whatsapp/test")

@@ -463,6 +463,10 @@
 ". Revoyez le profil du candidat et l'historique de ses inscriptions.",
 ". راجع ملف المترشح وسجل تسجيلاته."
 ],
+". SMS that candidates send are read by the assistant like emails and WhatsApp messages: it answers alone when it is sure, otherwise it asks you, and it learns from your answers. The phone also says whether each SMS was delivered.": [
+". Les SMS des candidats sont lus par l'assistant comme les emails et les messages WhatsApp : il répond seul quand il est sûr, sinon il vous demande, et il apprend de vos réponses. Le téléphone dit aussi si chaque SMS a été remis.",
+". يقرأ المساعد الرسائل القصيرة التي يرسلها المترشحون مثل الرسائل الإلكترونية ورسائل واتساب: يجيب وحده حين يكون متأكدا، وإلا يسألك، ويتعلّم من إجاباتك. ويخبر الهاتف أيضا إن وصلت كل رسالة."
+],
 ". SMS that candidates send are read by the assistant like emails and WhatsApp messages: it answers alone when it is sure, otherwise it asks you, and it learns from your answers. Without the phone, each SMS waits in the inbox with a button that opens the messages of your phone, written. (An iPhone cannot do this.": [
 ". Les SMS que les candidats envoient sont lus par l'assistant comme les emails et les messages WhatsApp : il répond seul quand il est sûr, sinon il vous demande, et il apprend de vos réponses. Sans le téléphone, chaque SMS attend dans la boîte de réception avec un bouton qui ouvre les messages de votre téléphone, déjà écrits. (Un iPhone ne peut pas faire cela.",
 ". يقرأ المساعد الـSMS التي يرسلها المترشحون مثل الرسائل البريدية ورسائل WhatsApp: يجيب وحده عندما يكون متأكدا، وإلا يسألك، ويتعلّم من إجاباتك. دون الهاتف، تنتظر كل SMS في البريد الوارد بزرّ يفتح رسائل هاتفك والنص مكتوب. (لا يستطيع iPhone فعل ذلك."
@@ -654,6 +658,10 @@
 "9antra": [
 "9antra",
 "9antra"
+],
+"9antra : SMS de test": [
+"9antra : SMS de test",
+"9antra: رسالة قصيرة تجريبية"
 ],
 "9antra Assistant": [
 "Assistant 9antra",
@@ -2614,6 +2622,10 @@
 "An": [
 "Un",
 "الـ"
+],
+"An Android phone sends and receives by itself; an iPhone sends them all with one tap and passes on what it receives.": [
+"Un téléphone Android envoie et reçoit tout seul ; un iPhone les envoie tous d'un seul geste et transmet ce qu'il reçoit.",
+"هاتف أندرويد يرسل ويستقبل من تلقاء نفسه؛ والآيفون يرسلها كلها بلمسة واحدة وينقل ما يصله."
 ],
 "An Android phone sends and receives the SMS, from its own number.": [
 "Un téléphone Android envoie et reçoit les SMS, depuis son propre numéro.",
@@ -4607,6 +4619,10 @@
 "Vérifiez l'installation de chacun au début de la prochaine séance.",
 "تحقّق من تجهيزات كل واحد في بداية الحصة القادمة."
 ],
+"Check it works: a test SMS to yourself": [
+"Vérifier que ça marche : un SMS de test à vous-même",
+"تحقّق من أنه يعمل: رسالة قصيرة تجريبية إلى نفسك"
+],
 "Check mailbox": [
 "Vérifier la boîte mail",
 "فحص صندوق البريد"
@@ -4778,6 +4794,10 @@
 "Choose how the questions are sent.": [
 "Choisissez comment les questions sont envoyées.",
 "اختر كيف تُرسل الأسئلة."
+],
+"Choose how this computer reaches the phone.": [
+"Choisissez comment cet ordinateur joint le téléphone.",
+"اختر كيف يصل هذا الحاسوب إلى الهاتف."
 ],
 "Choose its date or its professor in its parameters.": [
 "Choisissez sa date ou son formateur dans ses paramètres.",
@@ -5319,6 +5339,10 @@
 "Sécurité du cloud",
 "أمن السحابة"
 ],
+"Cloud server": [
+"Serveur cloud",
+"خادم سحابي"
+],
 "Code quality and security rules, quality gates. Practice: refuse a merge when the analysis fails.": [
 "Règles de qualité et de sécurité du code, quality gates. Pratique : refuser une fusion quand l'analyse échoue.",
 "قواعد جودة الشيفرة وأمنها، quality gates. تطبيق: رفض الدمج عند فشل التحليل."
@@ -5550,6 +5574,10 @@
 "Connect the Facebook page first (Settings › Identity: the page ID and its access token).": [
 "Connectez d'abord la page Facebook (Paramètres › Identité : l'ID de la page et son jeton d'accès).",
 "اربط صفحة Facebook أولا (الإعدادات › الهوية: معرّف الصفحة ورمز الوصول)."
+],
+"Connect the SMS coming in": [
+"Brancher les SMS qui arrivent",
+"اربط الرسائل القصيرة الواردة"
 ],
 "Connect the mailbox in Settings to receive candidates' emails here, or try the assistant with a sample email.": [
 "Connectez la boîte mail dans les Paramètres pour recevoir ici les emails des candidats, ou essayez l'assistant avec un email exemple.",
@@ -6474,6 +6502,10 @@
 "Done.": [
 "C'est fait.",
 "تم."
+],
+"Done: the phone now tells the application each SMS it receives, and whether each SMS sent was delivered.": [
+"C'est fait : le téléphone dit maintenant à l'application chaque SMS qu'il reçoit, et si chaque SMS envoyé a été remis.",
+"تم: يخبر الهاتف الآن التطبيق بكل رسالة قصيرة تصله، وإن وصلت كل رسالة أُرسلت."
 ],
 "Done: you now follow “{program}” {way}.": [
 "C'est fait : vous suivez désormais « {program} » {way}.",
@@ -8411,6 +8443,10 @@
 "Pour Gmail, utilisez un mot de passe d'application (Compte Google → Sécurité → Validation en 2 étapes → Mots de passe des applications), pas le mot de passe du compte.",
 "مع Gmail، استعمل كلمة مرور تطبيق (حساب Google → الأمان → التحقق بـ 2 خطوات → كلمات مرور التطبيقات)، لا كلمة مرور الحساب."
 ],
+"For a candidate saved in your contacts, the iPhone may give their name instead of their number: the application then finds them by the name on their file. If the names differ, tap Sender and choose its phone number when your iPhone offers it.": [
+"Pour un candidat enregistré dans vos contacts, l'iPhone peut donner son nom au lieu de son numéro : l'application le retrouve alors par le nom de sa fiche. Si les noms diffèrent, touchez Sender et choisissez son numéro de téléphone quand votre iPhone le propose.",
+"بالنسبة لمترشح محفوظ في جهات اتصالك، قد يعطي الآيفون اسمه بدل رقمه: يجده التطبيق حينها بالاسم المكتوب في ملفه. وإذا اختلف الاسمان، المس Sender واختر رقم هاتفه حين يعرضه الآيفون."
+],
 "For a session that is not in the weekly plan": [
 "Pour une séance qui n'est pas dans le plan hebdomadaire",
 "لحصة ليست في الخطة الأسبوعية"
@@ -8694,6 +8730,10 @@
 "From a question to a figure: clean, explore, chart, conclude. Practice: a short report on a real dataset.": [
 "D'une question à un chiffre : nettoyer, explorer, tracer, conclure. Pratique : un court rapport sur un vrai jeu de données.",
 "من سؤال إلى رقم: تنظيف، استكشاف، رسم، استنتاج. تطبيق: تقرير قصير على مجموعة بيانات حقيقية."
+],
+"From an Android phone: SMS go and come by themselves": [
+"Depuis un téléphone Android : les SMS partent et arrivent tout seuls",
+"من هاتف أندرويد: الرسائل القصيرة تذهب وتأتي من تلقاء نفسها"
 ],
 "From each message they sent (email, WhatsApp, SMS), read with word lists in French, English, Tunisian and Arabic.": [
 "À partir de chaque message qu'il a envoyé (email, WhatsApp, SMS), lu avec des listes de mots en français, anglais, tunisien et arabe.",
@@ -10179,6 +10219,10 @@
 "Elle concerne",
 "تخص"
 ],
+"It came back in": [
+"Il est revenu",
+"عادت"
+],
 "It came marked as an automatic reply (an out-of-office message or a mailing list), so it was not answered.": [
 "Il est arrivé marqué comme réponse automatique (absence du bureau ou liste de diffusion) : il n'a pas reçu de réponse.",
 "وصل مُعلَّما كرد تلقائي (غياب عن المكتب أو قائمة بريدية)، فلم يُرد عليه."
@@ -10631,6 +10675,10 @@
 "Sa formation",
 "برنامجه"
 ],
+"Its shortcut sends them": [
+"Son raccourci les envoie",
+"اختصاره يرسلها"
+],
 "Its subject and text": [
 "Son objet et son texte",
 "موضوعه ونصه"
@@ -11018,6 +11066,10 @@
 "Last decided": [
 "Dernières décisions",
 "آخر القرارات"
+],
+"Last heard from the phone": [
+"Dernières nouvelles du téléphone",
+"آخر ما وصل من الهاتف"
 ],
 "Last one": [
 "Le dernier",
@@ -13579,6 +13631,10 @@
 "Pas entièrement satisfait(e) : on lui a dit que l'équipe le ou la contacterait",
 "غير راضٍ تماما: قيل له إن الفريق سيتواصل معه"
 ],
+"Not heard from the phone yet: press “Connect the SMS coming in”, then send it an SMS from another phone.": [
+"Pas encore de nouvelles du téléphone : appuyez sur « Brancher les SMS qui arrivent », puis envoyez-lui un SMS depuis un autre téléphone.",
+"لم يصل شيء من الهاتف بعد: اضغط «اربط الرسائل القصيرة الواردة»، ثم أرسل إليه رسالة قصيرة من هاتف آخر."
+],
 "Not in the week yet: no day or hours set": [
 "Pas encore dans la semaine : aucun jour ni horaire fixé",
 "ليس في الأسبوع بعد: لم يُحدَّد يوم ولا توقيت"
@@ -15267,6 +15323,10 @@
 "Ouvre la page ou la fiche que vous nommez, revient en arrière, visite chaque page (toute seule si vous le demandez), prépare un email dans sa page.",
 "تفتح الصفحة أو الملف الذي تسمّيه، وتعود إلى الخلف، وتزور كل صفحة (وحدها عند الطلب)، وتحضّر رسالة في صفحتها."
 ],
+"Opens your shortcut “Send 9antra SMS” (Settings › SMS), which sends every SMS waiting from this iPhone.": [
+"Ouvre votre raccourci « Send 9antra SMS » (Paramètres › SMS), qui envoie depuis cet iPhone chaque SMS en attente.",
+"يفتح اختصارك «Send 9antra SMS» (الإعدادات › SMS)، الذي يرسل من هذا الآيفون كل رسالة قصيرة في الانتظار."
+],
 "Opinions to answer": [
 "Avis auxquels répondre",
 "آراء للرد عليها"
@@ -16226,6 +16286,10 @@
 "Present, late or absent in the sessions.": [
 "Présent, en retard ou absent aux séances.",
 "حاضر أو متأخر أو غائب في الحصص."
+],
+"Press": [
+"Appuyez sur",
+"اضغط"
 ],
 "Press ? at the top to see it again.": [
 "Appuyez sur ? en haut pour la revoir.",
@@ -18091,6 +18155,10 @@
 "Lancer le travail automatique maintenant",
 "شغّل العمل التلقائي الآن"
 ],
+"Run the shortcut": [
+"Lancer le raccourci",
+"شغّل الاختصار"
+],
 "Run “pip install reportlab”, then restart the application.": [
 "Lancez « pip install reportlab », puis redémarrez l'application.",
 "شغّل «pip install reportlab»، ثم أعد تشغيل التطبيق."
@@ -18139,6 +18207,14 @@
 "SMS répondus",
 "الإجابة على SMS"
 ],
+"SMS coming in work too.": [
+"les SMS qui arrivent marchent aussi.",
+"الرسائل القصيرة الواردة تعمل أيضا."
+],
+"SMS de test": [
+"SMS de test",
+"رسالة قصيرة تجريبية"
+],
 "SMS from a number that is not a candidate": [
 "SMS d'un numéro qui n'est pas un candidat",
 "SMS من رقم ليس لمترشح"
@@ -18146,6 +18222,10 @@
 "SMS from your Android phone": [
 "SMS depuis votre téléphone Android",
 "SMS من هاتفك Android"
+],
+"SMS from your Android phone or your iPhone": [
+"Les SMS depuis votre téléphone Android ou votre iPhone",
+"الرسائل القصيرة من هاتفك أندرويد أو من الآيفون"
 ],
 "SMS from your iPhone, one tap for all": [
 "Les SMS depuis votre iPhone, un appui pour tous",
@@ -18158,6 +18238,10 @@
 "SMS sent to the Android phone: kept in the inbox (SMS) and answered like WhatsApp messages.": [
 "SMS envoyés au téléphone Android : gardés dans la boîte de réception (SMS) et répondus comme les messages WhatsApp.",
 "الـSMS المرسلة إلى هاتف Android: تُحفظ في البريد الوارد (SMS) ويُجاب عنها مثل رسائل WhatsApp."
+],
+"SMS to professors or the team wait for your phone": [
+"Des SMS aux formateurs ou à l'équipe attendent votre téléphone",
+"رسائل SMS إلى المكوّنين أو الفريق تنتظر هاتفك"
 ],
 "SMS, Android": [
 "SMS, Android",
@@ -18370,6 +18454,10 @@
 "Saved. Press “Test the phone” to check it answers.": [
 "Enregistré. Appuyez sur « Tester le téléphone » pour vérifier qu'il répond.",
 "تم الحفظ. اضغط «اختبار الهاتف» للتحقق من أنه يستجيب."
+],
+"Saved. Press “Test the phone”, then “Connect the SMS coming in”.": [
+"Enregistré. Appuyez sur « Tester le téléphone », puis sur « Brancher les SMS qui arrivent ».",
+"تم الحفظ. اضغط «اختبار الهاتف»، ثم «اربط الرسائل القصيرة الواردة»."
 ],
 "Saved. The change is in the record's history below.": [
 "Enregistré. Le changement figure dans l'historique de la fiche ci-dessous.",
@@ -18899,6 +18987,10 @@
 "M'envoyer un essai",
 "أرسل لي تجربة"
 ],
+"Send me a test SMS": [
+"M'envoyer un SMS de test",
+"أرسل لي رسالة قصيرة تجريبية"
+],
 "Send me the link": [
 "Envoyez-moi le lien",
 "أرسل لي الرابط"
@@ -18934,6 +19026,10 @@
 "Send the": [
 "Envoyer les",
 "أرسل"
+],
+"Send the SMS from this iPhone": [
+"Envoyer les SMS depuis cet iPhone",
+"أرسل الرسائل القصيرة من هذا الآيفون"
 ],
 "Send the certificates": [
 "Envoyer les certificats",
@@ -19034,6 +19130,10 @@
 "Send yourself an SMS from another phone: it appears in the inbox within a minute. An SMS from someone who is not a candidate is kept apart (the assistant never answers strangers by itself).": [
 "Envoyez-vous un SMS depuis un autre téléphone : il apparaît dans la boîte de réception en moins d'une minute. Un SMS de quelqu'un qui n'est pas candidat est mis à part (l'assistant ne répond jamais seul aux inconnus).",
 "أرسل لنفسك رسالة SMS من هاتف آخر: تظهر في صندوق الوارد خلال دقيقة. ورسالة من شخص ليس مترشحا تُحفظ جانبا (لا يجيب المساعد الغرباء تلقائيا أبدا)."
+],
+"Send yourself the test SMS below: when it comes back in, this page says so.": [
+"Envoyez-vous le SMS de test ci-dessous : quand il revient, cette page le dit.",
+"أرسل لنفسك الرسالة القصيرة التجريبية أدناه: حين تعود، تقول هذه الصفحة ذلك."
 ],
 "Sending": [
 "Envoi",
@@ -20939,6 +21039,10 @@
 "La page Agents dessine le graphe à partir du graphe lui-même. Essayez une phrase : l'étape où elle va s'allume.",
 "صفحة الوكلاء ترسم المخطط انطلاقًا من المخطط نفسه. جرّب جملة: تضيء الخطوة التي تذهب إليها."
 ],
+"The Android phone took the test SMS: it should reach your phone within a minute.": [
+"Le téléphone Android a pris le SMS de test : il devrait arriver sur votre téléphone d'ici une minute.",
+"أخذ هاتف أندرويد الرسالة القصيرة التجريبية: يُفترض أن تصل إلى هاتفك خلال دقيقة."
+],
 "The Android project, permissions, builds and the emulator. Practice: build a signed version and install it on a phone.": [
 "Le projet Android, permissions, builds et l'émulateur. Pratique : construire une version signée et l'installer sur un téléphone.",
 "مشروع Android، الأذونات، البناء والمحاكي. تطبيق: بناء نسخة موقّعة وتثبيتها على هاتف."
@@ -21494,6 +21598,10 @@
 "The candidates' SMS to your iPhone then arrive in the inbox (SMS) and the assistant reads them, like emails. Apple gives a shortcut the SMS and iMessages only, not WhatsApp. The computer must be on, with Tailscale.": [
 "Les SMS des candidats vers votre iPhone arrivent alors dans la boîte de réception (SMS) et l'assistant les lit, comme les emails. Apple ne donne à un raccourci que les SMS et iMessages, pas WhatsApp. L'ordinateur doit être allumé, avec Tailscale.",
 "تصل حينها رسائل SMS التي يرسلها المترشحون إلى آيفونك إلى صندوق الوارد (SMS) ويقرؤها المساعد، مثل البريد. لا تعطي Apple للاختصار إلا رسائل SMS و iMessage، لا واتساب. يجب أن يكون الحاسوب يعمل، مع Tailscale."
+],
+"The candidates' SMS to your iPhone then arrive in the inbox (SMS) and the assistant reads them, like emails. Your iPhone is yours: a message of someone who is not a candidate, a professor or the team is kept only when it is about the centre (a question on the programs, how to register); nothing else of it is kept. Apple gives a shortcut the SMS and iMessages only, not WhatsApp. The computer must be on, with Tailscale.": [
+"Les SMS des candidats à votre iPhone arrivent alors dans la boîte de réception (SMS) et l'assistant les lit, comme les emails. Votre iPhone est à vous : le message de quelqu'un qui n'est ni candidat, ni formateur, ni de l'équipe n'est gardé que s'il parle du centre (une question sur les formations, comment s'inscrire) ; rien d'autre n'en est gardé. Apple donne à un raccourci les SMS et les iMessages seulement, pas WhatsApp. L'ordinateur doit être allumé, avec Tailscale.",
+"تصل حينها الرسائل القصيرة التي يرسلها المترشحون إلى الآيفون إلى صندوق الوارد (SMS) ويقرؤها المساعد، مثل الرسائل الإلكترونية. الآيفون هاتفك أنت: رسالة من ليس مترشحا ولا مكوّنا ولا من الفريق لا تُحفظ إلا إذا كانت عن المركز (سؤال عن البرامج، كيف يسجّل)؛ ولا يُحفظ منها شيء آخر. تعطي Apple الاختصار الرسائل القصيرة وiMessage فقط، لا واتساب. يجب أن يكون الحاسوب مشغّلا، مع Tailscale."
 ],
 "The candidates' emails waiting for your answer.": [
 "Les emails des candidats qui attendent votre réponse.",
@@ -22671,13 +22779,37 @@
 "Le téléphone a répondu",
 "استجاب الهاتف"
 ],
+"The phone answered 401: check the username and password.": [
+"Le téléphone a répondu 401 : vérifiez le nom d'utilisateur et le mot de passe.",
+"أجاب الهاتف 401: تحقّق من اسم المستخدم وكلمة المرور."
+],
 "The phone answers: SMS can go by themselves.": [
 "Le téléphone répond : les SMS peuvent partir tout seuls.",
 "الهاتف يستجيب: يمكن أن تُرسل الـSMS تلقائيا."
 ],
+"The phone answers: SMS can go by themselves. It does not tell the application yet what it receives: press “Connect the SMS coming in”.": [
+"Le téléphone répond : les SMS peuvent partir tout seuls. Il ne dit pas encore à l'application ce qu'il reçoit : appuyez sur « Brancher les SMS qui arrivent ».",
+"الهاتف يجيب: يمكن للرسائل القصيرة أن تذهب من تلقاء نفسها. لكنه لا يخبر التطبيق بعد بما يصله: اضغط «اربط الرسائل القصيرة الواردة»."
+],
+"The phone answers: SMS go by themselves, and it tells the application each SMS it receives.": [
+"Le téléphone répond : les SMS partent tout seuls, et il dit à l'application chaque SMS qu'il reçoit.",
+"الهاتف يجيب: الرسائل القصيرة تذهب من تلقاء نفسها، ويخبر التطبيق بكل رسالة تصله."
+],
 "The phone did not answer": [
 "Le téléphone n'a pas répondu",
 "لم يستجب الهاتف"
+],
+"The phone did not answer.": [
+"Le téléphone n'a pas répondu.",
+"لم يجب الهاتف."
+],
+"The phone did not list its webhooks": [
+"Le téléphone n'a pas donné la liste de ses webhooks",
+"لم يعطِ الهاتف قائمة الـwebhooks الخاصة به"
+],
+"The phone did not take": [
+"Le téléphone n'a pas pris",
+"لم يأخذ الهاتف"
 ],
 "The phone number ID is a long number (Meta shows it under WhatsApp → API Setup), not the phone number itself.": [
 "L'identifiant du numéro de téléphone est un long nombre (Meta l'affiche sous WhatsApp → API Setup), pas le numéro de téléphone lui-même.",
@@ -22695,9 +22827,25 @@
 "Le téléphone a refusé le SMS",
 "رفض الهاتف الـSMS"
 ],
+"The phone refused the username or password (401): write the ones its app shows.": [
+"Le téléphone a refusé le nom d'utilisateur ou le mot de passe (401) : écrivez ceux que son app affiche.",
+"رفض الهاتف اسم المستخدم أو كلمة المرور (401): اكتب اللذين يعرضهما تطبيقه."
+],
+"The phone wants an https address: start Tailscale on this computer and on the phone (same account), then press “Connect the SMS coming in” again.": [
+"Le téléphone veut une adresse https : lancez Tailscale sur cet ordinateur et sur le téléphone (même compte), puis appuyez de nouveau sur « Brancher les SMS qui arrivent ».",
+"يريد الهاتف عنوان https: شغّل Tailscale على هذا الحاسوب وعلى الهاتف (بنفس الحساب)، ثم اضغط من جديد «اربط الرسائل القصيرة الواردة»."
+],
+"The phone wants an https address: start Tailscale on this computer and on the phone.": [
+"Le téléphone veut une adresse https : lancez Tailscale sur cet ordinateur et sur le téléphone.",
+"يريد الهاتف عنوان https: شغّل Tailscale على هذا الحاسوب وعلى الهاتف."
+],
 "The phone's address": [
 "L'adresse du téléphone",
 "عنوان الهاتف"
+],
+"The phone's answer could not be read.": [
+"La réponse du téléphone n'a pas pu être lue.",
+"تعذّرت قراءة جواب الهاتف."
 ],
 "The photo could not be added.": [
 "La photo n'a pas pu être ajoutée.",
@@ -23211,6 +23359,10 @@
 "La courte explication en haut de la page : affichée ou cachée de nouveau avec ce bouton.",
 "الشرح القصير أعلى الصفحة: يُظهَر أو يُخفى من جديد بهذا الزر."
 ],
+"The shortcut has not asked yet: make it below, then run it once.": [
+"Le raccourci n'a pas encore demandé : créez-le ci-dessous, puis lancez-le une fois.",
+"لم يسأل الاختصار بعد: أنشئه أدناه، ثم شغّله مرة واحدة."
+],
 "The side of the menu": [
 "Le côté du menu",
 "جهة القائمة"
@@ -23350,6 +23502,10 @@
 "The ten most common web weaknesses, with an attack and a fix for each. Practice: find five of them in a vulnerable application.": [
 "Les dix faiblesses web les plus courantes, avec une attaque et une correction pour chacune. Pratique : en trouver cinq dans une application vulnérable.",
 "أكثر عشر ثغرات ويب شيوعا، مع هجوم وإصلاح لكل منها. تطبيق: إيجاد خمس منها في تطبيق هشّ."
+],
+"The test SMS waits for your iPhone: run the shortcut “Send 9antra SMS”. This page then says it went, and whether it came back in.": [
+"Le SMS de test attend votre iPhone : lancez le raccourci « Send 9antra SMS ». Cette page dit ensuite qu'il est parti, et s'il est revenu.",
+"الرسالة القصيرة التجريبية تنتظر الآيفون: شغّل الاختصار «Send 9antra SMS». ثم تقول هذه الصفحة إنها أُرسلت، وإن كانت عادت."
 ],
 "The test copy": [
 "La copie de test",
@@ -24379,6 +24535,10 @@
 "Cet ordinateur ne peut pas lire le texte des images : les avis publiés sont gardés sans être lus.",
 "هذا الحاسوب لا يستطيع قراءة نص الصور: تُحفظ الآراء المنشورة دون قراءة."
 ],
+"This computer has no address the phone can reach: start Tailscale (see below).": [
+"Cet ordinateur n'a pas d'adresse que le téléphone peut joindre : lancez Tailscale (voir ci-dessous).",
+"ليس لهذا الحاسوب عنوان يستطيع الهاتف الوصول إليه: شغّل Tailscale (انظر أدناه)."
+],
 "This computer only": [
 "Cet ordinateur seulement",
 "هذا الحاسوب فقط"
@@ -24914,6 +25074,10 @@
 "To send": [
 "À envoyer",
 "للإرسال"
+],
+"To send SMS first, choose SMS at the top of the inbox.": [
+"Pour envoyer d'abord par SMS, choisissez SMS en haut de la boîte de réception.",
+"لإرسال الرسائل القصيرة أولا، اختر SMS في أعلى صندوق الوارد."
 ],
 "To set up": [
 "À configurer",
@@ -27187,6 +27351,10 @@
 "Quand elle se réunit",
 "متى يجتمع"
 ],
+"When it reaches you, SMS going out work. If this phone also passes on what it receives, it comes back in and this page says so.": [
+"Quand il vous arrive, les SMS qui partent marchent. Si ce téléphone transmet aussi ce qu'il reçoit, il revient et cette page le dit.",
+"حين تصلك، فالرسائل القصيرة الصادرة تعمل. وإذا كان هذا الهاتف ينقل أيضا ما يصله، تعود وتقول هذه الصفحة ذلك."
+],
 "When it starts": [
 "Quand elle démarre",
 "متى يبدأ"
@@ -27390,6 +27558,10 @@
 "Where the phone sends the SMS it receives (its webhook for": [
 "Où le téléphone envoie les SMS qu'il reçoit (son webhook pour",
 "أين يرسل الهاتف الـSMS التي يستقبلها (الـwebhook الخاص بـ"
+],
+"Where the phone tells what it receives": [
+"Où le téléphone dit ce qu'il reçoit",
+"أين يخبر الهاتف بما يصله"
 ],
 "Where the photo goes": [
 "Où va la photo",
@@ -28159,6 +28331,10 @@
 "Écrivez d'abord le jeton d'accès et le numéro de la page.",
 "اكتب أولا رمز وصول الصفحة ورقمها."
 ],
+"Write the phone's address, username and password first, and save.": [
+"Écrivez d'abord l'adresse du téléphone, le nom d'utilisateur et le mot de passe, puis enregistrez.",
+"اكتب أولا عنوان الهاتف واسم المستخدم وكلمة المرور، ثم احفظ."
+],
 "Write the phone's address, username and password first.": [
 "Écrivez d'abord l'adresse, le nom d'utilisateur et le mot de passe du téléphone.",
 "اكتب أولا عنوان الهاتف واسم المستخدم وكلمة المرور."
@@ -28266,6 +28442,10 @@
 "Write your message first.": [
 "Écrivez d'abord votre message.",
 "اكتب رسالتك أولا."
+],
+"Write your own number (like +216 98 123 456) to send yourself a test SMS.": [
+"Écrivez votre propre numéro (comme +216 98 123 456) pour vous envoyer un SMS de test.",
+"اكتب رقمك (مثل ‎+216 98 123 456) لترسل لنفسك رسالة قصيرة تجريبية."
 ],
 "Write your own reminder to a candidate, a class or everyone, now or for later.": [
 "Écrivez votre propre rappel à un candidat, une classe ou tout le monde, maintenant ou pour plus tard.",
@@ -28887,6 +29067,18 @@
 "Votre guide : ce qui attend, comment marche la page, dans votre langue.",
 "دليلك: ما ينتظر، وكيف تعمل الصفحة، بلغتك."
 ],
+"Your iPhone has not passed on a message yet.": [
+"Votre iPhone n'a pas encore transmis de message.",
+"لم ينقل الآيفون أي رسالة بعد."
+],
+"Your iPhone last passed on a message": [
+"Votre iPhone a transmis un message pour la dernière fois",
+"آخر مرة نقل فيها الآيفون رسالة"
+],
+"Your iPhone sends them": [
+"Votre iPhone les envoie",
+"الآيفون الخاص بك يرسلها"
+],
 "Your link to the session": [
 "Votre lien vers la séance",
 "رابطك إلى الحصة"
@@ -28950,6 +29142,10 @@
 "Your notes on them": [
 "Vos notes sur eux",
 "ملاحظاتك عنهم"
+],
+"Your number": [
+"Votre numéro",
+"رقمك"
 ],
 "Your opinion at the end": [
 "Votre avis à la fin",
@@ -29075,6 +29271,10 @@
 "Vos réglages en mots simples",
 "إعداداتك بكلمات بسيطة"
 ],
+"Your shortcut last asked": [
+"Votre raccourci a demandé pour la dernière fois",
+"آخر مرة سأل فيها اختصارك"
+],
 "Your signature is added automatically. An empty line starts a new paragraph; lines starting with “-” become a list.": [
 "Votre signature est ajoutée automatiquement. Une ligne vide commence un nouveau paragraphe ; les lignes qui commencent par « - » deviennent une liste.",
 "يُضاف توقيعك تلقائيا. السطر الفارغ يبدأ فقرة جديدة؛ الأسطر التي تبدأ بـ «-» تصبح قائمة."
@@ -29162,6 +29362,10 @@
 "a job": [
 "un emploi",
 "عمل"
+],
+"a message already kept.": [
+"un message déjà gardé.",
+"رسالة محفوظة من قبل."
 ],
 "a message without text": [
 "un message sans texte",
@@ -29571,6 +29775,10 @@
 "et a rejoint",
 "وانضم إلى"
 ],
+"and last sent an SMS": [
+"et a envoyé un SMS pour la dernière fois",
+"وآخر مرة أرسل فيها رسالة قصيرة"
+],
 "and nobody is assigned to teach it. A class starts only with a professor of its speciality.": [
 "et personne n'est désigné pour l'enseigner. Une classe ne démarre qu'avec un formateur de sa spécialité.",
 "ولم يُعيّن أحد لتدريسه. لا يبدأ القسم إلا بمكوّن من اختصاصه."
@@ -29622,6 +29830,10 @@
 "and write it above.": [
 "et écrivez-la ci-dessus.",
 "واكتبه أعلاه."
+],
+"and write it above. Save, then press “Test the phone”.": [
+"et écrivez-la ci-dessus. Enregistrez, puis appuyez sur « Tester le téléphone ».",
+"واكتبه أعلاه. احفظ، ثم اضغط «اختبار الهاتف»."
 ],
 "answer": [
 "réponse",
@@ -30555,6 +30767,10 @@
 "ne met pas leur accès en pause",
 "لا يوقف وصولهم"
 ],
+"done": [
+"done",
+"done"
+],
 "done today": [
 "fait aujourd'hui",
 "أُنجز اليوم"
@@ -30894,6 +31110,14 @@
 "from registering to paying in full": [
 "de l'inscription au paiement complet",
 "من التسجيل إلى الدفع الكامل"
+],
+"from someone not registered, about the centre: told to you.": [
+"de quelqu'un qui n'est pas inscrit, à propos du centre : il vous est signalé.",
+"من شخص غير مسجّل، عن المركز: أُعلمت به."
+],
+"from someone who is not of the centre: not kept.": [
+"de quelqu'un qui n'est pas du centre : pas gardé.",
+"من شخص ليس من المركز: لم تُحفظ."
 ],
 "from the first form to the last week": [
 "du premier formulaire à la dernière semaine",
@@ -31279,6 +31503,10 @@
 "est complète",
 "ممتلئ"
 ],
+"is it on the internet?": [
+"est-il connecté à internet ?",
+"هل هو متصل بالإنترنت؟"
+],
 "is it on the same Wi-Fi, with the app open?": [
 "est-il sur le même Wi-Fi, avec l'application ouverte ?",
 "هل هو على نفس شبكة Wi-Fi، والتطبيق مفتوح؟"
@@ -31346,6 +31574,10 @@
 "is the correct one": [
 "est la bonne",
 "هي الصحيحة"
+],
+"is this the address its app shows?": [
+"est-ce l'adresse que son app affiche ?",
+"هل هذا هو العنوان الذي يعرضه تطبيقه؟"
 ],
 "is told why": [
 "est prévenu(e) de la raison",
@@ -31442,6 +31674,14 @@
 "kept in all.": [
 "gardées en tout.",
 "محفوظة في المجموع."
+],
+"kept in the team chat.": [
+"gardé dans la discussion de l'équipe.",
+"حُفظت في محادثة الفريق."
+],
+"kept in their SMS discussion.": [
+"gardé dans sa discussion SMS.",
+"حُفظت في محادثته عبر SMS."
 ],
 "kept · the database weighs": [
 "gardées · la base de données pèse",
@@ -32175,6 +32415,10 @@
 "affiche maintenant ses initiales.",
 "يعرض الآن أحرفه الأولى."
 ],
+"now), sends each from your iPhone's own number, and tells the application which went. One tap on its icon or on “Send them from this iPhone” in the inbox, Siri, or a time of day.": [
+"en ce moment), envoie chacun depuis le numéro de votre iPhone, et dit à l'application lesquels sont partis. Un geste sur son icône ou sur « Envoyer les SMS depuis cet iPhone » dans la boîte de réception, Siri, ou une heure de la journée.",
+"الآن)، ويرسل كلًّا منها من رقم الآيفون الخاص بك، ويخبر التطبيق بما أُرسل. لمسة على أيقونته أو على «أرسل الرسائل القصيرة من هذا الآيفون» في صندوق الوارد، أو Siri، أو ساعة من اليوم."
+],
 "now), sends each from your iPhone's own number, and tells the application which went. One tap on its icon, Siri, or a time of day.": [
 "en ce moment), envoie chacun depuis le numéro de votre iPhone, et dit à l'application lesquels sont partis. Un appui sur son icône, Siri, ou une heure de la journée.",
 "الآن)، ويرسل كل واحدة من رقم هاتفك iPhone، ويخبر التطبيق بما أُرسل. لمسة على أيقونته، أو Siri، أو ساعة من اليوم."
@@ -32318,6 +32562,10 @@
 "on the iPhone (App Store) and sign in with the same account as this computer.": [
 "sur l'iPhone (App Store) et connectez-vous avec le même compte que cet ordinateur.",
 "على هاتف iPhone (App Store) وسجّل الدخول بنفس حساب هذا الحاسوب."
+],
+"on the phone and sign in with the same account as this computer: the phone then reaches the https address above, which it needs to pass on what it receives.": [
+"sur le téléphone et connectez-vous avec le même compte que cet ordinateur : le téléphone joint alors l'adresse https ci-dessus, dont il a besoin pour transmettre ce qu'il reçoit.",
+"على الهاتف وادخل بنفس حساب هذا الحاسوب: يصل الهاتف حينها إلى عنوان https أعلاه، الذي يحتاجه لينقل ما يصله."
 ],
 "on the same days and hours": [
 "les mêmes jours et aux mêmes heures",
@@ -32690,6 +32938,10 @@
 "present, late or absent": [
 "présent, en retard ou absent",
 "حاضر، متأخر أو غائب"
+],
+"press +, and name it exactly": [
+"appuyez sur +, et nommez-le exactement",
+"اضغط +، وسمّه بالضبط"
 ],
 "press +, and name it “Send 9antra SMS”.": [
 "appuyez sur +, et nommez-le « Send 9antra SMS ».",
@@ -33211,6 +33463,10 @@
 "ignoré (date déjà passée",
 "تم تجاوزه (التاريخ فات"
 ],
+"sms-gate.app, free) and allow it to send and receive SMS.": [
+"sms-gate.app, gratuit) et autorisez-le à envoyer et recevoir des SMS.",
+"sms-gate.app، مجاني) واسمح له بإرسال الرسائل القصيرة واستقبالها."
+],
 "sms-gate.app; for this computer's address on the Wi-Fi, the \"insecure\" version of the app).": [
 "sms-gate.app ; pour l'adresse de cet ordinateur sur le Wi-Fi, la version « insecure » de l'application).",
 "sms-gate.app؛ ولعنوان هذا الحاسوب على شبكة Wi-Fi، نسخة «insecure» من التطبيق)."
@@ -33375,6 +33631,10 @@
 "qui ne s'ouvre que sur cet ordinateur, donc les candidats ne peuvent pas encore les ouvrir.",
 "الذي لا يفتح إلا على هذا الحاسوب، لذا لا يستطيع المترشحون فتحها بعد."
 ],
+"that text, to that number (open its arrow and turn off “Show When Run”).": [
+"ce texte, à ce numéro (ouvrez sa flèche et désactivez « Show When Run »).",
+"ذلك النص، إلى ذلك الرقم (افتح سهمه وأوقف «Show When Run»)."
+],
 "the RIB belongs to": [
 "le RIB appartient à",
 "RIB ينتمي إلى"
@@ -33390,6 +33650,14 @@
 "the application": [
 "l'application",
 "التطبيق"
+],
+"the application asks the phone to tell it each SMS received and whether each SMS sent was delivered (the app has no screen to add this by hand). Then send the phone an SMS from another phone: it appears in the inbox.": [
+"l'application demande au téléphone de lui dire chaque SMS reçu et si chaque SMS envoyé a été remis (l'app n'a pas d'écran pour l'ajouter à la main). Envoyez ensuite un SMS au téléphone depuis un autre téléphone : il apparaît dans la boîte de réception.",
+"يطلب التطبيق من الهاتف أن يخبره بكل رسالة قصيرة تصله وإن وصلت كل رسالة أُرسلت (ليس في التطبيق شاشة لإضافة ذلك يدويا). ثم أرسل إلى الهاتف رسالة قصيرة من هاتف آخر: تظهر في صندوق الوارد."
+],
+"the application's buttons open it by this name).": [
+"les boutons de l'application l'ouvrent par ce nom).",
+"أزرار التطبيق تفتحه بهذا الاسم)."
 ],
 "the assistant answered": [
 "l'assistant a répondu",
@@ -33442,6 +33710,10 @@
 "the menu is on the": [
 "le menu est à",
 "القائمة على"
+],
+"the phone anywhere with internet): write": [
+"le téléphone n'importe où avec internet) : écrivez",
+"الهاتف في أي مكان مع الإنترنت): اكتب"
 ],
 "the phone network refused it": [
 "le réseau téléphonique l'a refusé",
@@ -33498,6 +33770,10 @@
 "the share of offers that ask for each": [
 "la part des offres qui demandent chacune",
 "نسبة العروض التي تطلب كل واحدة"
+],
+"the shortcut gave a name nobody of the centre has: not kept (if it was a candidate, give their number, step 4).": [
+"le raccourci a donné un nom que personne du centre ne porte : pas gardé (si c'était un candidat, donnez son numéro, étape 4).",
+"أعطى الاختصار اسما لا يحمله أحد من المركز: لم تُحفظ (إن كان مترشحا، أعطِ رقمه، الخطوة 4)."
 ],
 "the system chooses": [
 "le système choisit",
@@ -33706,6 +33982,10 @@
 "times rather than guessing.": [
 "fois plutôt que de deviner.",
 "مرات بدلا من التخمين."
+],
+"to": [
+"à",
+"إلى"
 ],
 "to check": [
 "à vérifier",
@@ -33942,6 +34222,10 @@
 "waiting for your answer": [
 "en attente de votre réponse",
 "في انتظار إجابتك"
+],
+"waiting for your iPhone's shortcut.": [
+"en attente du raccourci de votre iPhone.",
+"في انتظار اختصار الآيفون."
 ],
 "waiting to be written": [
 "en attente d'écriture",
@@ -34219,6 +34503,10 @@
 "avec ce texte à ce numéro (ouvrez sa flèche et désactivez « Afficher lors de l'exécution »).",
 "بذلك النص إلى ذلك الرقم (افتح سهمه وأوقف «إظهار عند التشغيل»)."
 ],
+"with that value. It tells the application this SMS went, so it is never sent twice.": [
+"avec cette valeur. Il dit à l'application que ce SMS est parti : il n'est jamais envoyé deux fois.",
+"بتلك القيمة. يخبر التطبيق بأن هذه الرسالة القصيرة أُرسلت، فلا تُرسَل مرتين أبدا."
+],
 "with the address above (the phone and this computer on the same Wi-Fi, and the application started for the phone).": [
 "avec l'adresse ci-dessus (le téléphone et cet ordinateur sur le même Wi-Fi, et l'application démarrée pour le téléphone).",
 "بالعنوان أعلاه (الهاتف وهذا الحاسوب على نفس شبكة Wi-Fi، والتطبيق مشغّل للهاتف)."
@@ -34238,6 +34526,10 @@
 "with the program attached: you read it, then send": [
 "avec la formation jointe : vous le lisez, puis l'envoyez",
 "مع البرنامج مرفقا: تقرؤه ثم ترسله"
+],
+"with the username and password the app shows under Cloud server.": [
+"avec le nom d'utilisateur et le mot de passe que l'app affiche sous Cloud server.",
+"مع اسم المستخدم وكلمة المرور اللذين يعرضهما التطبيق تحت Cloud server."
 ],
 "with this message written; you press send there.": [
 "avec ce message écrit ; vous appuyez sur envoyer là-bas.",
@@ -34419,6 +34711,10 @@
 "votre téléphone",
 "هاتفك"
 ],
+"your test SMS, back in.": [
+"votre SMS de test, revenu.",
+"رسالتك القصيرة التجريبية، عادت."
+],
 "{0} asks to take {1} ({2}): approve or refuse it.": [
 "{0} demande à prendre {1} ({2}) : approuvez ou refusez.",
 "يطلب {0} أخذ {1} ({2}): وافق أو ارفض."
@@ -34506,6 +34802,10 @@
 "“Coding”: programming; narrow if the centre also teaches marketing or BI.": [
 "« Coding » : la programmation ; étroit si le centre enseigne aussi le marketing ou la BI.",
 "«Coding»: البرمجة؛ ضيّق إن كان المركز يدرّس أيضا التسويق أو ذكاء الأعمال."
+],
+"“Connect the SMS coming in”": [
+"« Brancher les SMS qui arrivent »",
+"«اربط الرسائل القصيرة الواردة»"
 ],
 "“Delete for good”: their access, absences and team conversation go with them; finished classes keep their name.": [
 "« Supprimer définitivement » : son accès, ses absences et sa conversation d'équipe partent avec lui ; les classes terminées gardent son nom.",
@@ -34618,6 +34918,10 @@
 "“What it should know or say”: one idea per line, given to it each time it writes.": [
 "« Ce qu'il doit savoir ou dire » : une idée par ligne, donnée à chaque fois qu'il écrit.",
 "«ما يجب أن يعرفه أو يقوله»: فكرة في كل سطر، تُعطى له كلما كتب."
+],
+"“When I get a message”). Leave the sender and the words empty (any message) and choose": [
+"« When I get a message »). Laissez l'expéditeur et les mots vides (n'importe quel message) et choisissez",
+"«When I get a message»). اترك المرسل والكلمات فارغة (أي رسالة) واختر"
 ],
 "“When I get a message”). Leave the sender empty (any message) and choose": [
 "« Quand je reçois un message »). Laissez l'expéditeur vide (tout message) et choisissez",

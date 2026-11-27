@@ -391,8 +391,8 @@
     <div class="st-link-grid">
       <a class="st-link {{ 'is-on' if smtp_ready else '' }}" href="#email"><i class="bi bi-envelope-fill"></i><b>Email</b><span>{{ 'Sends and reads by itself' if smtp_ready and mailbox_ready else 'Sends by itself' if smtp_ready else 'Not connected' }}</span></a>
       <a class="st-link {{ 'is-on' if wa.configured else '' }}" href="#whatsapp"><i class="bi bi-whatsapp"></i><b>WhatsApp</b><span>{{ 'Sends, receives, says delivered / read' if wa.receives else 'Sends by itself' if wa.configured else 'One click per message' }}</span></a>
-      <a class="st-link {{ 'is-on' if sm.configured else '' }}" href="#sms"><i class="bi bi-android2"></i><b>SMS, Android</b><span>{{ 'Sends, receives, says delivered' if sm.configured and sm.receives else 'Sends by itself' if sm.configured else 'Not connected' }}</span></a>
-      <a class="st-link {{ 'is-on' if iphone_sms.address else '' }}" href="#iphone-sms"><i class="bi bi-apple"></i><b>SMS, iPhone</b><span>{{ 'One tap sends; SMS received come in' if iphone_sms.address else 'Needs Tailscale on the iPhone' }}</span></a>
+      <a class="st-link {{ 'is-on' if sm.configured else '' }}" href="#sms"><i class="bi bi-android2"></i><b>SMS, Android</b><span>{{ 'Sends, receives, says delivered' if sm.configured and sm.receives and sm.heard_at else 'Sends by itself' if sm.configured else 'Not connected' }}</span></a>
+      <a class="st-link {{ 'is-on' if iphone_sms.address or iphone_sms.asked_at else '' }}" href="#iphone-sms"><i class="bi bi-apple"></i><b>SMS, iPhone</b><span>{{ 'Its shortcut sends them' if iphone_sms.asked_at else 'One tap sends; SMS received come in' if iphone_sms.address else 'Needs Tailscale on the iPhone' }}</span></a>
       <a class="st-link {{ 'is-on' if fb.configured else '' }}" href="#facebook"><i class="bi bi-facebook"></i><b>Facebook page</b><span>{{ 'Posts, videos and reviews read' if fb.configured else 'Only the picture (icon)' }}</span></a>
       <a class="st-link {{ 'is-on' if li.configured else '' }}" href="#linkedin"><i class="bi bi-linkedin"></i><b>LinkedIn page</b><span>{{ 'Posts read and learnt' if li.configured else 'Not connected' }}</span></a>
     </div>
@@ -756,61 +756,96 @@ Verify token: {{ wa.verify_token or "(save once: it is made for you)" }}</div>
   <details class="st-card st-fold" id="sms" data-tab-of="settings" data-tab-panel="messages" data-fold style="--i:6;">
     <summary class="st-fold-head">
       <span class="st-fold-pic is-icon" aria-hidden="true"><i class="bi bi-phone"></i></span>
-      <span class="st-fold-text"><span class="st-title">SMS from your Android phone</span><span class="st-sub">An Android phone sends and receives the SMS, from its own number.</span></span>
-      <span class="st-fold-state">{% if sm.receives and sm.configured %}<span class="st-state ok"><i class="bi bi-check-circle-fill"></i>Sends and receives</span>{% elif sm.configured %}<span class="st-state ok"><i class="bi bi-send-check"></i>Sends by itself</span>{% else %}<span class="st-state off"><i class="bi bi-hand-index"></i>One click per SMS</span>{% endif %}</span>
+      <span class="st-fold-text"><span class="st-title">SMS from your Android phone or your iPhone</span><span class="st-sub">An Android phone sends and receives by itself; an iPhone sends them all with one tap and passes on what it receives.</span></span>
+      <span class="st-fold-state">{% if sm.receives and sm.configured %}<span class="st-state ok"><i class="bi bi-check-circle-fill"></i>Sends and receives</span>{% elif sm.configured %}<span class="st-state ok"><i class="bi bi-send-check"></i>Sends by itself</span>{% elif iphone_sms.sent_at %}<span class="st-state ok"><i class="bi bi-apple"></i>Your iPhone sends them</span>{% else %}<span class="st-state off"><i class="bi bi-hand-index"></i>One click per SMS</span>{% endif %}</span>
       <i class="bi bi-chevron-down st-fold-chev" aria-hidden="true"></i>
     </summary>
     <div class="st-fold-body">
-      <div class="st-sub mb-2">An Android phone with a SIM sends and receives the SMS, from its own number, with the free app <strong>SMS Gateway for Android</strong>. SMS that candidates send are read by the assistant like emails and WhatsApp messages: it answers alone when it is sure, otherwise it asks you, and it learns from your answers. Without the phone, each SMS waits in the inbox with a button that opens the messages of your phone, written. (An iPhone cannot do this.)</div>
+      <div class="st-sub mt-1"><b><i class="bi bi-android2"></i> From an Android phone: SMS go and come by themselves</b></div>
+      <div class="st-sub mb-2">An Android phone with a SIM sends and receives the SMS, from its own number, with the free app <strong>SMS Gateway for Android</strong>. SMS that candidates send are read by the assistant like emails and WhatsApp messages: it answers alone when it is sure, otherwise it asks you, and it learns from your answers. The phone also says whether each SMS was delivered.</div>
       <form method="post" action="/settings/sms" class="row g-2 align-items-end">
-        <div class="col-md-6"><label class="form-label small fw-bold mb-1">The phone's address</label><input class="form-control form-control-sm" name="url" value="{{ sm.url }}" placeholder="http://192.168.1.20:8080"></div>
-        <div class="col-md-3"><label class="form-label small fw-bold mb-1">Username</label><input class="form-control form-control-sm" name="user" value="{{ sm.user }}" autocomplete="off"></div>
+        <div class="col-md-6"><label class="form-label small fw-bold mb-1">The phone's address</label><input class="form-control form-control-sm" name="url" value="{{ sm.url }}" placeholder="http://192.168.1.20:8080 or api.sms-gate.app" autocapitalize="off" spellcheck="false"></div>
+        <div class="col-md-3"><label class="form-label small fw-bold mb-1">Username</label><input class="form-control form-control-sm" name="user" value="{{ sm.user }}" autocomplete="off" autocapitalize="off"></div>
         <div class="col-md-3"><label class="form-label small fw-bold mb-1">Password {% if sm.has_password %}<span class="text-muted">(kept)</span>{% endif %}</label><input class="form-control form-control-sm" name="password" type="password" autocomplete="new-password" placeholder="{{ '••••••' if sm.has_password else '' }}"></div>
         <div class="col-md-6"><label class="form-label small fw-bold mb-1">Signing key (the app: Settings › Webhooks) {% if sm.has_key %}<span class="text-muted">(kept)</span>{% endif %}</label><input class="form-control form-control-sm" name="key" type="password" autocomplete="off" placeholder="{{ '••••••' if sm.has_key else '' }}"></div>
-        <div class="col-md-6 d-flex gap-2"><button class="btn btn-sm btn-berry rounded-pill px-3">Save</button>
-          <button class="btn btn-sm btn-outline-secondary rounded-pill" formaction="/settings/sms/test" formnovalidate>Test the phone</button></div>
+        <div class="col-md-6 d-flex gap-2 flex-wrap"><button class="btn btn-sm btn-berry rounded-pill px-3">Save</button>
+          <button class="btn btn-sm btn-outline-secondary rounded-pill" formaction="/settings/sms/test" formnovalidate {{ 'disabled' if not sm.configured }}>Test the phone</button>
+          <button class="btn btn-sm btn-outline-secondary rounded-pill" formaction="/settings/sms/connect" formnovalidate {{ 'disabled' if not sm.configured }}><i class="bi bi-plug me-1"></i>Connect the SMS coming in</button></div>
       </form>
-      <div class="st-sub mt-2">Where the phone sends the SMS it receives (its webhook for <em>sms:received</em>): <code>{{ sm.webhook }}</code></div>
+      <div class="st-sub mt-2">Where the phone tells what it receives: <code data-no-i18n style="word-break:break-all;">{{ sm.webhook }}</code>
+        {% if not sm.webhook_secure %}<br><span class="text-warning-emphasis"><i class="bi bi-exclamation-triangle"></i> The phone wants an https address: start Tailscale on this computer and on the phone (same account), then press “Connect the SMS coming in” again.</span>{% endif %}</div>
+      {% if sm.configured %}<div class="st-sub mt-1">{% if sm.heard_at %}<i class="bi bi-broadcast"></i> Last heard from the phone: {{ sm.heard_at | ago }}{% if sm.heard_event %} (<span data-no-i18n>{{ sm.heard_event }}</span>){% endif %}.{% else %}<i class="bi bi-hourglass"></i> Not heard from the phone yet: press “Connect the SMS coming in”, then send it an SMS from another phone.{% endif %}</div>{% endif %}
       <details class="mt-2">
         <summary class="st-sub" style="cursor:pointer;"><strong>How to set it up (about 10 minutes)</strong></summary>
         <ol class="st-sub mt-2 mb-0" style="padding-left:20px; line-height:1.6;">
-          <li>On the Android phone, install <strong>SMS Gateway for Android</strong> (sms-gate.app; for this computer's address on the Wi-Fi, the "insecure" version of the app). <a href="https://sms-gate.app" target="_blank" rel="noopener noreferrer">Open</a></li>
-          <li>In the app, switch on <strong>Local server</strong>: it shows its address, a username and a password. Write them above.</li>
-          <li>In the app's Settings › Webhooks, copy the <strong>signing key</strong> and write it above.</li>
-          <li>Add a webhook for <em>sms:received</em> with the address above (the phone and this computer on the same Wi-Fi, and the application started for the phone).</li>
-          <li>Press “Test the phone”. Then choose SMS at the top of the inbox if you want SMS to go first.</li>
+          <li>On the Android phone, install <strong>SMS Gateway for Android</strong> (sms-gate.app, free) and allow it to send and receive SMS. <a href="https://sms-gate.app" target="_blank" rel="noopener noreferrer">Open</a></li>
+          <li>Choose how this computer reaches the phone. <strong>Local server</strong> (the phone on the centre's Wi-Fi): switch it on, write its address (like http://192.168.1.20:8080), its username and password above. Or <strong>Cloud server</strong> (the phone anywhere with internet): write <code data-no-i18n>api.sms-gate.app</code> with the username and password the app shows under Cloud server.</li>
+          <li>In the app's Settings › Webhooks, copy the <strong>signing key</strong> and write it above. Save, then press “Test the phone”.</li>
+          <li>Install <strong>Tailscale</strong> on the phone and sign in with the same account as this computer: the phone then reaches the https address above, which it needs to pass on what it receives.</li>
+          <li>Press <strong>“Connect the SMS coming in”</strong>: the application asks the phone to tell it each SMS received and whether each SMS sent was delivered (the app has no screen to add this by hand). Then send the phone an SMS from another phone: it appears in the inbox.</li>
+          <li>To send SMS first, choose SMS at the top of the inbox.</li>
         </ol>
       </details>
+
       <div class="st-sub mt-3" id="iphone-sms"><b><i class="bi bi-apple"></i> From your iPhone: one tap sends every SMS waiting</b></div>
-      <div class="st-sub mb-2">An iPhone never lets an application send SMS by itself, but its <strong>Shortcuts</strong> app can: a shortcut asks the application for the SMS waiting ({{ iphone_sms.waiting }} now), sends each from your iPhone's own number, and tells the application which went. One tap on its icon, Siri, or a time of day.</div>
+      <div class="st-sub mb-2">An iPhone never lets an application send SMS by itself, but its <strong>Shortcuts</strong> app can: a shortcut asks the application for the SMS waiting ({{ iphone_sms.waiting }} now), sends each from your iPhone's own number, and tells the application which went. One tap on its icon or on “Send them from this iPhone” in the inbox, Siri, or a time of day.</div>
       <div class="d-flex gap-2 flex-wrap align-items-center mb-2">
         <code class="st-sub" id="iphone-link" data-no-i18n style="word-break:break-all;">{{ (iphone_sms.address or 'https://<the private Tailscale address>') ~ '/phone-sms/' ~ iphone_sms.token ~ '/waiting' }}</code>
         <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('iphone-link').textContent)">Copy</button>
         <form method="post" action="/settings/sms/iphone-link" class="m-0" data-confirm="Make a new link? The shortcut then needs the new one; the old link stops working."><button class="btn btn-sm btn-outline-secondary rounded-pill">New link</button></form>
+        <a class="btn btn-sm btn-berry rounded-pill" href="{{ iphone_sms.run }}" data-ios-only hidden><i class="bi bi-send me-1"></i>Run the shortcut</a>
       </div>
+      <div class="st-sub mb-2">{% if iphone_sms.asked_at %}<i class="bi bi-check2-circle"></i> Your shortcut last asked {{ iphone_sms.asked_at | ago }}{% if iphone_sms.sent_at %}, and last sent an SMS {{ iphone_sms.sent_at | ago }}{% endif %}.{% else %}<i class="bi bi-hourglass"></i> The shortcut has not asked yet: make it below, then run it once.{% endif %}</div>
       <details>
         <summary class="st-sub" style="cursor:pointer;"><strong>Make the shortcut on the iPhone (about 5 minutes)</strong></summary>
         <ol class="st-sub mt-2 mb-0" style="padding-left:20px; line-height:1.6;">
           <li>Install <strong>Tailscale</strong> on the iPhone (App Store) and sign in with the same account as this computer.</li>
-          <li>Open <strong>Shortcuts</strong>, press +, and name it “Send 9antra SMS”.</li>
+          <li>Open <strong>Shortcuts</strong>, press +, and name it exactly <strong data-no-i18n>“{{ iphone_sms.shortcut }}”</strong> (the application's buttons open it by this name).</li>
           <li>Add <strong>Get Contents of URL</strong> with the link above.</li>
-          <li>Add <strong>Get Dictionary Value</strong>: the value for <code>messages</code>.</li>
-          <li>Add <strong>Repeat with Each</strong>. Inside it: <strong>Get Dictionary Value</strong> <code>number</code> of the Repeat Item, then <code>text</code> of the Repeat Item, then <strong>Send Message</strong> with that text to that number (open its arrow and turn off “Show When Run”).</li>
-          <li>Still inside: <strong>Get Contents of URL</strong>, method POST, to the same link with <code>/sent/</code> and the Repeat Item's <code>id</code> instead of <code>/waiting</code>.</li>
+          <li>Add <strong>Get Dictionary Value</strong>: the value for <code data-no-i18n>messages</code>.</li>
+          <li>Add <strong>Repeat with Each</strong>. Inside it: <strong>Get Dictionary Value</strong> <code data-no-i18n>number</code> of the Repeat Item, then <strong>Get Dictionary Value</strong> <code data-no-i18n>text</code> of the Repeat Item, then <strong>Send Message</strong>: that text, to that number (open its arrow and turn off “Show When Run”).</li>
+          <li>Still inside: <strong>Get Dictionary Value</strong> <code data-no-i18n>done</code> of the Repeat Item, then <strong>Get Contents of URL</strong> with that value. It tells the application this SMS went, so it is never sent twice.</li>
           <li>Put the shortcut on your home screen, or in Automation choose a time of day and “Run Immediately”. If your iPhone still asks before sending, that is Apple's rule.</li>
         </ol>
       </details>
       <details class="mt-2" id="iphone-sms-in">
         <summary class="st-sub" style="cursor:pointer;"><strong>Receive on the application the SMS that come to your iPhone (about 3 minutes)</strong></summary>
-        <div class="st-sub mt-2">The candidates' SMS to your iPhone then arrive in the inbox (SMS) and the assistant reads them, like emails. Apple gives a shortcut the SMS and iMessages only, not WhatsApp. The computer must be on, with Tailscale.</div>
+        <div class="st-sub mt-2">The candidates' SMS to your iPhone then arrive in the inbox (SMS) and the assistant reads them, like emails. Your iPhone is yours: a message of someone who is not a candidate, a professor or the team is kept only when it is about the centre (a question on the programs, how to register); nothing else of it is kept. Apple gives a shortcut the SMS and iMessages only, not WhatsApp. The computer must be on, with Tailscale.</div>
         <code class="st-sub d-block my-2" id="iphone-in-link" data-no-i18n style="word-break:break-all;">{{ (iphone_sms.address or 'https://<the private Tailscale address>') ~ '/phone-sms/' ~ iphone_sms.token ~ '/received' }}</code>
         <ol class="st-sub mt-2 mb-0" style="padding-left:20px; line-height:1.6;">
-          <li>Open <strong>Shortcuts</strong> → <strong>Automation</strong> → <strong>+</strong> → <strong>Message</strong> (“When I get a message”). Leave the sender empty (any message) and choose <strong>Run Immediately</strong>; turn off “Notify When Run”.</li>
+          <li>Open <strong>Shortcuts</strong> → <strong>Automation</strong> → <strong>+</strong> → <strong>Message</strong> (“When I get a message”). Leave the sender and the words empty (any message) and choose <strong>Run Immediately</strong>; turn off “Notify When Run”.</li>
           <li>Add the action <strong>Get Contents of URL</strong> with the link above; open its arrow: Method <strong>POST</strong>, Request Body <strong>JSON</strong>.</li>
-          <li>Add two fields: <code>number</code> = <em>Shortcut Input › Sender</em>, and <code>text</code> = <em>Shortcut Input › Content</em>. Done.</li>
-          <li>Send yourself an SMS from another phone: it appears in the inbox within a minute. An SMS from someone who is not a candidate is kept apart (the assistant never answers strangers by itself).</li>
+          <li>Add two fields: <code data-no-i18n>number</code> = <em>Shortcut Input › Sender</em>, and <code data-no-i18n>text</code> = <em>Shortcut Input › Content</em>. Done.</li>
+          <li>For a candidate saved in your contacts, the iPhone may give their name instead of their number: the application then finds them by the name on their file. If the names differ, tap Sender and choose its phone number when your iPhone offers it.</li>
+          <li>Send yourself the test SMS below: when it comes back in, this page says so.</li>
         </ol>
+        <div class="st-sub mt-2">{% if iphone_sms.heard_at %}<i class="bi bi-broadcast"></i> Your iPhone last passed on a message {{ iphone_sms.heard_at | ago }}:
+          {% set heard = iphone_sms.heard %}
+          {% if heard.kept == 'candidate' %}from <span data-no-i18n>{{ heard.who }}</span>, kept in their SMS discussion.
+          {% elif heard.kept == 'team' %}from <span data-no-i18n>{{ heard.who }}</span>, kept in the team chat.
+          {% elif heard.kept == 'stranger' %}from someone not registered, about the centre: told to you.
+          {% elif heard.kept == 'test' %}your test SMS, back in.
+          {% elif heard.kept == 'again' %}a message already kept.
+          {% elif heard.how == 'name' %}the shortcut gave a name nobody of the centre has: not kept (if it was a candidate, give their number, step 4).
+          {% else %}from someone who is not of the centre: not kept.{% endif %}
+        {% else %}<i class="bi bi-hourglass"></i> Your iPhone has not passed on a message yet.{% endif %}</div>
       </details>
+
+      <div class="st-sub mt-3" id="sms-test"><b><i class="bi bi-patch-check"></i> Check it works: a test SMS to yourself</b></div>
+      <form method="post" action="/settings/sms/test-sms" class="d-flex gap-2 flex-wrap align-items-end mt-1">
+        <div><label class="form-label small fw-bold mb-1">Your number</label><input class="form-control form-control-sm" name="number" value="{{ sm.my_phone }}" placeholder="+216 98 123 456" inputmode="tel" style="max-width:200px;"></div>
+        <button class="btn btn-sm btn-outline-secondary rounded-pill"><i class="bi bi-send me-1"></i>Send me a test SMS</button>
+      </form>
+      {% set test = sm.test %}
+      {% if test.code %}
+      <div class="st-sub mt-2">Test <span data-no-i18n>{{ test.code }}</span> to <span data-no-i18n>{{ test.to }}</span>, {{ test.at | ago }}:
+        {% if test.problem %}<span class="text-danger"><i class="bi bi-x-circle"></i> not sent: {{ test.problem }}</span>
+        {% elif test.way == 'iphone' and not test.sent_at %}<i class="bi bi-hourglass"></i> waiting for your iPhone's shortcut.
+        {% else %}<i class="bi bi-check2"></i> sent{{ ' by the Android phone' if test.way == 'android' else ' from your iPhone' }}{% if test.delivered_at %}, delivered{% endif %}.{% endif %}
+        {% if test.back_at %}<span class="text-success"><i class="bi bi-check-circle-fill"></i> It came back in {{ test.back_at | ago }}: SMS coming in work too.</span>
+        {% elif not test.problem and (test.sent_at or test.way == 'android') %}When it reaches you, SMS going out work. If this phone also passes on what it receives, it comes back in and this page says so.{% endif %}
+      </div>
+      {% endif %}
     </div>
   </details>
   <details class="st-card st-fold" id="facebook" data-tab-of="settings" data-tab-panel="messages" data-fold style="--i:6;">
@@ -1213,11 +1248,16 @@ Verify token: {{ wa.verify_token or "(save once: it is made for you)" }}</div>
   try { JSON.parse(localStorage.getItem(KEY) || "[]").forEach(id => { const fold = document.getElementById(id); if (fold && folds.includes(fold)) fold.open = true; }); } catch (error) {}
   function fromAddress() {
     const id = decodeURIComponent((window.location.hash || "").slice(1));
-    const fold = id && document.getElementById(id);
-    if (!fold || !folds.includes(fold)) return;
+    const target = id && document.getElementById(id);
+    // A card itself, or a part inside it (#iphone-sms, #sms-test): its card opens, and the part when it folds too.
+    const fold = target && (folds.includes(target) ? target : folds.find(card => card.contains(target)));
+    if (!fold) return;
     fold.open = true;
+    if (target !== fold && target.tagName === "DETAILS") target.open = true;
     save();
-    window.setTimeout(() => fold.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" }), 80);
+    // A card in a tab: the tabs (base.html) show that tab and bring it up below them, once the other tabs are hidden.
+    if (target.closest("[data-tab-of]")) return;
+    window.setTimeout(() => target.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" }), 80);
   }
   window.addEventListener("hashchange", fromAddress);
   fromAddress();

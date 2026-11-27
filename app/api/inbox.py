@@ -287,6 +287,8 @@ def inbox_page(request: Request, db: Session = Depends(get_db)):
         "whatsapp": db.query(EmailThread).filter(EmailThread.channel == "whatsapp").count(),
         "sms": db.query(EmailThread).filter(EmailThread.channel == "sms").count(),
         "to_send": db.query(CandidateEmail).filter(CandidateEmail.channel.in_(("whatsapp", "sms")), CandidateEmail.status == "to_send").count(),
+        # Every SMS waiting for a phone (candidates and team): the iPhone's shortcut sends them all (services/phone_sms.py).
+        "sms_to_send": len(__import__("app.services.phone_sms", fromlist=["waiting"]).waiting(db)),
         "aside": db.query(func.count(func.distinct(CandidateEmail.thread_id))).filter(
             CandidateEmail.direction == "inbound", CandidateEmail.status == "no_reply", CandidateEmail.thread_id.isnot(None)).scalar() or 0,
     }
@@ -350,6 +352,7 @@ def inbox_page(request: Request, db: Session = Depends(get_db)):
             "model_name": email_assistant.MODEL,
             "candidates": db.query(Candidate).order_by(Candidate.full_name).all(),
             "whatsapp_ready": __import__("app.services.whatsapp", fromlist=["configured"]).configured(),
+            "iphone_run": __import__("app.services.phone_sms", fromlist=["run_link"]).run_link(),
             "wa_link": __import__("app.services.whatsapp_inbox", fromlist=["link_of"]).link_of,
             "send_choice": channels.choice(db), "send_status": channels.status(), "send_names": channels.NAMES,
             "reword_default": bool(getattr(settings, "reword_and_send", False)),

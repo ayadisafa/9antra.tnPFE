@@ -3498,6 +3498,93 @@ NR -> N : closed by itself
 deactivate NR
 @enduml
 
+' ===== Sequence diagram 4.19 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 4.19 - SMS on an Android phone and on an iPhone
+' scenario: The Android phone is connected once: the application adds its webhooks itself, then SMS go, come in and say delivered. The iPhone cannot send alone: its shortcut takes every SMS waiting, sends them, and opens each one's "done" link; its automation passes on the SMS it receives, keeping only what concerns the centre. A test SMS to oneself checks both.
+' covers: new:sms-android, new:sms-iphone, new:sms-iphone-in
+autonumber
+actor "Admin" as A
+boundary "Settings › SMS\n/settings/sms/..." as P
+control "sms" as S
+participant "Android phone\n(SMS Gateway)" as D
+participant "iPhone\n(Shortcuts)" as I
+boundary "/sms/webhook,\n/phone-sms/<secret>/..." as H
+control "phone_sms" as PS
+control "whatsapp_inbox" as WI
+entity "SystemSettings\n(phone_sms_state)" as M
+entity "EmailThread,\nCandidateEmail" as E
+
+== Android: connected once ==
+A -> P : Connect the SMS coming in
+P -> S ++ : connect_webhooks(Tailscale https address + /sms/webhook)
+S -> D : webhooks(): GET /webhooks
+S -> D : POST /webhooks, one per event: sms:received, sms:sent, sms:delivered, sms:failed
+return "Done: the phone now tells the application…"
+A -> P : Send me a test SMS
+P -> S : start_test(own number): send_tracked() at once, its code kept in M
+D -> H ++ : sms:delivered (signed)
+H -> S : signature_ok(body, X-Signature, X-Timestamp); remember(android_heard_at)
+H -> M : the test: delivered
+deactivate H
+D -> H ++ : sms:received from a candidate (signed)
+H -> WI : receive_sms(phone, text, sms_id): who_sent() by number, name or email
+WI -> E : record_message(channel "sms"); then queue_processing() (diagram 4.2)
+deactivate H
+
+newpage
+== iPhone: one tap sends every SMS waiting ==
+A -> I : "Send the SMS from this iPhone" (inbox) = run_link()
+I -> H ++ : GET /waiting
+H -> PS : waiting(): candidates' and team's SMS "to_send" (and the test SMS); with_links()
+H -> M : remember(iphone_asked_at)
+return {"messages": [{"number", "text", "done"}, ...]}
+loop each SMS
+  I -> I : Send Message (from the iPhone's own number)
+  I -> H : opens "done" (GET or POST /sent/<id>)
+  H -> PS : mark_sent(key): sent, never listed again
+end
+
+== iPhone: the SMS it receives come in ==
+I -> H ++ : automation "When I get a message": POST /received {number, text}
+H -> WI : receive_sms(..., private=True): who_sent()
+alt a candidate (by number, or by the name on their file)
+  WI -> E : kept in their SMS discussion, read by the assistant
+else a professor or the team
+  WI -> WI : team_messages.receive()
+else nobody of the centre
+  WI -> WI : kept only when about the centre (prospects, registration); otherwise nothing is kept
+end
+H -> M : remember(iphone_heard_at, what it was)
+deactivate H
+@enduml
+
 ' ===== Sequence diagram 5.1 =====
 @startuml
 skinparam shadowing false

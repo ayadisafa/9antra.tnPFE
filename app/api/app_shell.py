@@ -124,18 +124,27 @@ def push_test(request: Request, db: Session = Depends(get_db)):
 # ----------------------------------------------------------------------
 
 @router.get("/phone-sms/{secret}/waiting")
-def sms_waiting(secret: str, db: Session = Depends(get_db)):
+def sms_waiting(secret: str, request: Request, db: Session = Depends(get_db)):
+    """Every SMS waiting for the iPhone, each with its "done" link (the shortcut opens it once the SMS went)."""
+    from datetime import datetime
+
+    from app.services import sms
+
     if not phone_sms.allowed(db, secret):
         raise HTTPException(status_code=404)
-    found = phone_sms.waiting(db)
+    prefix = phone_sms.address_seen(request.headers, request.url.scheme) + f"/phone-sms/{secret}"
+    found = phone_sms.with_links(phone_sms.waiting(db), prefix)
+    sms.remember(db, iphone_asked_at=datetime.utcnow(), iphone_listed=len(found))
+    db.commit()
     return JSONResponse({"count": len(found), "messages": found}, headers={"Cache-Control": "no-store"})
 
 
-@router.post("/phone-sms/{secret}/sent/{key}")
+@router.api_route("/phone-sms/{secret}/sent/{key}", methods=["GET", "POST"])
 def sms_sent(secret: str, key: str, db: Session = Depends(get_db)):
+    """The shortcut sent it. GET works too: a shortcut left on GET must not send the same SMS again at its next run."""
     if not phone_sms.allowed(db, secret):
         raise HTTPException(status_code=404)
-    return {"ok": phone_sms.mark_sent(db, key)}
+    return JSONResponse({"ok": phone_sms.mark_sent(db, key)}, headers={"Cache-Control": "no-store"})
 
 
 @router.post("/phone-sms/{secret}/received")
@@ -151,15 +160,33 @@ async def sms_received_on_iphone(secret: str, request: Request, db: Session = De
         data = await request.json()
     except Exception:
         data = dict(await request.form())
-    number = str((data or {}).get("number") or (data or {}).get("sender") or "").strip()
-    text = str((data or {}).get("text") or (data or {}).get("message") or "").strip()
+    from datetime import datetime
+
+    from app.services import sms
+
+    data = data if isinstance(data, dict) else {}
+    number = _said(data.get("number") or data.get("sender") or data.get("from"))
+    text = _said(data.get("text") or data.get("message") or data.get("content"))
     if not number or not text:
         return JSONResponse({"ok": False, "reason": "number and text are needed"}, status_code=400)
-    message = whatsapp_inbox.receive_sms(db, phone=number, text=text[:4000], sms_id="")
+    seen: dict = {}
+    # The admin's own iPhone: someone who is not of the centre is kept only when they write about it.
+    message = whatsapp_inbox.receive_sms(db, phone=number, text=text[:4000], sms_id="", private=True, seen=seen)
+    sms.remember(db, iphone_heard_at=datetime.utcnow(), iphone_heard={"how": seen.get("how"), "kept": seen.get("kept"),
+                                                                     "who": seen.get("who") if seen.get("kept") else None})
     db.commit()
     if message is not None:
         email_assistant.queue_processing(message.id)
     return {"ok": True, "kept": 1 if message is not None else 0}
+
+
+def _said(value) -> str:
+    """A field of the shortcut as text: a list (a contact's numbers) is joined, so every number can be tried."""
+    if isinstance(value, (list, tuple)):
+        return "\n".join(str(part).strip() for part in value if str(part).strip())
+    if isinstance(value, dict):
+        return "\n".join(str(part).strip() for part in value.values() if isinstance(part, (str, int)) and str(part).strip())
+    return str(value or "").strip()
 
 
 @router.post("/settings/sms/iphone-link")
