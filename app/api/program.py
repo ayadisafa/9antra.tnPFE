@@ -851,10 +851,13 @@ def create_program_manual(
 
         if Notification is not None:
             notif = Notification(
-                type="Program Approval Pending",
-                details=f"Program '{new_program.name}' submitted. Prices auto-assigned (Online: {final_price_online:.2f} DT, Onsite: {final_price_onsite:.2f} DT).",
+                recipient_role="admin",
+                category="PROGRAM_APPROVAL",
+                title="Program Approval Pending",
+                message=f"Program '{new_program.name}' pending approval. Online: {final_price_online:.2f} DT, Onsite: {final_price_onsite:.2f} DT.",
+                action_url=f"/programs/{new_program.id}",
                 program_id=new_program.id,
-                status="unread"
+                is_read=False
             )
             db.add(notif)
         
