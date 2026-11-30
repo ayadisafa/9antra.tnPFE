@@ -157,8 +157,12 @@ def _plain(name: str | None) -> str:
 
 def similar_program(db: Session, program: Program) -> tuple[Program, int] | None:
     """The complete program whose name is closest, when it is close enough to matter."""
+    from app.services.program_names import are_kept_apart
+
     best, best_score = None, 0
     for other in _complete_programs(db, program.id):
+        if are_kept_apart(program, other):        # the admin said they are different
+            continue
         score = max(
             fuzz.token_set_ratio(_plain(program.name), _plain(other.name)),
             fuzz.partial_ratio(_plain(program.name), (other.name or "").lower()),
@@ -309,6 +313,42 @@ def write_text(name: str, *, want_description: bool, want_plan: bool,
 
 def _how_many(entry: dict) -> str:
     return f"Used by {entry['count']} of your {entry['of']} complete programs"
+
+
+def preview(db: Session, name: str, typed: dict | None = None) -> list[dict]:
+    """How the details a new program is added without will be completed, shown in the "Add a program" window while the
+    admin types. The same sources, in the same order, as prepare(): the name for the duration, then what most complete
+    programs have; the description and the plan written by the assistant. Only the details not typed:
+    [{"key", "value", "how", "detail", "when"}], when = "confirm" (proposed, the admin confirms it) or "empty"."""
+    typed = typed or {}
+    name = (name or "").strip()
+    house = house_values(db)
+    named = duration_in_name(name)
+    rows = []
+    for key in (*_NUMBERS, "class_session_time"):
+        if typed.get(key):
+            continue
+        if key == "total_duration_days" and named:
+            rows.append({"key": key, "value": named[0], "how": "From the name", "detail": f"“{named[1]}”", "when": "confirm"})
+        elif key in house:
+            rows.append({"key": key, "value": house[key]["value"], "how": "What most of your complete programs have",
+                         "detail": f"{house[key]['count']} of {house[key]['of']}", "when": "confirm"})
+        else:
+            rows.append({"key": key, "value": None, "how": "Nothing to copy it from yet: write it here, or later on its page",
+                         "detail": "", "when": "empty"})
+    if not (typed.get("description") or "").strip():
+        rows.append({"key": "description", "value": None, "how": "Written by the assistant from the name", "detail": "", "when": "confirm"})
+    # The plan: the shape most programs have, longer when the name says a longer duration (as prepare() does).
+    levels, weeks = house.get("levels", 2), house.get("weeks_per_level", 4)
+    days = typed.get("total_duration_days") or (named[0] if named else None)
+    if named and days and house.get("total_duration_days"):
+        levels = max(1, min(MAX_LEVELS, round(levels * days / house["total_duration_days"]["value"])))
+    close = similar_program(db, Program(name=name)) if name else None
+    example = close[0] if close else next(iter(_complete_programs(db)), None)
+    rows.append({"key": "curriculum", "value": f"{levels} levels × {weeks} weeks",
+                 "how": "Written by the assistant, in the shape of" if example else "Written by the assistant from the name",
+                 "detail": f"“{example.name}”" if example else "", "when": "confirm"})
+    return rows
 
 
 def prepare(db: Session, proposal: ProgramProposal) -> None:

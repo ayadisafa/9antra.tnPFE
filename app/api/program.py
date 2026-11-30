@@ -25,7 +25,7 @@ from app.models.classgroup import ClassGroup, ClassStatus
 from app.models.program import Program, ProgramLevel, WeeklyCurriculum
 from app.models.registration import PaymentStatus, Registration, RegistrationStatus
 from app.models.website import WebsiteItem
-from app.services import class_looks, email_assistant, level_bank, level_check, market, program_assistant, program_icons, program_setup
+from app.services import class_looks, email_assistant, level_bank, level_check, market, program_assistant, program_icons, program_names, program_setup
 from app.services.class_views import class_summary
 from app.services.enrollment_service import teachers_of
 from app.services.schedule_utils import local_now
@@ -105,57 +105,84 @@ def normalize_title(text: str) -> str:
     return ' '.join(text.split())
 
 
+def _full_text(name: str, description: str | None) -> str:
+    return f"{(name or '').strip()}. {(description or '').strip()}".strip()
+
+
+def similarity_signals(name1: str, desc1: str, name2: str, desc2: str) -> dict:
+    """
+    The 3 signals two programs are compared on:
+    words: RapidFuzz token_set_ratio of the cleaned names (catches title order changes like 'BI (Business Intelligence)')
+    name:  SentenceTransformer title vectors (prevents missing description penalties)
+    text:  SentenceTransformer full text vectors (Title + Description)
+    """
+    words = fuzz.token_set_ratio(normalize_title(name1), normalize_title(name2)) / 100.0
+    vectors = transformer_model.encode([(name1 or "").strip(), (name2 or "").strip(), _full_text(name1, desc1), _full_text(name2, desc2)],
+                                       convert_to_tensor=True)
+    return {"words": words, "name": float(util.cos_sim(vectors[0], vectors[1])[0][0]), "text": float(util.cos_sim(vectors[2], vectors[3])[0][0])}
+
+
 def compute_hybrid_similarity(name1: str, desc1: str, name2: str, desc2: str) -> float:
-    """
-    Evaluates similarity using 3 signals:
-    1. RapidFuzz token_set_ratio (catches title order changes like 'BI (Business Intelligence)')
-    2. SentenceTransformer isolated title vectors (prevents missing description penalties)
-    3. SentenceTransformer full text vectors (Title + Description)
-    """
-    # 1. Normalized Lexical Token Set Match
-    norm1, norm2 = normalize_title(name1), normalize_title(name2)
-    fuzzy_score = fuzz.token_set_ratio(norm1, norm2) / 100.0
+    """The strongest of the 3 signals (see similarity_signals)."""
+    return round(max(similarity_signals(name1, desc1, name2, desc2).values()), 4)
 
-    # 2. Vector Embedding Match (Title-only)
-    v_title1 = transformer_model.encode(name1.strip(), convert_to_tensor=True)
-    v_title2 = transformer_model.encode(name2.strip(), convert_to_tensor=True)
-    title_vector_score = float(util.cos_sim(v_title1, v_title2)[0][0])
 
-    # 3. Vector Embedding Match (Full Text)
-    full_text1 = f"{name1.strip()}. {desc1.strip() if desc1 else ''}".strip()
-    full_text2 = f"{name2.strip()}. {desc2.strip() if desc2 else ''}".strip()
-    
-    v_full1 = transformer_model.encode(full_text1, convert_to_tensor=True)
-    v_full2 = transformer_model.encode(full_text2, convert_to_tensor=True)
-    full_vector_score = float(util.cos_sim(v_full1, v_full2)[0][0])
+def why_alike(signals: dict, name1: str, desc1: str, name2: str, desc2: str, threshold: float = 0.75) -> dict:
+    """Why two programs look like the same training, in the admin's words: {"why": [sentences], "shared": [words]}.
+    The strongest reason first; at least one."""
+    if program_names.folded(name1) and program_names.folded(name1) == program_names.folded(name2):
+        return {"why": ["It has exactly the same name."], "shared": []}
+    first, second = normalize_title(name1).split(), normalize_title(name2).split()
+    shared = [word for word in dict.fromkeys(first) if word in second]
+    said = {
+        "words": "Every word of the shorter name is in the other one." if shared and (set(first) <= set(second) or set(second) <= set(first))
+                 else "The two names share most of their words.",
+        "name": "The two names mean nearly the same.",
+        # Without two descriptions, the text is the name again: nothing more to say.
+        "text": "Their descriptions say nearly the same." if (desc1 or "").strip() and (desc2 or "").strip() else "",
+    }
+    order = sorted(signals, key=signals.get, reverse=True)
+    why = [said[key] for key in order if signals[key] >= threshold and said[key]]
+    if not why:
+        why = [said[order[0]] or said["name"]]
+    return {"why": why, "shared": shared if signals["words"] >= threshold else []}
 
-    # Select strongest matching signal
-    best_score = max(fuzzy_score, title_vector_score, full_vector_score)
-    return round(best_score, 4)
+
+def similar_programs(db: Session, name: str, description: str = "", threshold: float = 0.75, limit: int = 3,
+                     skip: tuple[str, ...] = ()) -> list[dict]:
+    """The programs that look like this new one, closest first:
+    [{"program", "score", "why", "shared", "same_name"}]. A program with exactly the same name always counts."""
+    others = [program for program in db.query(Program).all() if program.id not in skip and (program.name or "").strip()]
+    if not others or not (name or "").strip():
+        return []
+    # One pass of the model for every name and text (the same vectors similarity_signals makes one pair at a time).
+    vectors = transformer_model.encode([name.strip(), _full_text(name, description)]
+                                       + [program.name.strip() for program in others]
+                                       + [_full_text(program.name, program.description) for program in others], convert_to_tensor=True)
+    count = len(others)
+    names = util.cos_sim(vectors[0], vectors[2:2 + count])[0]
+    texts = util.cos_sim(vectors[1], vectors[2 + count:])[0]
+    mine = program_names.folded(name)
+    found = []
+    for index, program in enumerate(others):
+        signals = {"words": fuzz.token_set_ratio(normalize_title(name), normalize_title(program.name)) / 100.0,
+                   "name": float(names[index]), "text": float(texts[index])}
+        score = round(max(signals.values()), 4)
+        same_name = bool(mine) and mine == program_names.folded(program.name)
+        if score >= threshold or same_name:
+            found.append({"program": program, "score": 1.0 if same_name else score, "same_name": same_name,
+                          **why_alike(signals, name, description, program.name, program.description or "", threshold)})
+    found.sort(key=lambda item: (item["same_name"], item["score"]), reverse=True)
+    return found[:limit]
 
 
 def find_semantic_duplicate(db: Session, name: str, description: str = "", threshold: float = 0.75) -> tuple[Program | None, float]:
-    """Finds an existing duplicate program using the hybrid matcher."""
-    existing_programs = db.query(Program).all()
-    if not existing_programs:
+    """The closest existing program when it is above the threshold (used by the file imports)."""
+    found = similar_programs(db, name, description, threshold=0.0, limit=1)
+    if not found:
         return None, 0.0
-
-    best_match = None
-    best_score = 0.0
-
-    for prog in existing_programs:
-        score = compute_hybrid_similarity(
-            name, description,
-            prog.name, prog.description or ""
-        )
-        if score > best_score:
-            best_score = score
-            best_match = prog
-
-    if best_score >= threshold:
-        return best_match, best_score
-
-    return None, best_score
+    best = found[0]
+    return (best["program"], best["score"]) if best["score"] >= threshold else (None, best["score"])
 
 
 def merge_program_records(db: Session, primary: Program, duplicate: Program):
@@ -803,67 +830,247 @@ async def confirm_import(request: Request):
     )
 
 
+# The details of the "Add a program" window, with the names its fields have there.
+_LABELS = {
+    "price_online": "Online price, a month (DT)",
+    "price_onsite": "On-site price, a month (DT)",
+    "total_duration_days": "Duration (days)",
+    "hours_per_week": "Hours per week",
+    "training_hours": "Training hours",
+    "supervision_hours": "Supervision hours",
+    "class_session_time": "Session time",
+    "description": "Description",
+    "curriculum": "Week-by-week plan",
+}
+# What "Merge into it" fills in, only where the program has nothing yet (a price only when it has none).
+_FILLED = ("description", "total_duration_days", "hours_per_week", "training_hours", "supervision_hours", "class_session_time",
+           "price_online", "price_onsite")
+
+
+def _as_number(value, kind=int):
+    """A number typed in the window: blank, wrong or below 1 is 0 (nothing typed)."""
+    try:
+        number = kind(float(str(value).strip().replace(",", ".")))
+    except (TypeError, ValueError):
+        return 0
+    return number if number > 0 else 0
+
+
+def _typed(*, description="", total_duration_days="", price_online="", price_onsite="", hours_per_week="", training_hours="",
+           supervision_hours="", class_session_time="") -> dict:
+    """What the admin typed in the window, read once the same way for the preview, the merge and the new program."""
+    return {
+        "description": (description or "").strip(),
+        "total_duration_days": _as_number(total_duration_days),
+        "price_online": _as_number(price_online, float),
+        "price_onsite": _as_number(price_onsite, float),
+        "hours_per_week": _as_number(hours_per_week),
+        "training_hours": _as_number(training_hours),
+        "supervision_hours": _as_number(supervision_hours),
+        "class_session_time": " ".join((class_session_time or "").split()),
+    }
+
+
+def _shown(key: str, value) -> str:
+    """A value as the window shows it."""
+    if value in (None, "", 0):
+        return ""
+    if key in ("price_online", "price_onsite"):
+        return f"{float(value):g} DT"
+    if key == "total_duration_days":
+        return f"{value} days"
+    if key == "description":
+        text = " ".join(str(value).split())
+        return text if len(text) <= 90 else text[:88].rstrip() + "…"
+    return str(value)
+
+
+def autofill_preview(db: Session, name: str, typed: dict) -> list[dict]:
+    """How each detail the admin leaves empty will be completed, the way create_program_manual() and the assistant's
+    proposal (program_assistant.prepare) do it: the prices at once, the rest proposed for the admin to confirm.
+    [{"key", "label", "value", "how", "detail", "when"}], when = "now", "confirm" or "empty"."""
+    rows = []
+    usual = dict(zip(("price_online", "price_onsite"), get_most_frequent_prices(db)))
+    for key, column in (("price_online", Program.price_online), ("price_onsite", Program.price_onsite)):
+        if typed.get(key):
+            continue
+        priced = db.query(Program.id).filter(column > 0).first() is not None
+        rows.append({"key": key, "value": usual[key], "detail": "", "when": "now",
+                     "how": "Your usual price: the one most of your programs have" if priced else "The starting price: no program has a price yet"})
+    rows += program_assistant.preview(db, name, typed)
+    return [{**row, "label": _LABELS[row["key"]], "value": _shown(row["key"], row["value"])} for row in rows]
+
+
+def _merge_preview(program: Program, typed: dict) -> list[dict]:
+    """What "Merge into it" would do with each detail the admin typed: fill it (the program has none) or keep the program's own."""
+    rows = []
+    for key in _FILLED:
+        if not typed.get(key):
+            continue
+        own = getattr(program, key)
+        rows.append({"key": key, "label": _LABELS[key], "state": "keeps" if own else "fills",
+                     "value": _shown(key, own if own else typed[key])})
+    return rows
+
+
+def _alike_view(found: list[dict], typed: dict | None = None) -> list[dict]:
+    """What the "Add a program" window shows of each program that looks like the new one."""
+    return [{
+        "id": item["program"].id,
+        "name": item["program"].name,
+        # 100% only for exactly the same name: a name with a word more is close, not the same.
+        "score": 100 if item["same_name"] else min(99, int(round(item["score"] * 100))),
+        "why": item["why"],
+        "shared": item["shared"],
+        "same_name": item["same_name"],
+        "description": (item["program"].description or "").strip()[:220],
+        "days": item["program"].total_duration_days or 0,
+        "online": float(item["program"].price_online or 0),
+        "onsite": float(item["program"].price_onsite or 0),
+        "approved": bool(item["program"].is_approved),
+        "merge": _merge_preview(item["program"], typed or {}),
+    } for item in found]
+
+
+@router.post("/autofill")
+def autofill_new_program(name: str = Form(""), description: str = Form(""), total_duration_days: str = Form(""),
+                         price_online: str = Form(""), price_onsite: str = Form(""), hours_per_week: str = Form(""),
+                         training_hours: str = Form(""), supervision_hours: str = Form(""), class_session_time: str = Form("")):
+    """While the admin types in "Add a program": how each detail left empty will be completed, and where it comes from (JSON)."""
+    db = SessionLocal()
+    try:
+        typed = _typed(description=description, total_duration_days=total_duration_days, price_online=price_online,
+                       price_onsite=price_onsite, hours_per_week=hours_per_week, training_hours=training_hours,
+                       supervision_hours=supervision_hours, class_session_time=class_session_time)
+        # Whether the assistant runs is said by the page itself (asking the model each time would slow every key).
+        return JSONResponse({"rows": autofill_preview(db, name, typed)})
+    finally:
+        db.close()
+
+
+@router.post("/similar")
+def similar_to_new_program(name: str = Form(""), description: str = Form(""), total_duration_days: str = Form(""),
+                           price_online: str = Form(""), price_onsite: str = Form(""), hours_per_week: str = Form(""),
+                           training_hours: str = Form(""), supervision_hours: str = Form(""), class_session_time: str = Form("")):
+    """Before a program is added: the programs it looks like, why, and what merging into each would do (JSON for the window)."""
+    db = SessionLocal()
+    try:
+        typed = _typed(description=description, total_duration_days=total_duration_days, price_online=price_online,
+                       price_onsite=price_onsite, hours_per_week=hours_per_week, training_hours=training_hours,
+                       supervision_hours=supervision_hours, class_session_time=class_session_time)
+        found = similar_programs(db, name, description)
+        return JSONResponse({"alike": _alike_view(found, typed), "same_name": any(item["same_name"] for item in found)})
+    finally:
+        db.close()
+
+
+def _fill_missing(program: Program, typed: dict) -> list[str]:
+    """Give the program what was typed where it has nothing yet. Returns the fields filled."""
+    filled = []
+    for field in _FILLED:
+        value = typed.get(field)
+        if isinstance(value, str):
+            value = value.strip()
+        if value and not getattr(program, field):
+            setattr(program, field, value)
+            filled.append(field)
+    if "description" in filled:
+        program.set_embedding(generate_embedding(program.name, program.description or ""))
+    return filled
+
+
 @router.post("/create")
 def create_program_manual(
     name: str = Form(...),
-    total_duration_days: int = Form(60),
-    price_online: float = Form(0.0),
-    price_onsite: float = Form(0.0),
-    hours_per_week: int = Form(0),
-    training_hours: int = Form(0),
-    supervision_hours: int = Form(0),
+    total_duration_days: str = Form("60"),
+    price_online: str = Form(""),
+    price_onsite: str = Form(""),
+    hours_per_week: str = Form(""),
+    training_hours: str = Form(""),
+    supervision_hours: str = Form(""),
     class_session_time: str = Form(""),
-    description: str = Form("")
+    description: str = Form(""),
+    choice: str = Form(""),
+    into: str = Form(""),
+    why: str = Form(""),
 ):
+    """choice: "" or "new" (the window found nothing alike), "merge" (into the program `into`), "add" (the admin says it
+    is different from the programs it looks like; refused only for exactly the same name)."""
+    typed = _typed(description=description, total_duration_days=total_duration_days, price_online=price_online,
+                   price_onsite=price_onsite, hours_per_week=hours_per_week, training_hours=training_hours,
+                   supervision_hours=supervision_hours, class_session_time=class_session_time)
     db = SessionLocal()
     try:
-        duplicate, score = find_semantic_duplicate(db, name, description, threshold=0.75)
-        
-        if duplicate:
-            if not duplicate.description and description:
-                duplicate.description = description
-            if (not duplicate.total_duration_days or duplicate.total_duration_days == 0) and total_duration_days:
-                duplicate.total_duration_days = total_duration_days
+        name = " ".join((name or "").split())
+        if not name:
+            return _back_to_programs(error="Give the program a name.")
+        alike = similar_programs(db, name, typed["description"])
+
+        if choice == "merge":
+            target = db.get(Program, into) if into else (alike[0]["program"] if alike else None)
+            if target is None:
+                return _back_to_programs(error="The program to merge into no longer exists. Nothing was changed.")
+            filled = _fill_missing(target, typed)
             db.commit()
-            return RedirectResponse(url=f"/programs/{duplicate.id}", status_code=303)
+            notice = ("Merged: what you typed filled the details this program was missing." if filled
+                      else "Merged: this program already had every detail you typed, so nothing was changed.")
+            return RedirectResponse(url=f"/programs/{target.id}?{urlencode({'notice': notice})}", status_code=303)
+
+        if alike and choice != "add":
+            # Something alike appeared since the window looked (or the page was sent without looking): let the admin choose.
+            return _back_to_programs(error="This program looks like one you already have. Open “Add a program” again: "
+                                           "it shows which one and why, and lets you merge or add it anyway.")
+        same = next((item["program"] for item in alike if item["same_name"]), None)
+        if same is not None:
+            return _back_to_programs(error="A program already has exactly this name. Give the new one a name that says how it "
+                                           "differs, or merge it into the one you have.")
 
         freq_online, freq_onsite = get_most_frequent_prices(db)
 
-        final_price_online = price_online if price_online > 0 else freq_online
-        final_price_onsite = price_onsite if price_onsite > 0 else freq_onsite
+        final_price_online = typed["price_online"] or freq_online
+        final_price_onsite = typed["price_onsite"] or freq_onsite
 
         new_program = Program(
             name=name,
-            total_duration_days=total_duration_days,
+            total_duration_days=typed["total_duration_days"],
             price_online=final_price_online,
             price_onsite=final_price_onsite,
-            hours_per_week=hours_per_week,
-            training_hours=training_hours,
-            supervision_hours=supervision_hours,
-            class_session_time=class_session_time,
-            description=description,
+            hours_per_week=typed["hours_per_week"],
+            training_hours=typed["training_hours"],
+            supervision_hours=typed["supervision_hours"],
+            class_session_time=typed["class_session_time"],
+            description=typed["description"],
             is_approved=False
         )
-        new_program.set_embedding(generate_embedding(name, description))
-        
+        new_program.set_embedding(generate_embedding(name, typed["description"]))
+
         db.add(new_program)
         db.flush()
+        apart = [item["program"] for item in alike]
+        if apart:
+            program_names.keep_apart(new_program, apart, why)
 
         if Notification is not None:
+            message = f"Program '{new_program.name}' pending approval. Online: {final_price_online:.2f} DT, Onsite: {final_price_onsite:.2f} DT."
+            if apart:
+                message += " Added although it looks like " + ", ".join(f"'{program.name}'" for program in apart) + (
+                    f": {' '.join(why.split())}" if why.strip() else ".")
             notif = Notification(
                 recipient_role="admin",
                 category="PROGRAM_APPROVAL",
                 title="Program Approval Pending",
-                message=f"Program '{new_program.name}' pending approval. Online: {final_price_online:.2f} DT, Onsite: {final_price_onsite:.2f} DT.",
+                message=message,
                 action_url=f"/programs/{new_program.id}",
                 program_id=new_program.id,
                 is_read=False
             )
             db.add(notif)
-        
+
         db.commit()
     finally:
         db.close()
+    if apart:
+        return _back_to_programs(notice="The program was added. It will not be proposed for merging with the programs it looks like.")
     return RedirectResponse(url="/programs/all", status_code=303)
 
 
@@ -893,12 +1100,14 @@ async def fuse_duplicates_stream(threshold: float = 0.75):
                     if pair_key in seen_pairs:
                         continue
 
-                    score = compute_hybrid_similarity(
+                    kept = program_names.are_kept_apart(current, target_prog)
+                    signals = similarity_signals(
                         current.name, current.description or "",
                         target_prog.name, target_prog.description or ""
                     )
+                    score = round(max(signals.values()), 4)
 
-                    if score >= threshold:
+                    if score >= threshold or kept:
                         seen_pairs.add(pair_key)
                         
                         # Set record with more detailed content as target (KEEP)
@@ -909,6 +1118,10 @@ async def fuse_duplicates_stream(threshold: float = 0.75):
 
                         payload = {
                             "similarity": score,
+                            # The admin said they are different: shown apart, still possible to merge.
+                            "kept": kept,
+                            "kept_why": program_names.why_kept_apart(current, target_prog) if kept else "",
+                            **why_alike(signals, current.name, current.description or "", target_prog.name, target_prog.description or "", threshold),
                             "target": {
                                 "id": str(target.id),
                                 "name": target.name,
@@ -979,6 +1192,9 @@ def trigger_fuse_duplicates(threshold: float = 0.75):
             j = i + 1
             while j < len(all_programs):
                 target = all_programs[j]
+                if program_names.are_kept_apart(current, target):
+                    j += 1
+                    continue
 
                 score = compute_hybrid_similarity(
                     current.name, current.description or "",

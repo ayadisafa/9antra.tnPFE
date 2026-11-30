@@ -1,0 +1,58 @@
+@startuml
+!include ../_style.iuml
+title Adding a program: how it is completed, and one that looks like a program already there
+' scenario: While the admin types in "Add a program", each detail left empty shows the value it will get and where it comes from, from the same sources the program is completed with: the usual price at once; the duration from the name, what most complete programs have, the description and the plan by the assistant, proposed for the admin to confirm. Before it is saved, the window asks which programs look like it: the same words in the names, names that mean the same, or descriptions that say the same. Nothing alike: it is added. Something alike: the window shows that program, how much alike, why, what it already has and what merging would do. The admin merges into it (what was typed fills only what it is missing) or adds it anyway, unless the name is exactly the same; a program added anyway is kept apart and never proposed for merging again.
+' covers: new:program-autofill, new:program-alike, new:program-merge-typed
+autonumber
+actor "Admin" as A
+boundary "Programs page\n(Add a program)" as W
+control "program\n(api)" as P
+control "program_assistant" as PA
+control "program_names" as N
+entity "Program" as E
+entity "Notification" as NT
+
+loop while the admin types (a third of a second after each key)
+  W -> P ++ : POST /programs/autofill: autofill_new_program(name, details typed)
+  P -> P : get_most_frequent_prices(db): the usual price, set at once
+  P -> PA : preview(db, name, typed): duration_in_name(), house_values(), similar_program()
+  return each empty detail: its value, where it comes from, "Set at once" / "You confirm it" / "Stays empty"
+end
+newpage
+A -> W : presses "Add the program"
+W -> P ++ : POST /programs/similar: similar_to_new_program(name, description)
+P -> P : similar_programs(db, name, description): words, meaning of the names, meaning of the texts
+P -> N : folded(name): exactly the same name?
+P -> P : why_alike(signals, ...): the reasons in words, the words both names use
+P -> P : _merge_preview(program, typed): each detail typed fills it or it keeps its own
+return alike: name, % alike, why, what it has, what merging would do
+alt nothing alike
+  W -> P : POST /programs/create (choice "new")
+  P -> E : a new program, waiting for approval
+  P -> NT : "Program Approval Pending"
+else something alike
+  W -> A : which program, why, "Merge into it", "Add it anyway"
+end
+newpage
+alt merge into it
+  A -> W : "Merge into it"
+  W -> P ++ : POST /programs/create (choice "merge", into)
+  P -> P : _fill_missing(program, typed): only what it has nothing for
+  P -> E : the program completed; no new program
+  return its page: "Merged: what you typed filled the details..."
+else add it anyway (not exactly the same name)
+  A -> W : what makes it different (optional), "Add it anyway"
+  W -> P ++ : POST /programs/create (choice "add", why)
+  P -> P : similar_programs(...) again: the same name is refused
+  P -> E : the new program
+  P -> N : keep_apart(program, others, why): on both sides
+  P -> NT : "Added although it looks like ..."
+  return "It will not be proposed for merging..."
+end
+newpage
+...later...
+A -> P ++ : Find duplicates: fuse_duplicates_stream()
+P -> N : are_kept_apart(first, second)
+return the pairs, each with why; the kept-apart ones under "Kept apart by you"
+note over P, N : the merge of all (trigger_fuse_duplicates), the empty-copy merge (merge_twins) and the assistant (similar_program) leave a kept-apart pair alone
+@enduml

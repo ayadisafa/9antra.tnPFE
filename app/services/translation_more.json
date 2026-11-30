@@ -3,6 +3,10 @@
 "% de correspondance",
 "% تطابق"
 ],
+"% alike": [
+"% de ressemblance",
+"% تشابه"
+],
 "% and": [
 "% et",
 "% و"
@@ -1011,6 +1015,10 @@
 "Un demo day où les candidats montrent leurs projets",
 "يوم عرض يقدّم فيه المترشحون مشاريعهم"
 ],
+"A detail you leave empty gets what is shown here. The prices are set at once; the rest is proposed to you, and you confirm it.": [
+"Un détail laissé vide reçoit ce qui est montré ici. Les prix sont fixés tout de suite ; le reste vous est proposé, et vous le confirmez.",
+"التفصيل الذي تتركه فارغًا يأخذ ما يظهر هنا. تُحدَّد الأسعار فورًا؛ أما الباقي فيُقترح عليك وتؤكّده أنت."
+],
 "A draft for you": [
 "Un brouillon pour vous",
 "مسودة لك"
@@ -1390,6 +1398,14 @@
 "A program": [
 "Une formation",
 "برنامج"
+],
+"A program already has exactly this name. Give the new one a name that says how it differs, or merge it into the one you have.": [
+"Une formation porte déjà exactement ce nom. Donnez à la nouvelle un nom qui dit en quoi elle est différente, ou fusionnez-la avec celle que vous avez.",
+"يوجد برنامج يحمل هذا الاسم نفسه تمامًا. أعطِ البرنامج الجديد اسمًا يبيّن بماذا يختلف، أو ادمجه في البرنامج الموجود."
+],
+"A program already has exactly this name. Merge into it, or change the name so it says how the new one differs.": [
+"Une formation porte déjà exactement ce nom. Fusionnez avec elle, ou changez le nom pour qu'il dise en quoi la nouvelle est différente.",
+"يوجد برنامج يحمل هذا الاسم نفسه تمامًا. ادمج فيه، أو غيّر الاسم ليبيّن بماذا يختلف البرنامج الجديد."
 ],
 "A program starts": [
 "Une formation commence",
@@ -2035,6 +2051,10 @@
 "L'ajouter",
 "إضافته"
 ],
+"Add it anyway": [
+"L'ajouter quand même",
+"أضفه رغم ذلك"
+],
 "Add it to the knowledge base": [
 "L'ajouter à la base de connaissances",
 "أضفه إلى قاعدة المعارف"
@@ -2226,6 +2246,10 @@
 "Adding": [
 "Ajout en cours",
 "جارٍ الإضافة"
+],
+"Adding it anyway keeps them apart: they are never proposed for merging again.": [
+"L'ajouter quand même les garde séparées : leur fusion ne sera plus jamais proposée.",
+"إضافته رغم ذلك تُبقيهما منفصلين: لن يُقترح دمجهما مرة أخرى."
 ],
 "Adding the photo…": [
 "Ajout de la photo…",
@@ -7775,6 +7799,10 @@
 "Chaque mot de chaque page, écrit à la main en français et en arabe ; ce qui manque est listé.",
 "كل كلمة في كل صفحة، مكتوبة يدويا بالفرنسية والعربية؛ وما ينقص مذكور في قائمة."
 ],
+"Every word of the shorter name is in the other one.": [
+"Chaque mot du nom le plus court se trouve dans l'autre.",
+"كل كلمة من الاسم الأقصر موجودة في الآخر."
+],
 "Every word translated": [
 "Chaque mot traduit",
 "كل كلمة مترجمة"
@@ -8511,6 +8539,10 @@
 "Par exemple : Informations pratiques pour la rentrée de novembre",
 "مثلا: معلومات عملية لانطلاقة نوفمبر"
 ],
+"For example: for children": [
+"Par exemple : pour enfants",
+"مثلًا: للأطفال"
+],
 "For example: our RIB is 08 006 0123456789012 34": [
 "Par exemple : notre RIB est 08 006 0123456789012 34",
 "مثلًا: الـRIB الخاص بنا هو 08 006 0123456789012 34"
@@ -8783,6 +8815,10 @@
 "Depuis la liste : renvoyez-le, ouvrez WhatsApp, appelez, ou marquez-le « plus nécessaire ».",
 "من القائمة: أعد إرساله، أو افتح واتساب، أو اتصل، أو علّمه «لم يعد ضروريا»."
 ],
+"From the name": [
+"D'après le nom",
+"من الاسم"
+],
 "From the program": [
 "De la formation",
 "من البرنامج"
@@ -8982,6 +9018,10 @@
 "Give the day it was published, like 2026-11-01 18:30.": [
 "Donnez le jour de publication, comme 2026-11-01 18:30.",
 "أعط يوم النشر، مثل 2026-11-01 18:30."
+],
+"Give the program a name.": [
+"Donnez un nom à la formation.",
+"أعطِ البرنامج اسمًا."
 ],
 "Give them access": [
 "Leur donner un accès",
@@ -9655,6 +9695,10 @@
 "Comment la classe a vécu la semaine",
 "كيف عاش القسم الأسبوع"
 ],
+"How the empty details are completed": [
+"Comment les détails vides sont complétés",
+"كيف تُكمَل التفاصيل الفارغة"
+],
 "How the system answers candidates who write, and how every email looks.": [
 "Comment le système répond aux candidats qui écrivent, et l'apparence de chaque email.",
 "كيف يجيب النظام المترشحين الذين يكتبون، ومظهر كل بريد."
@@ -10299,6 +10343,10 @@
 "Il part une fois, à cette heure, et reste dans la discussion de chaque candidat.",
 "يُرسل مرة واحدة، في ذلك الوقت، ويبقى في محادثة كل مترشح."
 ],
+"It has exactly the same name.": [
+"Elle porte exactement le même nom.",
+"يحمل الاسم نفسه تمامًا."
+],
 "It is added to the knowledge base by itself. Next time a candidate asks this, the system answers alone, in its own words.": [
 "Elle est ajoutée toute seule à la base de connaissances. La prochaine fois qu'un candidat pose cette question, le système répond seul, avec ses propres mots.",
 "تُضاف تلقائيا إلى قاعدة المعارف. في المرة القادمة التي يطرح فيها مترشح هذا السؤال، يجيب النظام وحده بكلماته."
@@ -10895,6 +10943,10 @@
 "La garder sur votre écran d'accueil",
 "احفظه على شاشتك الرئيسية"
 ],
+"Keep the other one": [
+"Garder l'autre",
+"الاحتفاظ بالآخر"
+],
 "Keep this information for the next ones": [
 "Garder cette information pour les suivants",
 "احتفظ بهذه المعلومة للقادمين"
@@ -10918,6 +10970,14 @@
 "Keeps the classes in order": [
 "Garde les classes en ordre",
 "يحافظ على نظام الأقسام"
+],
+"Kept": [
+"Gardée",
+"يُحتفَظ به"
+],
+"Kept apart by you": [
+"Gardées séparées par vous",
+"أبقيتَهما منفصلين"
 ],
 "Kept as information only: no program follows it.": [
 "Gardé à titre d'information seulement : aucune formation ne la suit.",
@@ -11491,6 +11551,10 @@
 "Recherche en cours",
 "جارٍ البحث"
 ],
+"Looking for programs like it…": [
+"Recherche de formations semblables…",
+"جارٍ البحث عن برامج مشابهة…"
+],
 "Looks right, some things cannot be checked": [
 "Semble juste, certains points ne peuvent pas être vérifiés",
 "يبدو صحيحا، بعض الأمور لا يمكن التحقق منها"
@@ -11859,13 +11923,45 @@
 "Menus et fenêtres toujours visibles en entier",
 "القوائم والنوافذ تظهر دائما كاملة"
 ],
+"Merge": [
+"Fusionner",
+"دمج"
+],
+"Merge into it": [
+"Fusionner avec elle",
+"ادمج فيه"
+],
+"Merge it into that program, or add it anyway if it is a different training.": [
+"Fusionnez-la avec cette formation, ou ajoutez-la quand même s'il s'agit d'une autre formation.",
+"ادمجه في ذلك البرنامج، أو أضفه رغم ذلك إن كان تكوينًا مختلفًا."
+],
 "Merge “": [
 "Fusionner «",
 "دمج «"
 ],
+"Merged into it, then deleted": [
+"Fusionnée avec elle, puis supprimée",
+"يُدمج فيه ثم يُحذف"
+],
+"Merged: this program already had every detail you typed, so nothing was changed.": [
+"Fusionné : cette formation avait déjà tous les détails saisis, rien n'a donc été modifié.",
+"تمّ الدمج: كان لهذا البرنامج كل التفاصيل التي كتبتَها، لذلك لم يتغيّر شيء."
+],
+"Merged: what you typed filled the details this program was missing.": [
+"Fusionné : ce que vous avez saisi a complété les détails qui manquaient à cette formation.",
+"تمّ الدمج: ما كتبتَه أكمل التفاصيل التي كانت تنقص هذا البرنامج."
+],
+"Merging into it": [
+"En fusionnant avec elle",
+"عند الدمج فيه"
+],
 "Merging keeps one program and moves the other's candidates, classes and weekly plan to it. The merged program is then deleted, and this cannot be undone.": [
 "Fusionner garde une formation et y déplace les candidats, classes et plan hebdomadaire de l'autre. La formation fusionnée est ensuite supprimée, et c'est irréversible.",
 "الدمج يُبقي برنامجا واحدا وينقل إليه مترشحي الآخر وأقسامه وخطته الأسبوعية. ثم يُحذف البرنامج المدموج، ولا يمكن التراجع عن ذلك."
+],
+"Merging…": [
+"Fusion en cours…",
+"جارٍ الدمج…"
 ],
 "Mes candidats": [
 "Mes candidats",
@@ -12782,6 +12878,10 @@
 "No date found on it.": [
 "Aucune date trouvée dessus.",
 "لم يُعثر على أي تاريخ فيه."
+],
+"No description": [
+"Pas de description",
+"لا يوجد وصف"
 ],
 "No description can be taken from this file.": [
 "Aucune description ne peut être tirée de ce fichier.",
@@ -14015,6 +14115,10 @@
 "Rien à vérifier.",
 "لا شيء للمراجعة."
 ],
+"Nothing to copy it from yet: write it here, or later on its page": [
+"Rien d'où le reprendre pour l'instant : écrivez-le ici, ou plus tard sur sa page",
+"لا شيء يُنقل منه بعد: اكتبه هنا، أو لاحقًا في صفحته"
+],
 "Nothing to do": [
 "Rien à faire",
 "لا شيء للقيام به"
@@ -14862,6 +14966,10 @@
 "Only the name is needed. Leave the rest empty and the assistant proposes it; a picture is looked up on the web.": [
 "Seul le nom est nécessaire. Laissez le reste vide et l'assistant le propose ; une image est cherchée sur le web.",
 "الاسم وحده ضروري. اترك البقية فارغة ويقترحها المساعد؛ ويُبحث عن صورة على الويب."
+],
+"Only the name is needed: below, you see how the rest is completed. A picture is looked up on the web.": [
+"Seul le nom est nécessaire : en dessous, vous voyez comment le reste est complété. Une image est cherchée sur le web.",
+"الاسم وحده يكفي: في الأسفل ترى كيف يُكمَل الباقي. وتُبحث صورة على الويب."
 ],
 "Only the page's picture is used: posts and reviews need the page's access key.": [
 "Seule l'image de la page est utilisée : les publications et les avis demandent la clé d'accès de la page.",
@@ -19531,6 +19639,10 @@
 "Mis de côté",
 "مؤجل"
 ],
+"Set at once": [
+"Fixé tout de suite",
+"يُحدَّد فورًا"
+],
 "Set it up": [
 "Le mettre en place",
 "إعداده"
@@ -20286,6 +20398,10 @@
 "Stayed on the page the whole time.": [
 "Est resté sur la page tout le temps.",
 "بقي في الصفحة طوال الوقت."
+],
+"Stays empty": [
+"Reste vide",
+"يبقى فارغًا"
 ],
 "Step 1: Upload Catalog PDF": [
 "Étape 1 : importer le PDF du catalogue",
@@ -21374,6 +21490,10 @@
 "The assistant is not answering right now": [
 "L'assistant ne répond pas en ce moment",
 "المساعد لا يجيب الآن"
+],
+"The assistant is not answering right now: the description and the plan are written once it runs.": [
+"L'assistant ne répond pas en ce moment : la description et le plan seront écrits dès qu'il fonctionnera.",
+"المساعد لا يجيب الآن: يُكتب الوصف والخطة حين يعمل."
 ],
 "The assistant is not answering, so the system cannot write questions right now. You can still add your own below.": [
 "L'assistant ne répond pas, donc le système ne peut pas écrire de questions maintenant. Vous pouvez quand même ajouter les vôtres ci-dessous.",
@@ -22979,6 +23099,14 @@
 "La formation à confirmer",
 "البرنامج المطلوب تأكيده"
 ],
+"The program to merge into no longer exists. Nothing was changed.": [
+"La formation avec laquelle fusionner n'existe plus. Rien n'a été modifié.",
+"البرنامج المراد الدمج فيه لم يعد موجودًا. لم يتغيّر شيء."
+],
+"The program was added. It will not be proposed for merging with the programs it looks like.": [
+"La formation a été ajoutée. Sa fusion avec les formations qui lui ressemblent ne sera pas proposée.",
+"أُضيف البرنامج. لن يُقترح دمجه مع البرامج التي يشبهها."
+],
 "The program's agent": [
 "L'agent du programme",
 "وكيل البرنامج"
@@ -23407,6 +23535,10 @@
 "La date de début est connue tout de suite, donc le candidat la reçoit dans l'email de paiement.",
 "تاريخ البداية معروف فورا، لذا يستلمه المترشح في بريد الدفع."
 ],
+"The starting price: no program has a price yet": [
+"Le prix de départ : aucune formation n'a encore de prix",
+"السعر الابتدائي: لا يوجد بعد برنامج بسعر"
+],
 "The subject of each week.": [
 "Le sujet de chaque semaine.",
 "موضوع كل أسبوع."
@@ -23606,6 +23738,14 @@
 "The two kinds of questions candidates get, side by side.": [
 "Les deux sortes de questions que reçoivent les candidats, côte à côte.",
 "نوعا الأسئلة التي يتلقاها المترشحون، جنبا إلى جنب."
+],
+"The two names mean nearly the same.": [
+"Les deux noms veulent dire presque la même chose.",
+"للاسمين المعنى نفسه تقريبًا."
+],
+"The two names share most of their words.": [
+"Les deux noms ont la plupart de leurs mots en commun.",
+"يشترك الاسمان في معظم كلماتهما."
 ],
 "The two passwords are not the same.": [
 "Les deux mots de passe ne sont pas identiques.",
@@ -23950,6 +24090,10 @@
 "Their description, hours or weekly plan were missing. The system prepared them; nothing is saved until you accept": [
 "Leur description, leurs heures ou leur plan hebdomadaire manquaient. Le système les a préparés ; rien n'est enregistré avant que vous acceptiez",
 "كان ينقصها الوصف أو الساعات أو الخطة الأسبوعية. حضّرها النظام؛ لا يُحفظ شيء قبل أن تقبل"
+],
+"Their descriptions say nearly the same.": [
+"Leurs descriptions disent presque la même chose.",
+"يقول الوصفان الشيء نفسه تقريبًا."
 ],
 "Their details": [
 "Ses coordonnées",
@@ -24647,6 +24791,10 @@
 "Ce lien ne fonctionne plus",
 "هذا الرابط لم يعد يعمل"
 ],
+"This looks like a program you already have": [
+"Cela ressemble à une formation que vous avez déjà",
+"يبدو هذا كبرنامج موجود لديك"
+],
 "This message is not set aside: it was answered or waits for you.": [
 "Ce message n'est pas mis de côté : il a reçu une réponse ou il vous attend.",
 "هذه الرسالة ليست جانبا: تم الرد عليها أو أنها تنتظرك."
@@ -24758,6 +24906,10 @@
 "This program looks close to": [
 "Cette formation ressemble à",
 "هذا البرنامج يشبه"
+],
+"This program looks like one you already have. Open “Add a program” again: it shows which one and why, and lets you merge or add it anyway.": [
+"Cette formation ressemble à une formation que vous avez déjà. Rouvrez « Ajouter une formation » : elle montre laquelle et pourquoi, et vous laisse fusionner ou l'ajouter quand même.",
+"هذا البرنامج يشبه برنامجًا موجودًا لديك. افتح «إضافة برنامج» من جديد: يُظهر لك أيّ برنامج ولماذا، ويتيح لك الدمج أو الإضافة رغم ذلك."
 ],
 "This program's field is not one the offers are sorted by yet, so nothing can be compared.": [
 "Le domaine de cette formation n'est pas encore l'un de ceux qui classent les offres, donc rien ne peut être comparé.",
@@ -25847,6 +25999,10 @@
 "En attente de réponses",
 "في انتظار الإجابات"
 ],
+"Waiting for approval": [
+"En attente d'approbation",
+"في انتظار الموافقة"
+],
 "Waiting for the admin": [
 "En attente de l'administration",
 "في انتظار الإدارة"
@@ -26606,6 +26762,14 @@
 "What makes a page slow, Core Web Vitals, images, caching. Practice: measure a page, improve it, measure again.": [
 "Ce qui rend une page lente, Core Web Vitals, images, cache. Pratique : mesurer une page, l'améliorer, mesurer à nouveau.",
 "ما يجعل الصفحة بطيئة، Core Web Vitals، الصور، التخزين المؤقت. تطبيق: قياس صفحة، تحسينها، ثم قياسها مجددا."
+],
+"What makes the new one different?": [
+"Qu'est-ce qui rend la nouvelle différente ?",
+"ما الذي يميّز البرنامج الجديد؟"
+],
+"What most of your complete programs have": [
+"Ce qu'ont la plupart de vos formations complètes",
+"ما لدى معظم برامجك المكتملة"
 ],
 "What needs me": [
 "Ce qui a besoin de moi",
@@ -28055,6 +28219,10 @@
 "Les mots sont comptés",
 "تُحسب الكلمات"
 ],
+"Words in both names": [
+"Mots dans les deux noms",
+"كلمات في الاسمين"
+],
 "Words of the PDF": [
 "Mots du PDF",
 "كلمات ملف PDF"
@@ -28495,6 +28663,14 @@
 "Écrites par l'assistant pour cette formation, et gardées seulement quand une deuxième lecture a trouvé chaque bonne réponse.",
 "كتبها المساعد لهذا البرنامج، ولم يُحتفظ إلا بالأسئلة التي وجدت قراءة ثانية جوابها الصحيح."
 ],
+"Written by the assistant from the name": [
+"Écrit par l'assistant d'après le nom",
+"يكتبه المساعد انطلاقًا من الاسم"
+],
+"Written by the assistant, in the shape of": [
+"Écrit par l'assistant, sur le modèle de",
+"يكتبه المساعد على شكل"
+],
 "Written by you": [
 "Écrit par vous",
 "كتبته أنت"
@@ -28747,6 +28923,10 @@
 "Vous confirmez",
 "أنت تؤكّد"
 ],
+"You confirm it": [
+"Vous le confirmez",
+"تؤكّده أنت"
+],
 "You decide": [
 "Vous décidez",
 "أنت تقرّر"
@@ -28770,6 +28950,10 @@
 "You said": [
 "Vous avez dit",
 "قلتم"
+],
+"You said they are different trainings.": [
+"Vous avez dit que ce sont des formations différentes.",
+"قلتَ إنهما تكوينان مختلفان."
 ],
 "You said this message needs an answer.": [
 "Vous avez dit que ce message demande une réponse.",
@@ -28822,6 +29006,10 @@
 "You teach it": [
 "Vous l'enseignez",
 "أنت تدرّسه"
+],
+"You typed only the name: merging just opens it.": [
+"Vous n'avez saisi que le nom : fusionner ouvre simplement la formation.",
+"لم تكتب إلا الاسم: الدمج يفتحه فقط."
 ],
 "You were signed out by the admin. Sign in again to go on.": [
 "Vous avez été déconnecté(e) par l'admin. Reconnectez-vous pour continuer.",
@@ -29299,6 +29487,10 @@
 "Votre centre de formation, en un seul endroit.",
 "مركز التكوين الخاص بك، في مكان واحد."
 ],
+"Your usual price: the one most of your programs have": [
+"Votre prix habituel : celui de la plupart de vos formations",
+"سعرك المعتاد: سعر معظم برامجك"
+],
 "Your website 9antra.tn": [
 "Votre site 9antra.tn",
 "موقعك 9antra.tn"
@@ -29610,6 +29802,10 @@
 "against the 4 weeks before": [
 "contre les 4 semaines précédentes",
 "مقارنة بالأسابيع 4 السابقة"
+],
+"alike": [
+"de ressemblance",
+"تشابه"
 ],
 "alone in the last": [
 "messages seule ces",
@@ -31627,6 +31823,10 @@
 "c'est ce qui permet à toute personne ayant le lien de répondre au formulaire",
 "هذا ما يسمح لكل من لديه الرابط بالإجابة عن الاستمارة"
 ],
+"it keeps its own": [
+"elle garde le sien",
+"يحتفظ بما لديه"
+],
 "it shows its address, a username and a password. Write them above.": [
 "elle affiche son adresse, un nom d'utilisateur et un mot de passe. Écrivez-les ci-dessus.",
 "يعرض عنوانه واسم مستخدم وكلمة مرور. اكتبها أعلاه."
@@ -31754,6 +31954,10 @@
 "level check(s) were sent and not answered yet.": [
 "test(s) de niveau envoyé(s) sans réponse pour l'instant.",
 "اختبار(ات) مستوى أُرسلت ولم يُجب عنها بعد."
+],
+"levels": [
+"niveaux",
+"مستويات"
 ],
 "like every professor": [
 "comme tous les formateurs",
@@ -34714,6 +34918,10 @@
 "your test SMS, back in.": [
 "votre SMS de test, revenu.",
 "رسالتك القصيرة التجريبية، عادت."
+],
+"yours fills it": [
+"le vôtre le remplit",
+"ما كتبتَه يملؤه"
 ],
 "{0} asks to take {1} ({2}): approve or refuse it.": [
 "{0} demande à prendre {1} ({2}) : approuvez ou refusez.",

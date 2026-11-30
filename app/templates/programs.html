@@ -85,6 +85,65 @@
   .fu-side.keep .fu-side-label { color:var(--mint); }
   .fu-side-name { font-weight:800; font-size:.86rem; color:var(--ink-text); overflow-wrap:anywhere; }
   .fu-side-desc { font-size:.74rem; color:#6b6680; margin-top:2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .fu-why, .ap-why { font-size:.74rem; color:#5f5a73; margin-top:8px; line-height:1.45; }
+  .fu-why i, .ap-why i { color:var(--accent-gold-dark); margin-right:4px; }
+  .fu-why span + span::before, .ap-why span + span::before { content:" · "; color:#b3adc6; }
+  .fu-shared { font-size:.72rem; color:#6b6680; margin-top:5px; display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; }
+  .fu-words { display:inline-flex; flex-wrap:wrap; gap:4px; vertical-align:middle; }
+  .fu-words b { font-weight:700; font-size:.66rem; background:var(--berry-subtle); color:var(--primary-berry); border-radius:999px; padding:1px 8px; }
+  .fu-kept { margin-top:14px; border-top:1px dashed #e4ddf0; padding-top:10px; }
+  .fu-kept > summary { cursor:pointer; font-size:.78rem; font-weight:800; color:#6b6680; }
+  .fu-kept-note { font-size:.74rem; color:#5f5a73; margin-top:8px; }
+  .fu-kept-note q { font-style:italic; }
+
+  /* A new program that looks like one already there */
+  .ap-alike { border:1px solid #f1d9a6; background:var(--gold-subtle); border-radius:16px; padding:13px 14px; margin-bottom:16px;
+              animation:ap-in .28s ease both; }
+  @keyframes ap-in { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:none; } }
+  @media (prefers-reduced-motion: reduce) { .ap-alike { animation:none; } }
+  .ap-alike-head { display:flex; align-items:center; gap:8px; color:#7c4a03; font-size:.86rem; }
+  .ap-alike-sub { font-size:.78rem; color:#7c4a03; margin:4px 0 0; }
+  .ap-match { background:#fff; border-radius:13px; padding:10px 12px; margin-top:10px; display:grid; grid-template-columns:1fr auto; gap:6px 12px; align-items:start; }
+  .ap-match-name { font-weight:800; font-size:.86rem; color:var(--ink-text); overflow-wrap:anywhere; }
+  .ap-match-facts { font-size:.72rem; color:#6b6680; margin-top:2px; }
+  .ap-match-desc { font-size:.74rem; color:#6b6680; margin-top:3px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .ap-match-acts { display:flex; flex-direction:column; gap:6px; align-items:stretch; }
+  .ap-apart { margin-top:12px; }
+  .ap-apart label { font-size:.78rem; font-weight:700; color:#7c4a03; margin-bottom:4px; }
+  .ap-optional { font-weight:400; }
+  .ap-alike.is-same .ap-apart { display:none; }
+  .ap-merge { font-size:.72rem; color:#5f5a73; margin-top:7px; display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; }
+  .ap-merge-head { font-weight:800; color:#7c4a03; }
+  .ap-merge-row { white-space:normal; }
+  .ap-merge-row i { color:#b3adc6; }
+  .ap-merge-row.fills > span:nth-of-type(2) { color:var(--mint); font-weight:700; }
+
+  /* How the empty details of a new program are completed */
+  .ap-fill { margin-top:16px; border:1px solid var(--border-color); border-radius:16px; padding:11px 14px; background:#fcfbfe; }
+  .ap-fill > summary { cursor:pointer; display:flex; align-items:center; gap:8px; font-size:.84rem; color:var(--ink-text); list-style:none; }
+  .ap-fill > summary::-webkit-details-marker { display:none; }
+  .ap-fill > summary::after { content:"\F282"; font-family:"bootstrap-icons"; margin-left:auto; color:#9b95b0; transition:transform .2s ease; }
+  .ap-fill[open] > summary::after { transform:rotate(180deg); }
+  .ap-fill > summary i { color:var(--primary-berry); }
+  .ap-fill-sub { font-size:.74rem; color:#6b6680; margin:6px 0 4px; }
+  .ap-fill-row { display:grid; grid-template-columns:minmax(0, 11.5rem) minmax(0, 8.5rem) minmax(0, 1fr) auto; gap:4px 12px; align-items:center;
+                 padding:7px 0; border-top:1px dashed #ece6f5; font-size:.76rem; }
+  .ap-fill-row:first-child { border-top:0; }
+  .ap-fill-label { font-weight:700; color:var(--ink-text); }
+  .ap-fill-value { font-weight:800; color:var(--primary-berry); overflow-wrap:anywhere; }
+  .ap-fill-value.none { color:#b3adc6; font-weight:400; }
+  .ap-fill-how { color:#6b6680; }
+  .ap-fill-row .ui-chip { justify-self:end; white-space:nowrap; }
+  .ap-fill-row.is-new { animation:ap-new 1.1s ease; }
+  @keyframes ap-new { 0% { background:var(--gold-subtle); } 100% { background:transparent; } }
+  .ap-fill-note { font-size:.74rem; color:#7c4a03; background:var(--gold-subtle); border-radius:10px; padding:7px 10px; margin:8px 0 0; }
+  @media (prefers-reduced-motion: reduce) { .ap-fill-row.is-new { animation:none; } .ap-fill > summary::after { transition:none; } }
+  @media (max-width: 575px) {
+    .ap-fill-row { grid-template-columns:1fr auto; }
+    .ap-fill-how { grid-column:1 / -1; }
+    .ap-fill-row .ui-chip { grid-row:1; grid-column:2; }
+  }
+  @media (max-width: 575px) { .ap-match { grid-template-columns:1fr; } .ap-match-acts { flex-direction:row; flex-wrap:wrap; } }
   @media (max-width: 575px) { .pg-grid { grid-template-columns:1fr; } .fu-sides { grid-template-columns:1fr; } }
 </style>
 {% endblock %}
@@ -394,20 +453,34 @@
 <!-- ============ Add a program ============ -->
 <div class="modal fade ui-modal" id="addProgramModal" tabindex="-1" aria-labelledby="addProgramTitle" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-centered">
-    <form class="modal-content" method="post" action="/programs/create">
+    <form class="modal-content" method="post" action="/programs/create" id="addProgramForm">
+      <input type="hidden" name="choice" value="">
+      <input type="hidden" name="into" value="">
       <div class="modal-header">
         <h5 class="modal-title" id="addProgramTitle">Add a program</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
+        {# Filled by the script when the new program looks like one already in the catalogue #}
+        <div class="ap-alike" id="addAlike" hidden>
+          <div class="ap-alike-head"><i class="bi bi-intersect"></i><strong>This looks like a program you already have</strong></div>
+          <p class="ap-alike-sub" id="addAlikeSub">Merge it into that program, or add it anyway if it is a different training.</p>
+          <p class="ap-alike-sub" id="addSameName" hidden>A program already has exactly this name. Merge into it, or change the name so it says how the new one differs.</p>
+          <div id="addAlikeList"></div>
+          <div class="ap-apart" id="addApart">
+            <label for="add-why">What makes the new one different? <span class="ap-optional">(optional)</span></label>
+            <input class="form-control" id="add-why" name="why" maxlength="300" placeholder="For example: for children">
+            <div class="ui-hint">Adding it anyway keeps them apart: they are never proposed for merging again.</div>
+          </div>
+        </div>
         <div class="row g-3">
           <div class="col-12 ui-field">
             <label for="add-name">Name</label>
             <input class="form-control" id="add-name" name="name" required placeholder="For example: Data Analysis with Python">
-            <div class="ui-hint">Only the name is needed. Leave the rest empty and the assistant proposes it; a picture is looked up on the web.</div>
+            <div class="ui-hint">Only the name is needed: below, you see how the rest is completed. A picture is looked up on the web.</div>
           </div>
           <div class="col-12 ui-field"><label for="add-description">Description</label><textarea class="form-control" id="add-description" name="description" rows="2"></textarea></div>
-          <div class="col-6 col-md-3 ui-field"><label for="add-online">Online price, a month (DT)</label><input class="form-control" id="add-online" name="price_online" type="number" min="0" step="1" value="0"><div class="ui-hint">0 = your usual price</div></div>
+          <div class="col-6 col-md-3 ui-field"><label for="add-online">Online price, a month (DT)</label><input class="form-control" id="add-online" name="price_online" type="number" min="0" step="1" value="0"></div>
           <div class="col-6 col-md-3 ui-field"><label for="add-onsite">On-site price, a month (DT)</label><input class="form-control" id="add-onsite" name="price_onsite" type="number" min="0" step="1" value="0"></div>
           <div class="col-6 col-md-3 ui-field"><label for="add-days">Duration (days)</label><input class="form-control" id="add-days" name="total_duration_days" type="number" min="0" value="0"></div>
           <div class="col-6 col-md-3 ui-field"><label for="add-hours">Hours per week</label><input class="form-control" id="add-hours" name="hours_per_week" type="number" min="0" value="0"></div>
@@ -415,10 +488,17 @@
           <div class="col-6 col-md-3 ui-field"><label for="add-supervision">Supervision hours</label><input class="form-control" id="add-supervision" name="supervision_hours" type="number" min="0" value="0"></div>
           <div class="col-md-6 ui-field"><label for="add-session">Session time</label><input class="form-control" id="add-session" name="class_session_time" placeholder="Saturday from 9:00 until 13:00"></div>
         </div>
+        {# Filled by the script while the admin types: each detail left empty, the value it gets and where it comes from #}
+        <details class="ap-fill" id="addFill" open>
+          <summary><i class="bi bi-magic"></i><strong>How the empty details are completed</strong></summary>
+          <p class="ap-fill-sub">A detail you leave empty gets what is shown here. The prices are set at once; the rest is proposed to you, and you confirm it.</p>
+          <div class="ap-fill-rows" id="addFillRows" aria-live="polite"></div>
+          <p class="ap-fill-note" id="addFillModel"{% if model_ready %} hidden{% endif %}><i class="bi bi-pause-circle me-1"></i>The assistant is not answering right now: the description and the plan are written once it runs.</p>
+        </details>
       </div>
       <div class="modal-footer">
         <button type="button" class="ui-btn ghost" data-bs-dismiss="modal">Cancel</button>
-        <button type="submit" class="ui-btn primary"><i class="bi bi-plus-lg"></i>Add the program</button>
+        <button type="submit" class="ui-btn primary" id="addSubmit"><i class="bi bi-plus-lg"></i>Add the program</button>
       </div>
     </form>
   </div>
@@ -604,13 +684,22 @@
   let fusionOnly = null;
   let fusionChanged = false;
 
+  // Why two programs look alike: the sentences, then the words both names use.
+  const whyHtml = (why, shared, css) => (why && why.length) ? `
+      <div class="${css}"><i class="bi bi-lightbulb"></i>${why.map(sentence => `<span>${escapeHtml(sentence)}</span>`).join("")}</div>${
+        shared && shared.length ? `<div class="fu-shared"><span>Words in both names</span><span class="fu-words" data-no-i18n>${
+          shared.map(word => `<b>${escapeHtml(word)}</b>`).join("")}</span></div>` : ""}` : "";
+
   function pairHtml(data) {
     const side = (program, kept) => `
       <div class="fu-side ${kept ? "keep" : ""}">
         <div class="fu-side-label">${kept ? "Kept" : "Merged into it, then deleted"}</div>
-        <div class="fu-side-name">${escapeHtml(program.name)}</div>
+        <div class="fu-side-name" data-no-i18n>${escapeHtml(program.name)}</div>
         <div class="fu-side-desc">${escapeHtml(program.description || "No description")}</div>
       </div>`;
+    const keptNote = data.kept ? `
+        <div class="fu-kept-note"><i class="bi bi-signpost-split me-1"></i><span>You said they are different trainings.</span>${
+          data.kept_why ? ` <q data-no-i18n>${escapeHtml(data.kept_why)}</q>` : ""}</div>` : "";
     return `
       <div class="fu-pair" data-source="${escapeHtml(data.source.id)}" data-target="${escapeHtml(data.target.id)}">
         <div class="fu-sides">
@@ -618,6 +707,7 @@
           <i class="bi bi-arrow-right" style="color:#a79fbd;"></i>
           ${side(data.target, true)}
         </div>
+        ${whyHtml(data.why, data.shared, "fu-why")}${keptNote}
         <div class="d-flex justify-content-between align-items-center mt-2 gap-2 flex-wrap">
           <span class="ui-chip info">${Math.round(data.similarity * 100)}% alike</span>
           <div class="d-flex gap-2">
@@ -634,6 +724,7 @@
     scanButton.innerHTML = '<span class="ui-spin"></span>Scanning…';
     fusionStatus.textContent = "Comparing every pair of programs…";
     let found = 0;
+    const kept = [];
     try {
       const response = await fetch("/programs/fuse-duplicates-stream?threshold=0.75");
       if (!response.ok) throw new Error(`The scan failed (${response.status}).`);
@@ -653,6 +744,8 @@
           try { data = JSON.parse(payload); } catch (error) { continue; }
           if (data.error) throw new Error(data.error);
           if (fusionOnly && data.source.id !== fusionOnly && data.target.id !== fusionOnly) continue;
+          // The pairs the admin kept apart wait at the end, folded: still possible to merge.
+          if (data.kept) { kept.push(data); continue; }
           fusionResults.insertAdjacentHTML("beforeend", pairHtml(data));
           found += 1;
           fusionStatus.textContent = `${found} possible duplicate pair${found !== 1 ? "s" : ""} so far…`;
@@ -662,6 +755,8 @@
         ? `${found} possible duplicate pair${found !== 1 ? "s" : ""}. Check each one before merging.`
         : "";
       if (!found) fusionResults.innerHTML = '<div class="ui-empty mt-2"><i class="bi bi-check2-circle"></i><strong>No duplicate found</strong>Every program looks distinct.</div>';
+      if (kept.length) fusionResults.insertAdjacentHTML("beforeend", `
+        <details class="fu-kept"><summary><span>Kept apart by you</span> (${kept.length})</summary>${kept.map(pairHtml).join("")}</details>`);
     } catch (error) {
       fusionStatus.textContent = "";
       fusionResults.innerHTML = `<div class="rv-note warn mt-2">${escapeHtml(error.message || "The scan failed.")}</div>`;
@@ -724,6 +819,155 @@
     const opener = event.target.closest("[data-duplicates-of]");
     if (opener) window.setTimeout(() => window.Fusion.open(opener.dataset.duplicatesOf, opener.dataset.name), opener.dataset.bsDismiss ? 350 : 0);
   });
+
+  // ---------- Adding a program that looks like one already there ----------
+  // Before saving, the window asks which programs look like the new one. Nothing alike: it is added at once.
+  // Something alike: the window says which and why; the admin merges, or adds it anyway (not with exactly the same name).
+  const addForm = document.getElementById("addProgramForm");
+  const addAlike = document.getElementById("addAlike");
+  const addSubmit = document.getElementById("addSubmit");
+  const addLabel = { normal: '<i class="bi bi-plus-lg"></i>Add the program', anyway: '<i class="bi bi-plus-lg"></i>Add it anyway' };
+  const addName = document.getElementById("add-name");
+  const addText = document.getElementById("add-description");
+  const addChoice = addForm.elements.namedItem("choice");
+  const addInto = addForm.elements.namedItem("into");
+  const addFields = ["name", "description", "total_duration_days", "price_online", "price_onsite", "hours_per_week", "training_hours",
+                     "supervision_hours", "class_session_time"];
+  const addBody = () => {
+    const body = new FormData();
+    addFields.forEach(field => body.append(field, addForm.elements.namedItem(field).value));
+    return body;
+  };
+  let addChecked = null;
+  const addKey = () => addFields.map(field => addForm.elements.namedItem(field).value.trim()).join("\u0000");
+
+  function resetAlike() {
+    addAlike.hidden = true;
+    addAlike.classList.remove("is-same");
+    addChoice.value = "";
+    addInto.value = "";
+    addChecked = null;
+    addSubmit.disabled = false;
+    addSubmit.innerHTML = addLabel.normal;
+  }
+
+  // What "Merge into it" does with each detail typed: it fills what the program has nothing for, it keeps the rest.
+  function mergeHtml(rows) {
+    if (!rows || !rows.length) return '<div class="ap-merge"><span>You typed only the name: merging just opens it.</span></div>';
+    return `<div class="ap-merge"><span class="ap-merge-head">Merging into it:</span>${rows.map(row => `
+      <span class="ap-merge-row ${row.state}"><span>${escapeHtml(row.label)}</span> <i class="bi bi-arrow-right-short"></i> <span>${
+        row.state === "fills" ? "yours fills it" : "it keeps its own"}</span> <b${row.key === "description" ? " data-no-i18n" : ""}>${escapeHtml(row.value)}</b></span>`).join("")}</div>`;
+  }
+
+  function matchHtml(item) {
+    const facts = [
+      item.days ? `<span>${item.days} days</span>` : "",
+      item.online ? `<span><span>Online</span><span data-no-i18n> ${Math.round(item.online)} DT</span></span>` : "",
+      item.onsite ? `<span><span>On site</span><span data-no-i18n> ${Math.round(item.onsite)} DT</span></span>` : "",
+      item.approved ? "" : "<span>Waiting for approval</span>",
+    ].filter(Boolean).join(" · ");
+    return `
+      <div class="ap-match">
+        <div>
+          <div class="ap-match-name"><span data-no-i18n>${escapeHtml(item.name)}</span> <span class="ui-chip info ms-1">${item.score}% alike</span></div>
+          ${facts ? `<div class="ap-match-facts">${facts}</div>` : ""}
+          ${item.description ? `<div class="ap-match-desc" data-no-i18n>${escapeHtml(item.description)}</div>` : ""}
+          ${whyHtml(item.why, item.shared, "ap-why")}
+          ${mergeHtml(item.merge)}
+        </div>
+        <div class="ap-match-acts">
+          <button type="button" class="ui-btn sm primary" data-merge-into="${escapeHtml(item.id)}"><i class="bi bi-intersect"></i>Merge into it</button>
+          <a class="ui-btn sm ghost" href="/programs/${encodeURIComponent(item.id)}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i>Open it</a>
+        </div>
+      </div>`;
+  }
+
+  addForm.addEventListener("submit", async event => {
+    // Already looked at with these words, and the admin chose to add it anyway.
+    if (addChecked === addKey() && addChoice.value === "add") return;
+    event.preventDefault();
+    if (!addName.value.trim()) { addName.focus(); return; }
+    addSubmit.disabled = true;
+    addSubmit.innerHTML = '<span class="ui-spin"></span>Looking for programs like it…';
+    let data = null;
+    try {
+      const response = await fetch("/programs/similar", { method: "POST", body: addBody(), credentials: "same-origin" });
+      if (response.ok) data = await response.json();
+    } catch (error) { data = null; }
+    if (!data || !data.alike || !data.alike.length) {
+      // Nothing alike (or the check could not answer: the server looks again before saving).
+      addChoice.value = data ? "new" : "";
+      addForm.submit();
+      return;
+    }
+    addChecked = addKey();
+    document.getElementById("addAlikeList").innerHTML = data.alike.map(matchHtml).join("");
+    document.getElementById("addAlikeSub").hidden = data.same_name;
+    document.getElementById("addSameName").hidden = !data.same_name;
+    addAlike.classList.toggle("is-same", data.same_name);
+    addAlike.hidden = false;
+    addChoice.value = data.same_name ? "" : "add";
+    addSubmit.disabled = data.same_name;
+    addSubmit.innerHTML = addLabel.anyway;
+    addAlike.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  });
+
+  addAlike.addEventListener("click", event => {
+    const merge = event.target.closest("[data-merge-into]");
+    if (!merge) return;
+    addChoice.value = "merge";
+    addInto.value = merge.dataset.mergeInto;
+    merge.disabled = true;
+    merge.innerHTML = '<span class="ui-spin"></span>Merging…';
+    addForm.submit();
+  });
+  // Another detail typed: what was found no longer applies; it is looked at again on Add.
+  addForm.addEventListener("input", event => {
+    if (event.target.name === "why") return;
+    if (addChecked !== null) resetAlike();
+    window.clearTimeout(fillTimer);
+    fillTimer = window.setTimeout(showFill, 350);
+  });
+  document.getElementById("addProgramModal").addEventListener("hidden.bs.modal", resetAlike);
+
+  // ---------- How the empty details are completed, while the admin types ----------
+  // The same sources the program gets them from once added: the usual price at once; the duration from the name, what most
+  // complete programs have, the description and the plan by the assistant, proposed for the admin to confirm.
+  const addFillRows = document.getElementById("addFillRows");
+  const fillWhen = { now: ["ok", "Set at once"], confirm: ["info", "You confirm it"], empty: ["", "Stays empty"] };
+  let fillTimer = null, fillAsked = 0;
+
+  function fillRowHtml(row) {
+    const [tone, when] = fillWhen[row.when] || fillWhen.confirm;
+    // A name (“Data Analysis”) is shown as written; a count (“12 of 15”) is said in the page's language.
+    const detail = row.detail ? ` <span${row.detail.startsWith("“") ? " data-no-i18n" : ""}>${escapeHtml(row.detail)}</span>` : "";
+    return `
+      <div class="ap-fill-row" data-key="${escapeHtml(row.key)}" data-value="${escapeHtml(row.value)}">
+        <span class="ap-fill-label">${escapeHtml(row.label)}</span>
+        <span class="ap-fill-value${row.value ? "" : " none"}">${row.value ? escapeHtml(row.value) : "—"}</span>
+        <span class="ap-fill-how"><span>${escapeHtml(row.how)}</span>${detail}</span>
+        <span class="ui-chip ${tone}">${when}</span>
+      </div>`;
+  }
+
+  async function showFill() {
+    const asked = ++fillAsked;
+    try {
+      const response = await fetch("/programs/autofill", { method: "POST", body: addBody(), credentials: "same-origin" });
+      if (!response.ok) return;
+      const data = await response.json();
+      if (asked !== fillAsked) return;        // the admin typed again: a newer answer is on its way
+      const before = {};
+      addFillRows.querySelectorAll("[data-key]").forEach(row => { before[row.dataset.key] = row.dataset.value; });
+      addFillRows.innerHTML = data.rows.map(fillRowHtml).join("");
+      // A value that changed with what was just typed lights up once, so the admin sees what their words did.
+      addFillRows.querySelectorAll("[data-key]").forEach(row => {
+        if (row.dataset.key in before && before[row.dataset.key] !== row.dataset.value) row.classList.add("is-new");
+      });
+    } catch (error) { /* only a help: the program is completed the same way without it */ }
+  }
+  // Asked as soon as the window starts opening: the lines are there when it is.
+  document.getElementById("addProgramModal").addEventListener("show.bs.modal", showFill);
 
   // ---------- A proposal to review opens by itself ----------
   // Once the page is complete: the dialogs' own script is loaded after this one.

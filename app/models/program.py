@@ -125,6 +125,13 @@ class Program(Base):
         nullable=True,
     )
 
+    # Programs the admin said are different from this one, although they look
+    # alike: JSON [{"id", "name", "why", "at"}]. Never proposed for merging again.
+    kept_apart = Column(
+        Text,
+        nullable=True,
+    )
+
     created_at = Column(
         DateTime,
         default=lambda: datetime.now(timezone.utc),

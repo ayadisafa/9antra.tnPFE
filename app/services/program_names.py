@@ -9,8 +9,10 @@ shorter name inside the longer one, and only when exactly one program fits.
 """
 from __future__ import annotations
 
+import json
 import re
 import unicodedata
+from datetime import datetime
 
 from sqlalchemy.orm import Session
 
@@ -26,6 +28,51 @@ NO_PROGRAM = "no specific program"
 def words(name: str | None) -> list[str]:
     folded = unicodedata.normalize("NFKD", name or "").encode("ascii", "ignore").decode().lower()
     return [word for word in re.findall(r"[a-z0-9+#]+", folded) if word not in _NOISE]
+
+
+def folded(name: str | None) -> str:
+    """A name as it is compared for "exactly the same name": no accents, capitals, signs or extra spaces.
+    Letters of every script are kept (two Arabic names are not equal because they have no Latin letters)."""
+    plain = unicodedata.normalize("NFKD", name or "")
+    plain = "".join(char for char in plain if not unicodedata.combining(char)).casefold()
+    return " ".join(re.sub(r"[\W_]+", " ", plain).split())
+
+
+def kept_apart(program: Program | None) -> list[dict]:
+    """The programs the admin said are different from this one although they look alike: [{"id", "name", "why", "at"}]."""
+    try:
+        rows = json.loads(program.kept_apart or "[]") if program is not None else []
+    except (TypeError, ValueError):
+        rows = []
+    return [row for row in rows if isinstance(row, dict) and row.get("id")] if isinstance(rows, list) else []
+
+
+def are_kept_apart(first: Program | None, second: Program | None) -> bool:
+    if first is None or second is None:
+        return False
+    return any(row["id"] == second.id for row in kept_apart(first)) or any(row["id"] == first.id for row in kept_apart(second))
+
+
+def why_kept_apart(first: Program, second: Program) -> str:
+    """What the admin wrote when keeping them apart ("" when nothing was written)."""
+    for one, other in ((first, second), (second, first)):
+        for row in kept_apart(one):
+            if row["id"] == other.id and (row.get("why") or "").strip():
+                return row["why"].strip()
+    return ""
+
+
+def keep_apart(program: Program, others: list[Program], why: str = "") -> None:
+    """Remember on both sides that these programs are different: they are never proposed for merging again
+    (the duplicates scan, the empty-copy merge, the assistant's "looks close to")."""
+    why = " ".join((why or "").split())[:300]
+    at = datetime.utcnow().isoformat(timespec="seconds")
+    for one, other in [(program, item) for item in others] + [(item, program) for item in others]:
+        if one.id == other.id:
+            continue
+        rows = [row for row in kept_apart(one) if row["id"] != other.id]
+        rows.append({"id": other.id, "name": other.name, "why": why, "at": at})
+        one.kept_apart = json.dumps(rows, ensure_ascii=False)
 
 
 def same_program(name: str | None, programs: list[Program]) -> Program | None:
@@ -110,7 +157,7 @@ def merge_twins(db: Session) -> list[tuple[str, str]]:
         real = same_program(twin.name, others)
         # Only a shorter way of writing the real name, and only a program that registrations created:
         # an empty program the admin named on purpose ("Python Basics") is never touched.
-        if real is None or not set(words(twin.name)) <= set(words(real.name)):
+        if real is None or not set(words(twin.name)) <= set(words(real.name)) or are_kept_apart(twin, real):
             continue
         if db.query(Registration.id).filter(Registration.program_id == twin.id).first() is None:
             continue

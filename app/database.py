@@ -491,6 +491,8 @@ def ensure_sqlite_compatibility():
             "website_slug": "VARCHAR",
             "website_values": "TEXT",
             "website_synced_at": "DATETIME",
+            # Programs the admin kept apart from this one although they look alike.
+            "kept_apart": "TEXT",
         },
 
         # Weekly questions are quizzes of a class week, opened with a private link.
