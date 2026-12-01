@@ -1,0 +1,54 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 5.13 - What to add to a program: its recommendations
+' scenario: Once a day the public signals of each field the programs belong to are read (projects, articles, job posts). A program's page says what to add, from what was read and when, compared with the job market.
+' covers: auto:recommendations
+autonumber
+participant "Scheduler\n(market_tick, each hour)" as J
+control "recommender" as RC
+participant "GitHub, dev.to,\nHacker News" as W
+entity "MarketSignal" as E
+actor "Admin" as A
+boundary "Program page\n/programs/{id}" as P
+control "market" as MK
+
+J -> RC ++ : refresh_if_due(db, now): last_day() is not today
+RC -> RC : subjects_in_use(db); tags_of(skill)
+RC -> W : github_count(topic, since), devto_count(tag), hn_posts()
+RC -> E : today's signals per field
+return what was read
+A -> P ++ : opens a program
+P -> RC ++ : recommend(db, program)
+RC -> E : the signals of its field
+return items, day, compared_with, sources, how
+P -> MK : analysis(db, program, offers)
+P --> A -- : the recommendations card: what was read and when, what to add
+opt "Read again now"
+  A -> RC : refresh_recommendations(): every source again
+end
+@enduml

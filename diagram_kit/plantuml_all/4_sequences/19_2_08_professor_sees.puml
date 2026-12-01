@@ -1,0 +1,55 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 2.8 - What professors see about their candidates
+' scenario: The admin chooses which parts of a candidate's file professors see (for everyone, or one professor's own choice). A professor then sees only the candidates of their classes, and only those parts; "Kept by the admin" names what stays hidden.
+' covers: new:professor-sees
+autonumber
+actor "Admin" as A
+boundary "Professors ›\nWhat they see" as P
+control "professor_sees" as PS
+entity "Professor,\nSystemSettings" as E
+actor "Professor" as PR
+boundary "My candidates\n/teacher/candidates" as T
+
+A -> P ++ : "Learning and profile" for everyone
+P -> PS : what_every_professor_sees(): set_for_everyone(parts)
+PS -> E : the parts, in the settings
+A -> P : "Email and phone" too, for one professor
+P -> PS : what_one_professor_sees(): set_own(professor, parts)
+PS -> E : their own choice
+P --> A -- : board(): every professor and the label of what they see
+PR -> T ++ : My candidates
+T -> PS ++ : of(professor); my_candidates(professor_id, sees)
+PS -> PS : only the candidates of their classes (registrations_of)
+return each class: name, level, weekly results, presence, engagement as allowed
+PR -> T : one candidate
+T -> PS ++ : candidate_file(professor_id, candidate, sees)
+return the parts opened, "Kept by the admin": the hidden ones
+deactivate T
+note over A, T : "See the application as" lets the admin check it with the professor's eyes; with "Names only" the course page hides each result (on_class_pages)
+@enduml

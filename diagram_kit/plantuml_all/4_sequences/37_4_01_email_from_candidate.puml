@@ -1,0 +1,97 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 4.1 - An email from a candidate: answered alone or prepared for the admin
+' scenario: Every minute the mailbox is read. Each email of a candidate is kept in their discussion and read by the assistant: the special cases first (receipts, answers to questions, a change of way, a wish to register, how things work), then any question is read by the cloud model and answered only from this candidate's facts. Only a sure, whole answer goes alone; anything else waits in the Inbox with a draft and the reason.
+' covers: auto:answers, page:/inbox
+autonumber
+actor "Candidate" as C
+participant "Mailbox\n(IMAP / SMTP)" as MB
+control "mailbox_service" as MS
+control "email_assistant" as EA
+control "cloud_reply,\nknowledge_service" as CR
+entity "EmailThread,\nCandidateEmail" as E
+boundary "Inbox\n/inbox" as I
+actor "Admin" as A
+
+== The email arrives ==
+C -> MB : an email
+MS -> MB : poll(db) each minute: _poll_once()
+MS -> EA ++ : ingest_inbound(sender, subject, body, message_id, attachments)
+EA -> EA : the candidate by their address (a stranger: diagram 1.8; a professor: diagram 4.10)
+EA -> E : find_thread() or open_thread(); record_message(); email_files.store_inbound()
+EA ->> EA : queue_processing(message_id)
+deactivate EA
+== It is read ==
+EA -> EA ++ : process_inbound(message): _process_inbound()
+EA -> EA : analyse(subject, body, rules): language, intent, does it need a reply?
+opt no reply needed ("merci", an automatic email)
+  EA -> E : set aside, with why (reply_rules)
+end
+opt a picture or a PDF of a payment
+  EA -> EA : payment_proofs.from_message() (diagram 1.4)
+end
+opt answers "1-B, 2-A" to questions waiting
+  EA -> EA : weekly_questions.handle_reply() (diagram 3.2)
+end
+opt "oui" / "non" to the month coming
+  EA -> EA : monthly.answer() (diagram 1.5)
+end
+opt online instead of on site, or the other way
+  EA -> EA : mode_change.handle() (diagram 1.11)
+end
+opt a place in another program
+  EA -> EA : registration_requests.from_candidate() (diagram 1.7)
+end
+deactivate EA
+newpage
+== It is answered ==
+activate EA
+alt the assistant is off, a "never alone" subject, or sensitive (refund, complaint)
+  EA -> I : _ask_admin(thread, message, reason): no draft
+else
+  EA -> EA : how_answer(): how things work (diagram 4.3)
+  EA -> CR ++ : read(candidate, message, subject) (diagram 4.4), else find_answer(): taught, knowledge, their record
+  return answer, confidence, what blocks it
+  EA -> EA : course questions and files: diagrams 3.4, 3.5, 3.7
+  EA -> EA : missed_requests(): is every point answered? the tone: worried, frustrated
+  alt sure, whole, mode "auto", fewer than 6 automatic replies today
+    EA -> MB : compose_reply(); email_threads.deliver()
+    MB ->> C : the answer
+  else
+    EA -> I : _ask_admin(thread, message, reason, draft)
+  end
+end
+EA -> EA : orchestrator.note(): which agent, what came of it
+deactivate EA
+A -> I ++ : reads the draft, changes it, sends: reply(thread_id, body, learn)
+I ->> C : the admin's answer
+opt "learn"
+  I -> CR : save_entry(): the next same question is answered alone
+end
+deactivate I
+@enduml

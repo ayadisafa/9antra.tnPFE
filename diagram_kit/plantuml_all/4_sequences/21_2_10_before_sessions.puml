@@ -1,0 +1,65 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 2.10 - Before the sessions: countdown, reminder, meeting link
+' scenario: Before a class starts its candidates get the countdown (7, 3 and 1 days before by default). Before each session each candidate is reminded (24 hours before by default). For an online session, the professor is asked for the meeting link three days before the class starts, and within the hour before each session every online candidate gets their own link.
+' covers: auto:countdown, auto:session_reminder, auto:links
+autonumber
+participant "Scheduler" as J
+control "enrollment_service,\nclass_emails" as ES
+control "session_reminders" as SR
+control "meetings" as MT
+entity "SessionJoin" as SJ
+actor "Professor" as PR
+actor "Candidate" as C
+
+== Countdown (each minute) ==
+J -> ES ++ : dispatch_due_reminders(db, now)
+loop each CandidateReminder due (J-7, J-3, J-1)
+  ES ->> C : send_training_reminder(registration, days_before): date, hour, what to bring
+end
+deactivate ES
+== The day before (each minute) ==
+J -> SR ++ : send_due(db, now): due(): sessions whose reminder time came
+SR ->> C : the day, the hours, the place, what it is about
+deactivate SR
+== The meeting link (every 10 minutes) ==
+J -> MT ++ : ask_links_due(): three days before an online class starts
+MT ->> PR : "paste the private meeting link of your class"
+deactivate MT
+PR -> MT ++ : save_class_link(): set_class_link(class, address)
+return kept for every session to come
+J -> MT ++ : send_due(db, base_url, now): a session starts within the hour
+MT -> MT : follows_online(registration); room_of(session): the professor's link, else new_room()
+MT -> SJ : links_for(class, session): each candidate's own link
+MT ->> C : send_links(): their own link
+deactivate MT
+C -> MT ++ : opens their link: enter(join, now)
+MT -> MT : door(session, now): early, open or closed
+MT -> SJ : the arrival (on time or late)
+return the meeting, when the door is open
+@enduml

@@ -1,0 +1,60 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 1.2 - The one payment reminder
+' scenario: A candidate who registered and did not pay gets one reminder for everything they owe, after the delay set (24 hours by default). It never goes a second time by itself: after some days of silence the dashboard proposes it again and the admin reads it before it goes.
+' covers: auto:payment
+autonumber
+participant "Scheduler\n(check_payments,\neach hour)" as J
+control "payment_reminders" as PR
+entity "Registration" as R
+entity "CandidateReminder" as CR
+control "email_templates,\nchannels" as CH
+actor "Candidate" as C
+actor "Admin" as A
+
+J -> PR ++ : send_first(db)
+PR -> R : owing(candidate): unpaid registrations older than first_after()
+loop each candidate who owes and was never reminded
+  PR -> CR : _attempt(candidate, oldest debt)
+  alt an earlier reminder failed
+    PR -> CH : email_threads.resend(earlier)
+  else the first time
+    PR -> CH ++ : send(db, candidate): email_templates.send(db, "payment_reminder")
+    CH ->> C : one message for everything owed (programs, amounts, how to pay)
+    return delivered
+  end
+  PR -> CR : sent_at = now (never again by itself)
+end
+return how many went
+...some days without a payment...
+A -> A : the dashboard (advisor) proposes another reminder
+A -> PR ++ : /candidate/{id}/payment-reminder: draft(candidate), read and changed
+PR -> CH : send(db, candidate)
+CH ->> C : the admin's reminder
+return sent
+@enduml

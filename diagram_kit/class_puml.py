@@ -139,6 +139,30 @@ def main():
         with open(os.path.join(OUT, f"class_{number}_{slug}.puml"), "w", encoding="utf-8", newline="\n") as handle:
             handle.write("\n".join(lines))
         print(f"  class_{number}_{slug}.puml: {len(members)} classes, {len(set(links))} links")
+    # Page 6: the packages and how many links go from one to another (the drawn page 6, draw2.py).
+    home = {}
+    for index, (title, members) in enumerate(groups[:5]):
+        for name in members:
+            home.setdefault(name, index)
+    between = {}
+    for name, info in every.items():
+        for col, kind, fk in info["cols"]:
+            target = target_of(col, fk, by_table, every)
+            if target and name in home and target in home and home[name] != home[target]:
+                key = (home[name], home[target])
+                between[key] = between.get(key, 0) + 1
+    six = ["@startuml", "skinparam shadowing false", "skinparam packageStyle rectangle", "hide members", "hide circle",
+           'title Class diagram (6/7) - Interactions between packages', ""]
+    for index, (title, members) in enumerate(groups[:5]):
+        six.append(f'package "{title}" as P{index + 1} {{')
+        six += [f"  class {name}" for name in dict.fromkeys(members) if name in every]
+        six.append("}")
+    six.append("")
+    six += [f"P{a + 1} ..> P{b + 1} : {count} link{'s' if count > 1 else ''}" for (a, b), count in sorted(between.items())]
+    six += ["@enduml", ""]
+    with open(os.path.join(OUT, "class_6_interactions_between_packages.puml"), "w", encoding="utf-8", newline="\n") as handle:
+        handle.write("\n".join(six))
+    print(f"  class_6_interactions_between_packages.puml: {len(between)} package links")
     placed = {name for _t, members in groups for name in members}
     rest = sorted(name for name in every if name not in placed)
     if rest:

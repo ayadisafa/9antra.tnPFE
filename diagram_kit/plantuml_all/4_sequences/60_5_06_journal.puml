@@ -1,0 +1,55 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 5.6 - The journal: what is new in every field taught
+' scenario: Every six hours the news feeds of each field taught are read; each article is kept once with its field. The journal beside every page shows the latest with their pictures; what the articles suggest for each program feeds the dashboard and the Control room.
+' covers: page:/journal
+autonumber
+participant "Scheduler\n(journal_tick, 30 min)" as J
+control "journal" as JN
+participant "News feeds\n(RSS, Atom)" as F
+entity "NewsItem" as E
+actor "Admin\nor professor" as A
+boundary "Journal\n/journal" as P
+
+J -> JN ++ : read_if_due(db, now): last_read() older than 6 hours
+JN -> JN : read_all(db)
+loop each feed
+  JN -> F : fetch(url)
+  JN -> JN : parse(data): title, url, summary, published; terms_in(text, domain)
+  JN -> E : keep(db, domain, source, item): once, by its link
+end
+return new, feeds, failed
+A -> P ++ : opens the journal
+P -> JN : panel(db, user): the latest, field after field (a professor: their programs)
+P -> JN : suggestions(db, days, most): what the articles suggest for each program
+P --> A : articles with their photo
+opt a LinkedIn post or an article pasted
+  A -> P : add_pasted(db, text, domain, url): its field found from its words
+end
+deactivate P
+@enduml

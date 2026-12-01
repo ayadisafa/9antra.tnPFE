@@ -1,0 +1,174 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide methods
+hide empty members
+title Class diagram (7/7) - Package "Tables kept by the services"
+
+package "Tables kept by the services" {
+  class ClassTake {
+    - id : String
+    - professor_id : String
+    - class_group_id : String
+    - status : String
+    - decided_by : String
+    - decided_at : DateTime
+    - decision_note : Text
+    - created_at : DateTime
+  }
+  class TeachRequest {
+    - id : String
+    - professor_id : String
+    - program_id : String
+    - note : Text
+    - status : String
+    - decided_by : String
+    - decided_at : DateTime
+    - decision_note : Text
+    - created_at : DateTime
+  }
+  class SessionReplacement {
+    - id : String
+    - session_id : String
+    - class_group_id : String
+    - absent_professor_id : String
+    - status : String
+    - asked_professor_id : String
+    - token : String
+    - asked_at : DateTime
+    - answered_at : DateTime
+    - declined : Text
+    - created_at : DateTime
+  }
+  class ProfessorAnnouncement {
+    - id : String
+    - class_group_id : String
+    - professor_id : String
+    - created_at : DateTime
+    - sent_at : DateTime
+  }
+  class ClassDeparture {
+    - id : String
+    - class_group_id : String
+    - class_name : String
+    - registration_id : String
+    - candidate_id : String
+    - candidate_name : String
+    - kind : String
+    - cause : String
+    - detail : String
+    - to_class_id : String
+    - created_at : DateTime
+  }
+  class SessionCheck {
+    - id : String
+    - class_session_id : String
+    - class_group_id : String
+    - week_number : Integer
+    - ends_at : DateTime
+    - status : String
+    - sent_at : DateTime
+    - note : Text
+    - created_at : DateTime
+  }
+  class SessionReminderSent {
+    - id : String
+    - session_id : String
+    - registration_id : String
+    - sent_at : DateTime
+    - status : String
+  }
+  class CourseRequest {
+    - id : String
+    - candidate_id : String
+    - class_group_id : String
+    - week_number : Integer
+    - message_id : String
+    - thread_id : String
+    - status : String
+    - created_at : DateTime
+    - sent_at : DateTime
+  }
+  class ProgramSetup {
+    - program_id : String
+    - level_state : String
+    - level_questions : Text
+    - level_written_at : DateTime
+    - level_tries : Integer
+    - agent_state : String
+    - agent_notes : Text
+    - agent_sources : Text
+    - agent_learnt_at : DateTime
+    - agent_tries : Integer
+    - tried_at : DateTime
+    - told_at : DateTime
+    - created_at : DateTime
+  }
+  class PlannedResend {
+    - id : String
+    - kind : String
+    - target_kind : String
+    - target_id : String
+    - target_name : String
+    - due_at : DateTime
+    - status : String
+    - outcome : Text
+    - created_by : String
+    - created_at : DateTime
+    - done_at : DateTime
+  }
+  class PushSubscription {
+    - id : String
+    - user_id : String
+    - endpoint : String
+    - p256dh : String
+    - auth : String
+    - device : String
+    - level : String
+    - created_at : DateTime
+    - last_ok_at : DateTime
+    - failures : Integer
+  }
+  class SentMessage {
+    - id : Integer
+    - at : DateTime
+    - way : String
+    - to : String
+    - subject : String
+    - text : Text
+    - files : Text
+    - marker : String
+  }
+}
+class Candidate <<other package>>
+class ClassGroup <<other package>>
+class ClassSession <<other package>>
+class EmailThread <<other package>>
+class Professor <<other package>>
+class Program <<other package>>
+class Registration <<other package>>
+class User <<other package>>
+
+Candidate "1" -- "0..*" ClassDeparture : candidate_id
+Candidate "1" -- "0..*" CourseRequest : candidate_id
+ClassGroup "1" -- "0..*" ClassDeparture : class_group_id
+ClassGroup "1" -- "0..*" ClassTake : class_group_id
+ClassGroup "1" -- "0..*" CourseRequest : class_group_id
+ClassGroup "1" -- "0..*" ProfessorAnnouncement : class_group_id
+ClassGroup "1" -- "0..*" SessionCheck : class_group_id
+ClassGroup "1" -- "0..*" SessionReplacement : class_group_id
+ClassSession "1" -- "0..*" SessionCheck : class_session_id
+ClassSession "1" -- "0..*" SessionReminderSent : session_id
+ClassSession "1" -- "0..*" SessionReplacement : session_id
+EmailThread "1" -- "0..*" CourseRequest : thread_id
+Professor "1" -- "0..*" ClassTake : professor_id
+Professor "1" -- "0..*" ProfessorAnnouncement : professor_id
+Professor "1" -- "0..*" SessionReplacement : absent_professor_id
+Professor "1" -- "0..*" SessionReplacement : asked_professor_id
+Professor "1" -- "0..*" TeachRequest : professor_id
+Program "1" -- "0..*" ProgramSetup : program_id
+Program "1" -- "0..*" TeachRequest : program_id
+Registration "1" -- "0..*" ClassDeparture : registration_id
+Registration "1" -- "0..*" SessionReminderSent : registration_id
+User "1" -- "0..*" PushSubscription : user_id
+@enduml

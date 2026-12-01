@@ -1,0 +1,43 @@
+@startuml
+left to right direction
+skinparam shadowing false
+title Use cases - Package "Administration, website & market"
+' scenario: Who may sign in and do what, how the application behaves, the website, the news, social media, the data, and how the application is checked and tested. Sequence diagrams 5.1 to 5.13.
+actor "Admin" as A
+actor "Team member" as T
+rectangle "Administration, website & market" {
+  usecase "Sign in, see who is connected" as U1
+  usecase "Add team members, give them parts" as U2
+  usecase "Change the settings (live everywhere)" as U3
+  usecase "Correct the translations (FR, AR)" as U4
+  usecase "Follow what 9antra.tn says" as U5
+  usecase "Read the journal of each field" as U6
+  usecase "Make social posts and FAQ carousels" as U7
+  usecase "Download a copy of the data, run a job now" as U8
+  usecase "Edit any table, export it to Excel" as U9
+  usecase "Use the Control room and its tests" as U10
+  usecase "Start the test copy, write as anyone" as U11
+  usecase "Use the parts they were given" as U12
+  usecase "Read the website and the news feeds" as U13
+  usecase "Copy the data every day" as U14
+  usecase "Send the progress report" as U15
+}
+actor "Scheduler\n(by itself)" as S
+A --|> T
+A --> U2
+A --> U3
+A --> U4
+A --> U5
+A --> U6
+A --> U7
+A --> U8
+A --> U9
+A --> U10
+A --> U11
+T --> U1
+T --> U12
+S --> U13
+S --> U14
+S --> U15
+U12 .> U1 : <<include>>
+@enduml

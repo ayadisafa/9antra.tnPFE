@@ -1,0 +1,57 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 1.10 - The calendar: which month the second program starts
+' scenario: A candidate in the first month of the program they follow is offered a calendar in the "one program at a time" email: they choose how many months of the current program they keep, and the new program starts after them.
+' covers: new:next-start-calendar
+autonumber
+actor "Candidate" as C
+boundary "Calendar page\n/start/{token}" as B
+control "next_start" as NS
+control "monthly" as M
+control "enrollment_service" as ES
+entity "Registration" as R
+actor "Admin" as A
+
+note over C, B : the link came in the email: email_values() gives it when offered() (first month or before)
+C -> B ++ : opens the link
+B -> NS ++ : by_token(token); open_now(registration)
+NS -> NS : calendar(registration): their program month by month, then where the new one would start
+return the months, or "the choice is closed"
+B --> C : month calendar
+opt the choice is still open
+  C -> B : "I keep 2 months, then I start"
+  B -> NS ++ : choose(registration, after = 2)
+  NS -> M : current.months = 2; the answer for month 3 is "no"
+  NS -> ES : move_registration(registration, a class starting after month 2)
+  NS -> R : start_choice, start_chosen_at
+  NS ->> A : NEXT_START_CHOICE notification
+  return chosen
+  B --> C : "You start on ..."
+end
+deactivate B
+@enduml

@@ -1,0 +1,276 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide methods
+hide empty members
+title Class diagram (3/7) - Package "Learning follow-up & analysis"
+
+package "Learning follow-up & analysis" {
+  class ClassWeek {
+    - id : String
+    - class_group_id : String
+    - week_number : Integer
+    - notes : Text
+    - questions_status : String
+    - questions_note : Text
+    - questions_updated_at : DateTime
+    - sent_at : DateTime
+    - form_id : String
+    - form_url : String
+    - form_map : Text
+    - form_checked_at : DateTime
+    - form_error : Text
+    - created_at : DateTime
+  }
+  class ClassMaterial {
+    - id : String
+    - class_group_id : String
+    - week_number : Integer
+    - filename : String
+    - stored_name : String
+    - content_type : String
+    - size : Integer
+    - kind : String
+    - note : Text
+    - learned_text : Text
+    - learned_status : String
+    - created_at : DateTime
+    - review_status : String
+    - fit : String
+    - fit_program_id : String
+    - fit_words : Text
+    - uploaded_by : String
+    - reviewed_by : String
+    - reviewed_at : DateTime
+  }
+  class WeekQuestion {
+    - id : String
+    - class_group_id : String
+    - week_number : Integer
+    - question : Text
+    - options : Text
+    - correct_answer : Integer
+    - explanation : Text
+    - material_id : String
+    - source_name : String
+    - source_excerpt : Text
+    - status : String
+    - review_reason : String
+    - author : String
+    - created_at : DateTime
+  }
+  class Quiz {
+    - id : String
+    - candidate_id : String
+    - registration_id : String
+    - course_name : String
+    - angle : String
+    - questions : Text
+    - answers : Text
+    - level : String
+    - score : Float
+    - google_form_url : String
+    - sent_at : DateTime
+    - scheduled_for : DateTime
+    - prepared_at : DateTime
+    - email_subject : String
+    - email_body : Text
+    - completed_at : DateTime
+    - analysis : Text
+    - improvement_areas : Text
+    - assessed_level : String
+    - sentiment : String
+    - sentiment_summary : Text
+    - kind : String
+    - class_group_id : String
+    - week_number : Integer
+    - class_session_id : String
+    - access_token : String
+    - reminded_at : DateTime
+    - feedback : Text
+    - insight : Text
+    - answer_source : String
+    - attention : Text
+    - external_id : String
+  }
+  class QuizAgentMessage {
+    - id : String
+    - registration_id : String
+    - role : String
+    - message : Text
+    - created_at : DateTime
+  }
+  class SessionJoin {
+    - id : String
+    - session_id : String
+    - registration_id : String
+    - candidate_id : String
+    - token : String
+    - sent_at : DateTime
+    - first_joined_at : DateTime
+    - last_joined_at : DateTime
+    - joins : Integer
+    - minutes_late : Integer
+    - created_at : DateTime
+  }
+  class Attendance {
+    - id : String
+    - class_group_id : String
+    - session_id : String
+    - registration_id : String
+    - candidate_id : String
+    - status : String
+    - note : String
+    - marked_by : String
+    - participation : Integer
+    - questions : Integer
+    - marked_at : DateTime
+  }
+  class CandidateAbsence {
+    - id : String
+    - candidate_id : String
+    - registration_id : String
+    - session_id : String
+    - absence_date : Date
+    - reason : Text
+    - status : String
+  }
+  class ResourceReminder {
+    - id : String
+    - class_group_id : String
+    - week_number : Integer
+    - professor_id : String
+    - sent_at : DateTime
+  }
+  class FollowupSend {
+    - id : String
+    - key : String
+    - kind : String
+    - registration_id : String
+    - status : String
+    - at : DateTime
+  }
+  class CandidateFeedback {
+    - id : String
+    - candidate_id : String
+    - registration_id : String
+    - source : String
+    - external_id : String
+    - author_name : String
+    - author_email : String
+    - author_profile_url : String
+    - review_url : String
+    - program_name : String
+    - rating : Integer
+    - comment : Text
+    - language : String
+    - sentiment : String
+    - sentiment_score : Integer
+    - status : String
+    - submitted_at : DateTime
+    - imported_at : DateTime
+    - raw_payload : Text
+  }
+  class SessionRating {
+    - id : String
+    - token : String
+    - session_id : String
+    - class_group_id : String
+    - registration_id : String
+    - candidate_id : String
+    - stars : Integer
+    - words : Text
+    - asked_at : DateTime
+    - answered_at : DateTime
+  }
+  class Certificate {
+    - id : String
+    - code : String
+    - registration_id : String
+    - candidate_id : String
+    - full_name : String
+    - program_name : String
+    - class_name : String
+    - started_on : DateTime
+    - ended_on : DateTime
+    - hours : Float
+    - file_id : String
+    - issued_at : DateTime
+  }
+  class FeedbackAnswer {
+    - id : String
+    - theme : String
+    - you_said : Text
+    - we_did : Text
+    - active : Boolean
+    - created_at : DateTime
+    - updated_at : DateTime
+  }
+  class ProgramProgress {
+    - id : String
+    - candidate_id : String
+    - registration_id : String
+    - current_curriculum_id : String
+    - current_week : Integer
+    - total_weeks : Integer
+    - completion_percentage : Float
+    - engagement_score : Float
+    - engagement_level : EngagementLevel
+    - attendance_rate : Float
+    - last_activity_at : DateTime
+  }
+  enum EngagementLevel {
+    HIGH
+    MEDIUM
+    LOW
+    INACTIVE
+  }
+  class AdviceSnooze {
+    - key : String
+    - until : DateTime
+    - created_at : DateTime
+  }
+}
+class Candidate <<other package>>
+class ClassGroup <<other package>>
+class ClassSession <<other package>>
+class Professor <<other package>>
+class Program <<other package>>
+class Registration <<other package>>
+class WeeklyCurriculum <<other package>>
+
+Candidate "1" -- "0..*" Attendance : candidate_id
+Candidate "1" -- "0..*" CandidateAbsence : candidate_id
+Candidate "1" -- "0..*" CandidateFeedback : candidate_id
+Candidate "1" -- "0..*" Certificate : candidate_id
+Candidate "1" -- "0..*" ProgramProgress : candidate_id
+Candidate "1" -- "0..*" Quiz : candidate_id
+Candidate "1" -- "0..*" SessionJoin : candidate_id
+Candidate "1" -- "0..*" SessionRating : candidate_id
+ClassGroup "1" -- "0..*" Attendance : class_group_id
+ClassGroup "1" -- "0..*" ClassMaterial : class_group_id
+ClassGroup "1" -- "0..*" ClassWeek : class_group_id
+ClassGroup "1" -- "0..*" Quiz : class_group_id
+ClassGroup "1" -- "0..*" ResourceReminder : class_group_id
+ClassGroup "1" -- "0..*" SessionRating : class_group_id
+ClassGroup "1" -- "0..*" WeekQuestion : class_group_id
+ClassSession "1" -- "0..*" Attendance : session_id
+ClassSession "1" -- "0..*" CandidateAbsence : session_id
+ClassSession "1" -- "0..*" Quiz : class_session_id
+ClassSession "1" -- "0..*" SessionJoin : session_id
+ClassSession "1" -- "0..*" SessionRating : session_id
+Professor "1" -- "0..*" ResourceReminder : professor_id
+Program "1" -- "0..*" ClassMaterial : fit_program_id
+ProgramProgress ..> EngagementLevel
+Registration "1" -- "0..*" Attendance : registration_id
+Registration "1" -- "0..*" CandidateAbsence : registration_id
+Registration "1" -- "0..*" CandidateFeedback : registration_id
+Registration "1" -- "0..*" Certificate : registration_id
+Registration "1" -- "0..*" FollowupSend : registration_id
+Registration "1" -- "0..*" ProgramProgress : registration_id
+Registration "1" -- "0..*" Quiz : registration_id
+Registration "1" -- "0..*" QuizAgentMessage : registration_id
+Registration "1" -- "0..*" SessionJoin : registration_id
+Registration "1" -- "0..*" SessionRating : registration_id
+WeeklyCurriculum "1" -- "0..*" ProgramProgress : current_curriculum_id
+@enduml

@@ -1,0 +1,51 @@
+@startuml
+left to right direction
+skinparam shadowing false
+title Use cases - Package "Programs, classes & professors"
+' scenario: What is taught, the classes, and the professors: their classes, absences and replacements, what they see and may do. Sequence diagrams 2.1 to 2.15.
+actor "Admin" as A
+actor "Professor" as P
+rectangle "Programs, classes & professors" {
+  usecase "Manage programs (weeks, files, PDFs, videos)" as U1
+  usecase "Create a class and change its dates" as U2
+  usecase "Give a class its professor" as U3
+  usecase "Decide an absence request" as U4
+  usecase "Replace, move or postpone a session" as U5
+  usecase "Choose what professors see of candidates" as U6
+  usecase "Give a person more than one role" as U7
+  usecase "Compare programs with the job market" as U8
+  usecase "Approve or refuse a professor's request" as U9
+  usecase "Take an open class" as U10
+  usecase "Ask to be absent (space or message)" as U11
+  usecase "Ask to teach a program" as U12
+  usecase "Give the class's meeting link, add the week's files" as U13
+  usecase "Write to their class" as U14
+  usecase "Accept to replace a colleague" as U20
+  usecase "Pick a free professor for a waiting class" as U16
+  usecase "Remove or end an empty class" as U17
+  usecase "Write a new program's level check, teach its agent" as U18
+  usecase "Remind before the sessions" as U19
+}
+actor "Scheduler\n(by itself)" as S
+A --> U1
+A --> U2
+A --> U3
+A --> U4
+A --> U5
+A --> U6
+A --> U7
+A --> U8
+A --> U9
+P --> U10
+P --> U11
+P --> U12
+P --> U13
+P --> U14
+P --> U20
+S --> U16
+S --> U17
+S --> U18
+S --> U19
+U4 .> U5 : <<include>>
+U10 .> U9 : <<extend>>
+@enduml

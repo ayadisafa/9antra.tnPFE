@@ -1,0 +1,61 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 2.13 - The job market compared with the programs, and suggestions
+' scenario: Once a day the public job boards are read (only public offers; LinkedIn and Facebook are never read, an offer can be pasted by hand). Each program's skills are counted against the offers of its field; the news feeds rank the ideas the Control room suggests.
+' covers: page:/programs/market, new:market-ideas
+autonumber
+participant "Scheduler\n(market_tick, each hour)" as J
+control "market" as MK
+participant "Public job boards,\nnews feeds" as W
+entity "MarketOffer,\nMarketSignal" as E
+control "recommender" as RC
+boundary "Market page\n/programs/market" as P
+actor "Admin" as A
+control "journal,\ncontrol_room" as CR
+
+J -> MK ++ : read_if_due(db): not read in the last 24 hours
+MK -> W : fetch_public(): offers in one shape
+MK -> E : read_public(): keep the offers of the fields taught
+return done
+J -> RC ++ : refresh_if_due(): github_count, devto_count, hn_posts
+RC -> E : today's signals per field
+return done
+A -> P ++ : opens the market page
+P -> MK : overview(): every program against the market
+MK -> MK : analysis(program, offers): what offers ask, what it covers, what to add; trends(offers)
+P --> A : skills counted and compared, the offers behind the figures
+opt an offer copied from LinkedIn or anywhere
+  A -> P : paste_offer(text, title)
+  P -> MK : add_pasted(db, text, title)
+end
+deactivate P
+A -> CR ++ : Control room › Suggestions › "Read the market again now"
+CR -> W : journal.read_all(db) (in the background)
+CR -> CR : suggestions(): ranked, with the training news articles behind each idea
+return the ranking
+@enduml

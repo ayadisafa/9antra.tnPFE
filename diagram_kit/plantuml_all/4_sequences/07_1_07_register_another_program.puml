@@ -1,0 +1,59 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 1.7 - A candidate asks to register in another program
+' scenario: A candidate who is already registered writes that they want a place in another program they name. They are answered at once; the admin gets the request in the bell with one button that registers them.
+' covers: new:register-request
+autonumber
+actor "Candidate" as C
+control "email_assistant" as EA
+control "registration_requests" as RR
+entity "Notification" as N
+actor "Admin" as A
+boundary "Bell\n/candidate/requests" as B
+entity "Registration" as R
+
+C -> EA ++ : "Je veux m'inscrire aussi en DevOps" (email, WhatsApp or SMS)
+EA -> EA : mode_change.handle() first: not a change of way
+EA -> RR ++ : from_candidate(candidate, subject, body)
+RR -> RR : own_words(body); asks_for_a_place(text); program_named(subject, body)
+alt they are already registered in that program
+  RR --> EA : "you are already registered" (with where they stand)
+else a program they do not follow yet
+  RR -> N : REGISTRATION_REQUEST (program, the candidate)
+  RR --> EA : "your request is passed on to the team"
+end
+deactivate RR
+EA ->> C : the answer, the same way they wrote
+deactivate EA
+A -> B ++ : "Register them in DevOps"
+B -> RR ++ : accept_request(): accept(notification)
+RR -> R : add Registration (UNPAID) to the program asked
+return candidate, registration
+B --> A -- : done; the request closes itself
+note over C, R : then the payment reminder (1.2) and, once paid, a class (1.3, one program at a time: 1.9)
+@enduml

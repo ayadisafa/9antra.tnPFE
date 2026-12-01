@@ -1,0 +1,50 @@
+@startuml
+left to right direction
+skinparam shadowing false
+title Use cases - Package "Learning follow-up & analysis"
+' scenario: Where each candidate starts, what they understood each week and each session, their questions to their professor, their presence, their opinion and their certificate. Sequence diagrams 3.1 to 3.10.
+actor "Candidate" as C
+actor "Anyone" as X
+actor "Professor" as P
+actor "Admin" as A
+rectangle "Learning follow-up & analysis" {
+  usecase "Take the level check" as U1
+  usecase "Answer the weekly questions" as U2
+  usecase "Answer a session's questions" as U3
+  usecase "Ask a course question" as U4
+  usecase "Ask for the week's course files" as U5
+  usecase "Rate a session (QR code)" as U6
+  usecase "Give a review at the end" as U7
+  usecase "Check a certificate (QR code)" as U8
+  usecase "Answer candidates' course questions" as U9
+  usecase "Mark the presence sheet" as U10
+  usecase "Correct a weekly question" as U11
+  usecase "Allow the class's course files" as U12
+  usecase "Warn a professor about an answer" as U13
+  usecase "Send the certificates or the rating QR code now" as U14
+  usecase "See who may drop out, and what to do" as U15
+  usecase "Send level checks, weekly and session questions" as U16
+  usecase "Send reviews, QR codes and certificates" as U17
+  usecase "Give a professor's learnt answer again" as U18
+}
+actor "Scheduler\n(by itself)" as S
+C --> U1
+C --> U2
+C --> U3
+C --> U4
+C --> U5
+C --> U6
+C --> U7
+X --> U8
+P --> U9
+P --> U10
+P --> U11
+A --> U12
+A --> U13
+A --> U14
+A --> U15
+S --> U16
+S --> U17
+S --> U18
+U18 .> U4 : <<extend>>
+@enduml

@@ -1,0 +1,288 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide methods
+hide empty members
+title Class diagram (5/7) - Package "Administration, website & market"
+
+package "Administration, website & market" {
+  class User {
+    - id : String
+    - email : String
+    - name : String
+    - password_hash : String
+    - role : String
+    - professor_id : String
+    - is_active : Boolean
+    - created_at : DateTime
+    - last_login_at : DateTime
+    - permissions : Text
+    - phone : String
+    - reset_hash : String
+    - reset_until : DateTime
+  }
+  class UserSession {
+    - token_hash : String
+    - user_id : String
+    - created_at : DateTime
+    - expires_at : DateTime
+    - device : String
+    - last_seen_at : DateTime
+    - ip : String
+    - last_path : String
+  }
+  class EditLog {
+    - id : String
+    - at : DateTime
+    - who : String
+    - table : String
+    - row_id : String
+    - action : String
+    - changes : Text
+  }
+  class SystemSettings {
+    - id : String
+    - smtp_email : String
+    - smtp_host : String
+    - smtp_port : Integer
+    - use_ai_enhancement : Boolean
+    - email_retry_count : Integer
+    - email_retry_delay : Integer
+    - payment_reminder_hours : Integer
+    - training_reminder_days : String
+    - enable_automated_reminders : Boolean
+    - default_language : String
+    - default_class_capacity : Integer
+    - default_class_start_days : Integer
+    - auto_create_class_on_payment : Boolean
+    - auto_assign_professor : Boolean
+    - class_start_mode : String
+    - min_students_to_start : Integer
+    - min_start_notice_days : Integer
+    - default_session_days : String
+    - default_session_start_time : String
+    - default_session_end_time : String
+    - email_auto_reply_mode : String
+    - email_confidence_threshold : Float
+    - email_rewrite_taught : Boolean
+    - program_pdf_style : String
+    - market_read_at : DateTime
+    - backup_second_dir : String
+    - ui_menu_side : String
+    - ui_background : String
+    - ui_mode : String
+    - email_signature : Text
+    - email_footer_note : Text
+    - email_accent_color : String
+    - price_online : Float
+    - price_onsite : Float
+    - program_similarity_threshold : Float
+    - enable_ai_program_suggestions : Boolean
+    - default_program_weeks : Integer
+    - admin_email : String
+    - platform_name : String
+    - timezone : String
+    - public_base_url : String
+    - ui_color : String
+    - app_name : String
+    - report_email_on : Boolean
+    - report_every_days : Integer
+    - report_recipients : Text
+    - report_sent_at : DateTime
+    - report_since : DateTime
+    - whatsapp_auto_reply : String
+    - assistant_never : Text
+    - assistant_notes : Text
+    - team_auto_reply : Boolean
+    - level_check_when : String
+    - level_check_days_before : Integer
+    - centre_phone : String
+    - centre_whatsapp : String
+    - send_way : String
+    - send_fallback : Boolean
+    - welcome_since : DateTime
+    - centre_ribs : Text
+    - reword_and_send : Boolean
+    - assistant_auto_send : Boolean
+    - resource_reminder_on : Boolean
+    - resource_reminder_days : Integer
+    - resource_reminder_text : Text
+    - registration_form_url : String
+    - next_class_gap_days : Integer
+    - replacement_fallback : String
+    - absence_decision : String
+    - professor_program_requests : Boolean
+    - professor_take_classes : String
+    - professor_sees : Text
+    - payment_reminder_after : String
+    - session_reminder_before : String
+    - session_link_before : String
+    - level_reminder_after : String
+    - resource_reminder_before : String
+    - question_remind_after : String
+    - question_admin_after : String
+    - session_qr_after : String
+    - review_qr_after : String
+    - certificate_after : String
+    - sessions_done_after : String
+    - rules_applied_at : DateTime
+    - month_remind_days : Integer
+    - month_grace_days : Integer
+    - month_pause_on : Boolean
+    - monthly_since : DateTime
+    - phone_sms_token : String
+    - session_check_on : Boolean
+    - session_check_hours : Integer
+    - weekly_every : Integer
+    - weekly_way : String
+    - session_check_since : DateTime
+    - prospect_answers_on : Boolean
+    - centre_address : String
+    - centre_legal_name : String
+    - centre_beneficiaries : Text
+    - centre_tax_id : String
+    - centre_email : String
+    - centre_website : String
+    - friend_look : Text
+    - session_reminder_hours : Integer
+    - reply_rules : Text
+    - assistant_changes : Text
+    - google_review_url : String
+    - active_days : Text
+    - created_at : DateTime
+    - updated_at : DateTime
+  }
+  class TestMark {
+    - id : String
+    - key : String
+    - status : String
+    - note : Text
+    - by : String
+    - at : DateTime
+  }
+  class WebsiteItem {
+    - id : String
+    - kind : String
+    - external_id : String
+    - slug : String
+    - title : String
+    - summary : Text
+    - category : String
+    - url : String
+    - starts_at : DateTime
+    - data : Text
+    - fingerprint : String
+    - reading : Text
+    - program_id : String
+    - first_seen_at : DateTime
+    - changed_at : DateTime
+    - last_seen_at : DateTime
+    - gone_at : DateTime
+    - removed_at : DateTime
+  }
+  class WebsiteCheck {
+    - id : Integer
+    - checked_at : DateTime
+    - ok : Boolean
+    - note : Text
+    - changes : Text
+    - by : String
+  }
+  class UiTranslation {
+    - id : String
+    - lang : String
+    - source_hash : String
+    - source : Text
+    - text : Text
+    - origin : String
+    - tries : Integer
+    - seen_at : DateTime
+    - updated_at : DateTime
+  }
+  class TextTranslation {
+    - id : String
+    - lang : String
+    - source_hash : String
+    - source : Text
+    - text : Text
+    - origin : String
+    - tries : Integer
+    - updated_at : DateTime
+  }
+  class MarketOffer {
+    - id : String
+    - source : String
+    - external_id : String
+    - title : String
+    - company : String
+    - location : String
+    - url : String
+    - text : Text
+    - posted_at : DateTime
+    - added_at : DateTime
+  }
+  class MarketSignal {
+    - id : String
+    - day : Date
+    - subject : String
+    - skill : String
+    - offers : Integer
+    - total : Integer
+    - github : Integer
+    - devto : Integer
+    - hn : Integer
+    - created_at : DateTime
+  }
+  class NewsItem {
+    - id : String
+    - domain : String
+    - source : String
+    - title : String
+    - url : String
+    - summary : Text
+    - image_url : String
+    - terms : Text
+    - published_at : DateTime
+    - fetched_at : DateTime
+  }
+  class SocialPost {
+    - id : String
+    - platform : String
+    - kind : String
+    - topic : String
+    - text : Text
+    - link : String
+    - published_at : DateTime
+    - reactions : Integer
+    - comments : Integer
+    - shares : Integer
+    - saves : Integer
+    - clicks : Integer
+    - views : Integer
+    - followers : Integer
+    - source : String
+    - external_id : String
+    - asset_id : String
+    - numbers_at : DateTime
+    - created_at : DateTime
+  }
+  class SocialAsset {
+    - id : String
+    - kind : String
+    - title : String
+    - file : String
+    - size : Integer
+    - status : String
+    - spec : Text
+    - error : Text
+    - seconds : Integer
+    - created_at : DateTime
+  }
+}
+class Professor <<other package>>
+class Program <<other package>>
+
+Professor "1" -- "0..*" User : professor_id
+Program "1" -- "0..*" WebsiteItem : program_id
+User "1" -- "0..*" UserSession : user_id
+@enduml

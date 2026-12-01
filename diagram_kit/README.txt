@@ -20,7 +20,9 @@ Files:
   class_puml.py       the PlantUML code of the class diagrams -> plantuml_class/ (every attribute, every link)
 
 Everything at once (all A4, PNG + SVG + PDF + PlantUML code):
-    python make_everything.py   -> 9antra_UML_A4.pdf
+    python make_everything.py   -> 9antra_UML_A4.pdf (the diagrams)
+                                -> 9antra_UML_with_PlantUML_A4.pdf (each diagram followed by its PlantUML code)
+                                -> plantuml_all/ (the code of every diagram, numbered in the report's order; README.txt lists them)
   architecture/   physical architecture (deployment) and logical architecture (layers), + physical.puml, logical.puml
   usecases/       use case diagrams: an overview and one per package (src/*.puml is the PlantUML code)
   pk/             the 7 class diagram pages

@@ -1,0 +1,280 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide methods
+hide empty members
+title Class diagram (4/7) - Package "Communication & AI assistant"
+
+package "Communication & AI assistant" {
+  class Notification {
+    - id : String
+    - recipient_role : String
+    - recipient_id : String
+    - category : String
+    - status : String
+    - title : String
+    - message : Text
+    - html_content : Text
+    - action_url : String
+    - payload : JSON
+    - similarity_score : Float
+    - is_read : Boolean
+    - read_at : DateTime
+    - created_at : DateTime
+    - candidate_id : String
+    - program_id : String
+    - registration_id : String
+  }
+  class AdminReminder {
+    - design : Text
+    - id : String
+    - audience : String
+    - audience_id : String
+    - audience_label : String
+    - subject : String
+    - title : String
+    - body : Text
+    - style : String
+    - send_at : DateTime
+    - status : String
+    - sent_at : DateTime
+    - sent_count : Integer
+    - failed_count : Integer
+    - created_by : String
+    - channel : String
+    - repeat : String
+    - until : DateTime
+    - times : Integer
+    - done_keys : Text
+    - hours_before : Integer
+    - kind : String
+    - every : String
+    - offset : String
+    - created_at : DateTime
+  }
+  class TeamMessage {
+    - id : String
+    - person : String
+    - direction : String
+    - channel : String
+    - body : Text
+    - status : String
+    - author : String
+    - batch : String
+    - suggestion : Text
+    - suggestion_source : String
+    - message_id : String
+    - error : Text
+    - created_at : DateTime
+    - read_at : DateTime
+    - question_message_id : String
+    - question_candidate_id : String
+    - answered_at : DateTime
+    - reminded_at : DateTime
+    - admin_told_at : DateTime
+    - absence_id : String
+    - absence_state : String
+  }
+  class EmailTemplate {
+    - id : String
+    - key : String
+    - name : String
+    - subject : String
+    - title : String
+    - body : Text
+    - closing : Text
+    - style : String
+    - image_id : String
+    - image_position : String
+    - attachment_ids : Text
+    - show_details : Boolean
+    - is_active : Boolean
+    - cta_label : String
+    - cta_url : String
+    - design : Text
+    - channel : String
+    - created_at : DateTime
+    - updated_at : DateTime
+  }
+  class EmailFile {
+    - id : String
+    - filename : String
+    - content_type : String
+    - size : Integer
+    - stored_name : String
+    - is_image : Boolean
+    - width : Integer
+    - height : Integer
+    - origin : String
+    - created_at : DateTime
+  }
+  class EmailThread {
+    - id : String
+    - candidate_id : String
+    - registration_id : String
+    - subject : String
+    - status : String
+    - needs_admin : Boolean
+    - unread : Boolean
+    - message_count : Integer
+    - inbound_count : Integer
+    - last_message_at : DateTime
+    - last_direction : String
+    - last_author : String
+    - last_status : String
+    - last_snippet : String
+    - channel : String
+    - created_at : DateTime
+    - closed_at : DateTime
+  }
+  class CandidateEmail {
+    - id : String
+    - candidate_id : String
+    - registration_id : String
+    - direction : String
+    - message_id : String
+    - thread_id : String
+    - sender : String
+    - recipient : String
+    - subject : String
+    - body : Text
+    - language : String
+    - intent : String
+    - sentiment : String
+    - excitement_score : Integer
+    - analysis : Text
+    - status : String
+    - requires_admin : Boolean
+    - received_at : DateTime
+    - replied_at : DateTime
+    - author : String
+    - html_body : Text
+    - in_reply_to : String
+    - confidence : Float
+    - sources : Text
+    - question : Text
+    - suggested_reply : Text
+    - escalation_reason : Text
+    - attachments : Text
+    - channel : String
+    - external_id : String
+    - delivery : String
+    - delivery_at : DateTime
+    - emotions : Text
+    - admin_score : Integer
+    - category : String
+    - set_aside : Text
+    - reach : Text
+  }
+  class MailboxState {
+    - id : String
+    - uidvalidity : String
+    - last_uid : Integer
+    - last_checked_at : DateTime
+    - last_success_at : DateTime
+    - last_error : Text
+    - imported_count : Integer
+  }
+  class ProfessorAnswer {
+    - id : String
+    - professor_id : String
+    - candidate_id : String
+    - question_email_id : String
+    - team_message_id : String
+    - entry_id : String
+    - thread_id : String
+    - class_name : String
+    - program_name : String
+    - question : Text
+    - answer : Text
+    - written : Text
+    - how : String
+    - ways : String
+    - learnt : Boolean
+    - warning : Text
+    - warned_at : DateTime
+    - warned_by : String
+    - created_at : DateTime
+  }
+  class KnowledgeEntry {
+    - id : String
+    - kind : String
+    - origin : String
+    - source_key : String
+    - program_id : String
+    - title : String
+    - content : Text
+    - embedding : Text
+    - variants : Text
+    - wordings_at : DateTime
+    - content_hash : String
+    - is_active : Boolean
+    - source_email_id : String
+    - use_count : Integer
+    - last_used_at : DateTime
+    - created_at : DateTime
+    - updated_at : DateTime
+  }
+  class FaqItem {
+    - id : String
+    - key : String
+    - question : String
+    - post_question : String
+    - post_answer : Text
+    - entry_id : String
+    - theme : String
+    - source : String
+    - asked : Integer
+    - last_asked : DateTime
+    - position : Integer
+    - is_active : Boolean
+    - created_at : DateTime
+    - updated_at : DateTime
+  }
+  class ChatLine {
+    - id : Integer
+    - user_id : String
+    - role : String
+    - text : Text
+    - data : Text
+    - path : String
+    - created_at : DateTime
+  }
+  class AgentRun {
+    - id : String
+    - at : DateTime
+    - agent : String
+    - category : String
+    - channel : String
+    - outcome : String
+    - read_by : String
+    - why : Text
+    - asked : String
+    - ref : String
+    - user_id : String
+    - took_ms : Integer
+  }
+}
+class Candidate <<other package>>
+class Professor <<other package>>
+class Program <<other package>>
+class Registration <<other package>>
+class User <<other package>>
+
+Candidate "1" -- "0..*" CandidateEmail : candidate_id
+Candidate "1" -- "0..*" EmailThread : candidate_id
+Candidate "1" -- "0..*" Notification : candidate_id
+Candidate "1" -- "0..*" ProfessorAnswer : candidate_id
+Candidate "1" -- "0..*" TeamMessage : question_candidate_id
+EmailThread "1" -- "0..*" CandidateEmail : thread_id
+EmailThread "1" -- "0..*" ProfessorAnswer : thread_id
+Professor "1" -- "0..*" ProfessorAnswer : professor_id
+Program "1" -- "0..*" KnowledgeEntry : program_id
+Program "1" -- "0..*" Notification : program_id
+Registration "1" -- "0..*" CandidateEmail : registration_id
+Registration "1" -- "0..*" EmailThread : registration_id
+Registration "1" -- "0..*" Notification : registration_id
+TeamMessage "1" -- "0..*" ProfessorAnswer : team_message_id
+User "1" -- "0..*" AgentRun : user_id
+User "1" -- "0..*" ChatLine : user_id
+@enduml

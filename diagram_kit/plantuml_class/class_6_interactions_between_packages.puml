@@ -1,0 +1,91 @@
+@startuml
+skinparam shadowing false
+skinparam packageStyle rectangle
+hide members
+hide circle
+title Class diagram (6/7) - Interactions between packages
+
+package "Registrations & payments" as P1 {
+  class Activity
+  class Candidate
+  class RegistrationBias
+  class Payment
+  class Registration
+  class PaymentProof
+  class CandidateReminder
+}
+package "Programs, classes & professors" as P2 {
+  class ProgramFile
+  class Program
+  class ProgramProposal
+  class ProgramLevel
+  class ClassGroup
+  class CourseBatch
+  class WeeklyCurriculum
+  class ClassSession
+  class BatchSession
+  class CurriculumResource
+  class Professor
+  class Skill
+  class ProfessorAvailability
+  class ProfessorAbsence
+}
+package "Learning follow-up & analysis" as P3 {
+  class ClassWeek
+  class ClassMaterial
+  class WeekQuestion
+  class Quiz
+  class QuizAgentMessage
+  class SessionJoin
+  class Attendance
+  class CandidateAbsence
+  class ResourceReminder
+  class FollowupSend
+  class CandidateFeedback
+  class SessionRating
+  class Certificate
+  class FeedbackAnswer
+  class ProgramProgress
+  class AdviceSnooze
+}
+package "Communication & AI assistant" as P4 {
+  class Notification
+  class AdminReminder
+  class TeamMessage
+  class EmailTemplate
+  class EmailFile
+  class EmailThread
+  class CandidateEmail
+  class MailboxState
+  class ProfessorAnswer
+  class KnowledgeEntry
+  class FaqItem
+  class ChatLine
+  class AgentRun
+}
+package "Administration, website & market" as P5 {
+  class User
+  class UserSession
+  class EditLog
+  class SystemSettings
+  class TestMark
+  class WebsiteItem
+  class WebsiteCheck
+  class UiTranslation
+  class TextTranslation
+  class MarketOffer
+  class MarketSignal
+  class NewsItem
+  class SocialPost
+  class SocialAsset
+}
+
+P1 ..> P2 : 3 links
+P2 ..> P4 : 1 link
+P3 ..> P1 : 18 links
+P3 ..> P2 : 15 links
+P4 ..> P1 : 8 links
+P4 ..> P2 : 3 links
+P4 ..> P5 : 2 links
+P5 ..> P2 : 2 links
+@enduml

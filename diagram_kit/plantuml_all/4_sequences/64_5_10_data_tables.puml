@@ -1,0 +1,49 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 5.10 - All the data, in tables
+' scenario: Every kind of record can be read, searched, changed, added or deleted in a table, with the same rules as the pages; each change is written in the edit log, and any table opens in Excel.
+' covers: page:/data
+autonumber
+actor "Admin" as A
+boundary "Data\n/data" as P
+control "data_editor" as DE
+entity "Candidate, Payment,\nClassGroup ..." as T
+entity "EditLog" as L
+
+A -> P ++ : data_index(): every kind of record
+A -> P : a table, a search: data_table(key, q, page)
+P -> DE : table(key); columns(model)
+P -> T : the records
+A -> P : opens a record: data_row(key, row_id)
+P -> DE : choices_for(db, target): the records a field may point to, by their names
+A -> P : changes it: data_save(key, row_id)
+P -> T : saved
+P -> L : who changed what, before and after
+A -> P : data_export(key, q)
+P --> A -- : a CSV file Excel opens
+@enduml

@@ -1,0 +1,61 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 3.6 - Every conversation with the professors, and a word to warn them
+' scenario: The admin sees every question candidates asked and every answer professors gave. On an answer they can warn the professor with a word and stop it being given by itself. From the inbox, a candidate's message waiting for the admin can be sent to their professor in one tap.
+' covers: new:prof-supervise, new:ask-professor
+autonumber
+actor "Admin" as A
+boundary "Professors ›\nQuestions & answers" as P
+boundary "Inbox\n/inbox" as I
+control "course_questions" as CQ
+entity "ProfessorAnswer,\nTeamMessage" as E
+actor "Professor" as PR
+actor "Candidate" as C
+
+A -> P ++ : opens Questions & answers
+P -> CQ ++ : conversations(db)
+return waiting and answered, the latest first
+A -> P : on an answer: "Warn them", a word, "Stop giving this answer by itself"
+P -> CQ ++ : warn_about_an_answer(): warn(row, text, stop)
+CQ -> E : the word kept on the answer
+CQ ->> PR : the word with the question and their answer (application, email, WhatsApp)
+opt stop
+  CQ -> E : change_learnt(row): no longer given by itself
+end
+return done
+deactivate P
+note over C, CQ : the next candidate who asks goes to the professor again
+A -> I ++ : on a message waiting for the admin: "Ask their professor"
+I -> CQ ++ : send_on(db, message)
+CQ -> E : the question in the professor's Messages
+CQ ->> PR : the question
+CQ ->> C : "your question went to your professor"
+return done
+I --> A -- : it leaves the admin's list
+PR -> CQ : answer(question_row, text): learnt like the others (diagram 3.4)
+@enduml

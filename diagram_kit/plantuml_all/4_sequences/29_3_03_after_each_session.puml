@@ -1,0 +1,59 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 3.3 - After each session: its questions and the presence sheet
+' scenario: Some hours after a session, its candidates get two questions on what was taught (from the course plan). Whoever had a link and never came in is marked absent, and the professor confirms the sheet in one tap; the answers show on the presence sheet.
+' covers: auto:session
+autonumber
+participant "Scheduler" as J
+control "session_check" as SC
+control "meetings" as MT
+entity "Attendance,\nSessionJoin" as AT
+actor "Candidate" as C
+actor "Professor" as PR
+boundary "Presence sheet\n/classes/{id}/attendance" as P
+
+J -> SC ++ : send_due(db, base_url, now) (every 10 minutes)
+SC -> SC : plan(now): every session that ended some hours ago
+SC -> SC : plan_questions(class, week, topic): the session's subject, one thing it taught
+SC ->> C : the questions (a link, or questions_written() to answer by replying)
+return how many went
+J -> MT ++ : after_sessions(db, base_url, now) (each minute)
+MT -> AT : sheet(class, session): who came in through their link
+MT -> AT : never came in: absent
+MT ->> PR : confirm the presence in one tap
+deactivate MT
+PR -> P ++ : attendance_page(class)
+P -> SC : evidence(class): sent, answered, score of each candidate
+P --> PR : the sheet with arrivals and answers
+PR -> P : confirms or corrects: save_attendance(class, session)
+P -> AT : Attendance
+deactivate P
+opt the admin resets the session's questions
+  PR -> SC : send_again(class, base_url): those who did not answer get their link again
+end
+@enduml

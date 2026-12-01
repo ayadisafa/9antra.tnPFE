@@ -1,0 +1,56 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 5.4 - The application in French and Arabic
+' scenario: The pages are written in English; French and Arabic come from translations written by hand for each delivery, and the local model translates what a page showed without one. The admin reads and corrects any translation; their wording is never overwritten.
+' covers: page:/settings/translations
+autonumber
+actor "User" as U
+boundary "Any page" as P
+control "translations" as TR
+entity "UiTranslation" as E
+participant "Scheduler\n(translations_tick, 1 min)" as J
+participant "Local model" as LM
+actor "Admin" as A
+boundary "Translations\n/settings/translations" as T
+
+U -> P ++ : chooses Français or العربية
+P -> TR ++ : dictionary(db, lang)
+TR -> E : the translations (hand-made first)
+return t, and the texts not translated yet
+P -> TR : mark_seen(db, lang, texts)
+P --> U -- : the page in that language
+J -> TR ++ : work(db)
+TR -> LM : translate_batch(lang, limit): the texts seen first
+TR -> E : kept
+deactivate TR
+A -> T ++ : listing(db, lang, search): the model's first
+A -> T : corrects one
+T -> TR : correct(db, lang, source, text)
+TR -> E : the admin's wording, never overwritten
+deactivate T
+@enduml

@@ -40,6 +40,7 @@ def main():
     with open(target, "wb") as handle:
         writer.write(handle)
     print(f"written: {target} ({len(writer.pages)} pages)")
+    run("", "code_book.py")              # each diagram followed by its PlantUML code, and plantuml_all/
 
 
 if __name__ == "__main__":

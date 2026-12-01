@@ -1,0 +1,70 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 2.7 - A session without its professor: replaced, moved or postponed
+' scenario: An absence is accepted: each session in its period looks for a replacement. Colleagues who teach the program and are free are asked one after the other; the admin can also choose who, move the session to another day, or postpone it and every session after it by a week.
+' covers: new:absence
+autonumber
+control "absences" as AB
+control "replacements" as RP
+actor "Colleague" as CO
+participant "Scheduler\n(weekly_questions_tick)" as J
+actor "Admin" as A
+boundary "Class page" as P
+actor "Candidates" as C
+
+AB -> RP ++ : open_for_absence(absence)
+loop each session in the period
+  RP -> RP : candidates_for(row): the program among their specialities, not busy_then()
+  RP ->> CO : ask_next(row): "Can you take this session?" (a link)
+end
+deactivate RP
+alt the colleague answers
+  CO -> RP ++ : answer(row, yes)
+  alt yes
+    RP -> RP : they take that session
+    RP ->> C : who teaches that day
+  else no
+    RP ->> CO : ask_next(row): the next one is asked
+  end
+  deactivate RP
+else no answer in time
+  J -> RP : tick(): the next professor is asked; nobody left: the admin is told
+end
+opt the admin decides instead
+  A -> P ++ : on the class page
+  alt somebody chosen
+    P -> RP : give_to(row, professor_id)
+  else another day
+    P -> RP : move_session(row, day, start, end)
+  else it does not take place
+    P -> RP : postpone_week(row): this session and every one after it, a week later
+  end
+  P ->> C : the new date or the new professor
+  deactivate P
+end
+@enduml

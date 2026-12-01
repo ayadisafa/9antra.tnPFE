@@ -1,0 +1,59 @@
+@startuml
+' The physical architecture of 9antra (UML deployment diagram). Paste in plantuml.com or open with the PlantUML extension.
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+title Physical architecture: what runs where
+
+node "Admin, team, professors\n(PC or phone browser)" <<device>> as browsers {
+  artifact "Pages, forms, live updates (SSE)" as pages
+  artifact "Installable app\n(manifest, service worker, Web Push)" as pwa
+}
+node "Candidates and visitors" <<device>> as candidates {
+  artifact "Email, WhatsApp, SMS" as ways
+  artifact "Public pages by link\n(level check, answers, rating, review,\nstart month, certificate)" as public
+}
+node "Android phone (optional)" <<device>> as phone {
+  artifact "SMS gateway app" as gateway
+}
+
+node "The centre's PC (Windows 11, Python 3.11)" <<node>> as pc {
+  node "uvicorn :8000" <<executionEnvironment>> as uvicorn {
+    component "FastAPI application\n42 routers, 448 routes\n94 Jinja2 templates\n197 service modules\nLangGraph orchestrator\nAPScheduler: 17 jobs\nSQLAlchemy 2.0" as app
+  }
+  database "app.db\nSQLite, 75 tables" as db
+  folder "data/ and _backups/" as files
+  node "Ollama :11434\nllama3.2" <<executionEnvironment>> as ollama
+  component "In-process models\nsentence-transformers,\nRapidOCR (ONNX)" as models
+  node "Test copy :8010\n(data/test_copy)" <<executionEnvironment>> as copy
+  node "Tailscale\n(HTTPS for the phones)" <<executionEnvironment>> as tailscale
+}
+
+cloud "Internet" {
+  node "Google Gemini API\n(gemini-3.5-flash, flash-lite)" <<cloud service>> as gemini
+  node "Firebase Firestore\n(9antra.tn registration form)" <<cloud service>> as firebase
+  node "Gmail\nSMTP :465, IMAP" <<cloud service>> as gmail
+  node "WhatsApp Cloud API (Meta)" <<cloud service>> as whatsapp
+  node "Facebook Graph, LinkedIn" <<cloud service>> as facebook
+  node "Web Push services (VAPID)" <<cloud service>> as push
+  node "Public web\n9antra.tn, job boards, RSS,\nGitHub, dev.to, Hacker News" <<cloud service>> as web
+}
+
+browsers <--> uvicorn : HTTP(S), SSE
+candidates <--> uvicorn : links (HTTP)
+phone <--> uvicorn : HTTP (local network)
+tailscale --> uvicorn : tailscale serve
+app --> db : SQL
+app --> files : read / write
+app --> ollama : HTTP :11434
+app --> models : in-process
+app <--> gemini : HTTPS
+app <-- firebase : live listener
+app <--> gmail : SMTP / IMAP
+app <--> whatsapp : HTTPS + webhook /whatsapp
+app --> facebook : HTTPS
+app --> push : HTTPS
+app --> web : HTTPS (read)
+gmail <--> ways
+whatsapp <--> ways
+gateway <--> ways : SMS
+@enduml

@@ -1,0 +1,66 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 1.4 - A receipt is read and checked
+' scenario: A candidate sends a picture or a PDF of a cheque, a transfer or a receipt (or the admin drops it on the Payments page). It is read at once, matched with what they owe and checked; the payment is recorded only when the admin confirms it.
+' covers: auto:proofs
+autonumber
+actor "Candidate" as C
+control "email_assistant" as EA
+control "payment_proofs" as PP
+control "proof_reader" as RD
+entity "PaymentProof" as PF
+boundary "Payments › proofs" as P
+actor "Admin" as A
+
+alt sent by email or WhatsApp
+  C -> EA ++ : a message with a picture or a PDF
+  EA -> PP ++ : from_message(message, candidate, files)
+else dropped on the Payments page
+  A -> P : proofs_upload(files)
+  P -> PP : create(), read_now()
+end
+loop each picture or PDF
+  PP -> PF : create(file, candidate)
+  PP -> RD ++ : read_now(proof): read(data, content_type)
+  RD -> RD : read_text (OCR); amounts_in, words_amount_in, dates_in, ribs_in, beneficiary_in, drawer_in
+  return kind, amount, date, RIB, bank
+  PP -> PP : guess_candidate(), guess_registration(); checks: centre RIB, centre name, amount in words, editor_of, fingerprint
+end
+return proofs
+opt the program it pays is unclear
+  EA ->> C : program_question(): which program does it pay?
+  C -> EA : "Python": program_answer(candidate, text)
+end
+EA ->> A : summary(proof): "Confirm or refuse it on the Payments page"
+deactivate EA
+A -> P ++ : Confirm (or Refuse)
+P -> PP ++ : confirm(proof)
+PP -> PP : payment_service.confirm_payment(registration, amount, method) (diagram 1.3)
+return recorded
+P --> A -- : the payment, the amount left
+@enduml

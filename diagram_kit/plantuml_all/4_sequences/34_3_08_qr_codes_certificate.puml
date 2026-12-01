@@ -1,0 +1,68 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 3.8 - After the sessions: rating QR code, review QR code, certificate
+' scenario: The admin chooses which QR codes go (off at first): after each session a QR code to rate it, after the last session the review QR code, and the certificate with a QR code anyone can check, once paid in full. The rating QR code can also be sent now from the class's page.
+' covers: new:qr-choice, new:certificate, new:rating-now
+autonumber
+actor "Admin" as A
+participant "Scheduler\n(reminders_tick)" as J
+control "after_sessions" as AS
+control "certificates,\nqr_codes" as CT
+entity "SessionRating,\nCertificate" as E
+actor "Candidate" as C
+actor "Anyone" as X
+
+A -> AS : Reminders: switch on the cards wanted, set when each goes (mark_since(kind))
+J -> AS ++ : tick(db, now)
+loop each session that ended: last_held(class, now)
+  opt session_qr is on
+    AS -> E : rating_for(session, class, registration): SessionRating
+    AS ->> C : the QR code and its link /rate/{token}
+  end
+  opt review_qr is on and it was the last session
+    AS ->> C : review_qr(class, registrations): their own review page as a QR code
+  end
+end
+opt certificate is on
+  AS -> AS : may_have_certificate(registration, last_day): paid in full?
+  AS -> CT ++ : send_certificate(registration): issue(registration)
+  CT -> E : Certificate, code 9A-XXXX-XXXX-XXXX
+  CT -> CT : pdf(certificate): landscape A4, name, program, dates, hours, the QR code
+  return the PDF
+  AS ->> C : the certificate (who still owes gets it when they pay)
+end
+deactivate AS
+A -> AS ++ : class page: "Send the rating QR code of the last session now"
+AS -> AS : session_qr_now(class)
+AS ->> C : the QR code at once (even with the card off)
+deactivate AS
+C -> AS : scans, gives the stars: save_rating(row, stars, words)
+AS -> E : the session's stars show on the class's page (class_view)
+X -> CT ++ : scans the certificate's QR code: /certificate/{code}: by_code(code)
+return "Certificat authentique": the name and the program
+@enduml

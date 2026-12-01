@@ -1,0 +1,59 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 4.17 - No email? WhatsApp or SMS instead
+' scenario: Every message the system sends goes by the first way that can reach the person: email, else WhatsApp, else SMS (the centre's Android phone). An email that failed is tried again once while it is still useful; the admin sees who was not reached.
+' covers: auto:ways
+autonumber
+control "email_templates,\nreminders" as S
+control "channels" as CH
+participant "SMTP server" as M
+participant "WhatsApp\nCloud API" as W
+participant "Android\nSMS phone" as P
+actor "Candidate" as C
+control "reach" as R
+actor "Admin" as A
+
+S -> CH ++ : deliver(db, candidate, rendered)
+CH -> CH : order_for(db, candidate, first): only the ways that can reach them
+alt they have an email
+  CH -> M : the email
+  M ->> C : the email
+else no email, or it failed
+  CH -> W : whatsapp.send_tracked(number, short text)
+  W ->> C : WhatsApp
+else no WhatsApp
+  CH -> P : sms.send_tracked(number, text)
+  P ->> C : SMS
+  P ->> CH : sent / delivered / failed (delivery.from_sms)
+end
+return the message, with its way and status
+...later...
+R -> R : retry_due(db, now): each email that failed, once, while not stale()
+R -> M : retry(message)
+A -> R : not_reached(db): who was not reached, newest first
+@enduml

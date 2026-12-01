@@ -1,0 +1,51 @@
+@startuml
+left to right direction
+skinparam shadowing false
+title Use cases - Package "Registrations & payments"
+' scenario: How a person becomes a candidate, pays (month by month), and is placed in a class, one program at a time. Sequence diagrams 1.1 to 1.11.
+actor "Candidate" as C
+actor "Somebody not\nregistered" as V
+actor "Admin" as A
+rectangle "Registrations & payments" {
+  usecase "Register on the website form" as U1
+  usecase "Ask how registering and paying work" as U2
+  usecase "Ask for a place (email, WhatsApp, SMS)" as U8
+  usecase "Send a payment receipt" as U3
+  usecase "Ask to register in another program" as U4
+  usecase "Change online / on site by message" as U5
+  usecase "Choose the start month of a second program" as U6
+  usecase "Say whether they continue next month" as U7
+  usecase "Record a payment" as U9
+  usecase "Confirm or refuse a receipt" as U10
+  usecase "Accept a registration request" as U11
+  usecase "Add a candidate by hand" as U12
+  usecase "Send the payment reminder again" as U13
+  usecase "Place a paid candidate in a class" as U14
+  usecase "Hold until their class ends (one program at a time)" as U15
+  usecase "Send the welcome and the one payment reminder" as U16
+  usecase "Remind, charge or pause a month" as U17
+  usecase "Ask to complete the payment (sessions done)" as U18
+}
+actor "Scheduler\n(by itself)" as S
+C --> U1
+C --> U2
+C --> U3
+C --> U4
+C --> U5
+C --> U6
+C --> U7
+V --> U2
+V --> U8
+A --> U9
+A --> U10
+A --> U11
+A --> U12
+A --> U13
+S --> U14
+S --> U16
+S --> U17
+S --> U18
+U9 .> U14 : <<include>>
+U10 .> U9 : <<include>>
+U15 .> U14 : <<extend>>
+@enduml
