@@ -328,6 +328,7 @@
       <div class="form-text" id="rm-write-note" aria-live="polite"></div>
       <span hidden id="rm-said-cloud">Written from your topic: read it and change what you want. A date or an hour you did not give is left as [ … ] for you to fill.</span>
       <span hidden id="rm-said-idea">The online writer is not available just now: here is the closest idea to start from.</span>
+      <span hidden id="rm-said-local">Written by the local model on this computer, because the online writer did not answer: read it carefully and change what you want.</span>
       <span hidden id="rm-said-writing">Writing…</span>
       <style>
         .rm-ai { display:flex; gap:8px; flex-wrap:wrap; } .rm-ai input { flex:1 1 240px; }
@@ -547,7 +548,7 @@
         if (!data || data.error) { note.textContent = (data && data.error) || ""; return; }
         form.subject.value = data.subject || ""; form.title.value = data.title || ""; body.value = data.body || "";
         if (data.style) form.querySelectorAll('input[name="style"]').forEach(function (radio) { radio.checked = radio.value === data.style; });
-        note.textContent = said(data.how === "idea" ? "rm-said-idea" : "rm-said-cloud");
+        note.textContent = said({ idea: "rm-said-idea", local: "rm-said-local" }[data.how] || "rm-said-cloud");
         preview();
       })
       .catch(function () { note.textContent = ""; })

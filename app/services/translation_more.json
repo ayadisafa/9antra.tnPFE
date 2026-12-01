@@ -6811,6 +6811,10 @@
 "Chaque idée de vos données en image (1:1 ou 9:16) avec un texte et ses hashtags, en tunisien d'abord, ou en français, en anglais ou en arabe.",
 "كل فكرة من بياناتك في صورة (1:1 أو 9:16) مع نص ووسوم، بالتونسي أولا، أو بالفرنسية أو الإنجليزية أو العربية."
 ],
+"Each key is used in turn: when one has used its free quota, the next one takes over.": [
+"Chaque clé sert à son tour : quand l'une a épuisé son quota gratuit, la suivante prend le relais.",
+"يُستعمل كل مفتاح بدوره: حين يستنفد أحدها حصته المجانية، يتولى المفتاح التالي."
+],
 "Each line is what one part gives the next; the light that runs along it is what really went these 7 days. A flash: it just happened.": [
 "Chaque ligne est ce qu'une partie donne à la suivante ; la lumière qui y court est ce qui est vraiment passé ces 7 jours. Un éclair : cela vient d'arriver.",
 "كل خط هو ما يعطيه جزء للتالي؛ والضوء الذي يجري عليه هو ما انتقل فعلا في هذه الأيام السبعة. وميض: حدث للتو."
@@ -8735,6 +8739,10 @@
 "Icônes libres et gratuites (Iconify). Celle que vous choisissez est gardée ici, pour qu'elle s'affiche même sans internet.",
 "أيقونات مجانية ومفتوحة المصدر (Iconify). التي تختارها تُحفظ هنا، فتبقى ظاهرة دون إنترنت."
 ],
+"Free quota used up": [
+"Quota gratuit épuisé",
+"استُنفدت الحصة المجانية"
+],
 "French": [
 "Français",
 "الفرنسية"
@@ -10272,8 +10280,8 @@
 "ينصح"
 ],
 "It answers": [
-"Il répond",
-"يجيب"
+"Elle répond",
+"يُجيب"
 ],
 "It answers: emails, questions and proposals can be written.": [
 "Il répond : emails, questions et propositions peuvent être écrits.",
@@ -12755,6 +12763,10 @@
 "Pas de numéro Business : cela ouvre WhatsApp sur votre téléphone, déjà écrit",
 "لا يوجد رقم Business: يفتح WhatsApp على هاتفك والرسالة مكتوبة"
 ],
+"No Gemini key is written in .env (GEMINI_API_KEY, separated by commas).": [
+"Aucune clé Gemini n'est écrite dans .env (GEMINI_API_KEY, séparées par des virgules).",
+"لا يوجد أي مفتاح Gemini مكتوب في .env (GEMINI_API_KEY، مفصولة بفواصل)."
+],
 "No RIB written on it.": [
 "Aucun RIB écrit dessus.",
 "لا يوجد RIB مكتوب فيه."
@@ -13246,6 +13258,14 @@
 "No program could be read: this PDF does not follow the catalogue's layout (a “COURSE PLAN” page per program). Add the programs by hand, or write a Gemini key in .env to try another layout.": [
 "Aucune formation n'a pu être lue : ce PDF ne suit pas la mise en page du catalogue (une page « COURSE PLAN » par formation). Ajoutez les formations à la main, ou écrivez une clé Gemini dans .env pour essayer une autre mise en page.",
 "تعذّرت قراءة أي برنامج: ملف PDF هذا لا يتبع تنسيق الكتالوج (صفحة «COURSE PLAN» لكل برنامج). أضف البرامج يدويا، أو اكتب مفتاح Gemini في .env لتجربة تنسيق آخر."
+],
+"No program could be read: this PDF does not follow the catalogue's layout, and neither Gemini (every key was tried) nor the local model could read it. Add the programs by hand, or try again later.": [
+"Aucune formation n'a pu être lue : ce PDF ne suit pas la mise en page du catalogue, et ni Gemini (chaque clé a été essayée) ni le modèle local n'ont pu le lire. Ajoutez les formations à la main, ou réessayez plus tard.",
+"لم يُقرأ أي برنامج: هذا الملف لا يتبع تنسيق الكتالوج، ولم يستطع قراءته لا Gemini (جُرّب كل مفتاح) ولا النموذج المحلي. أضف البرامج يدويا، أو أعد المحاولة لاحقا."
+],
+"No program could be read: this PDF does not follow the catalogue's layout, and the local model could not read it. Add the programs by hand, or write Gemini keys in .env (GEMINI_API_KEY, separated by commas).": [
+"Aucune formation n'a pu être lue : ce PDF ne suit pas la mise en page du catalogue, et le modèle local n'a pas pu le lire. Ajoutez les formations à la main, ou écrivez des clés Gemini dans .env (GEMINI_API_KEY, séparées par des virgules).",
+"لم يُقرأ أي برنامج: هذا الملف لا يتبع تنسيق الكتالوج، ولم يستطع النموذج المحلي قراءته. أضف البرامج يدويا، أو اكتب مفاتيح Gemini في .env (GEMINI_API_KEY، مفصولة بفواصل)."
 ],
 "No program here teaches it, and too few offers were read to say more.": [
 "Aucune formation ici ne l'enseigne, et trop peu d'offres ont été lues pour en dire plus.",
@@ -13922,6 +13942,10 @@
 "Not translated yet": [
 "Pas encore traduites",
 "لم تُترجم بعد"
+],
+"Not tried yet": [
+"Pas encore essayée",
+"لم يُجرَّب بعد"
 ],
 "Not understood well": [
 "Mal compris",
@@ -17271,6 +17295,10 @@
 "Lu par l'application : ce que cette publication annonce",
 "قرأه التطبيق: ما يعلنه هذا المنشور"
 ],
+"Read by the local model on this computer, because Gemini did not answer: check each program before you save it.": [
+"Lu par le modèle local de cet ordinateur, car Gemini n'a pas répondu : vérifiez chaque formation avant de l'enregistrer.",
+"قرأه النموذج المحلي على هذا الحاسوب، لأن Gemini لم يُجب: راجع كل برنامج قبل حفظه."
+],
 "Read by the system; only you can confirm the payment or refuse it.": [
 "Lue par le système ; vous seul pouvez confirmer le paiement ou le refuser.",
 "قرأها النظام؛ أنت وحدك من يمكنه تأكيد الدفع أو رفضه."
@@ -17650,6 +17678,10 @@
 "Refused": [
 "Refusée",
 "مرفوض"
+],
+"Refused by Google": [
+"Refusée par Google",
+"رفضه Google"
 ],
 "Refused lately": [
 "Refusées récemment",
@@ -21107,6 +21139,10 @@
 "Tester la connexion",
 "اختبار الاتصال"
 ],
+"Test the keys": [
+"Tester les clés",
+"اختبار المفاتيح"
+],
 "Test the phone": [
 "Tester le téléphone",
 "اختبار الهاتف"
@@ -22558,6 +22594,10 @@
 "The live map, tracking, suggestions, what is new, every test, the problems found.": [
 "La carte en direct, le suivi, les suggestions, les nouveautés, chaque test, les problèmes trouvés.",
 "الخريطة الحية، المتابعة، الاقتراحات، الجديد، كل اختبار، المشاكل المكتشفة."
+],
+"The local model on this computer does not stand in for Gemini (LOCAL_FALLBACK=off in .env).": [
+"Le modèle local de cet ordinateur ne remplace pas Gemini (LOCAL_FALLBACK=off dans .env).",
+"النموذج المحلي على هذا الحاسوب لا ينوب عن Gemini (LOCAL_FALLBACK=off في .env)."
 ],
 "The look": [
 "Le style",
@@ -27455,6 +27495,10 @@
 "WhatsApp : les messages attendent dans la boîte de réception avec un bouton qui ouvre WhatsApp avec le texte écrit ; vous appuyez sur envoyer.",
 "WhatsApp: تنتظر الرسائل في البريد الوارد بزرّ يفتح WhatsApp والنص مكتوب؛ تضغط إرسال."
 ],
+"When Gemini does not answer (every key used up or refused), the local model on this computer takes over where it can, more slowly. What it writes to a candidate always waits for you.": [
+"Quand Gemini ne répond pas (chaque clé épuisée ou refusée), le modèle local de cet ordinateur prend le relais là où il le peut, plus lentement. Ce qu'il écrit à un candidat vous attend toujours.",
+"حين لا يُجيب Gemini (كل المفاتيح مستنفدة أو مرفوضة)، يتولى النموذج المحلي على هذا الحاسوب حيث يستطيع، بشكل أبطأ. وما يكتبه لمترشح ينتظرك دائما."
+],
 "When I press Send": [
 "Quand j'appuie sur Envoyer",
 "عندما أضغط على إرسال"
@@ -28251,6 +28295,10 @@
 "Sans clé de modèle en ligne (GEMINI_API_KEY dans .env), les questions sont lues avec des règles de mots seulement.",
 "دون مفتاح نموذج عبر الإنترنت (GEMINI_API_KEY في .env)، تُقرأ الأسئلة بقواعد الكلمات فقط."
 ],
+"Without a cloud model key (GEMINI_API_KEY in .env; several keys separated by commas), questions are read with word rules only.": [
+"Sans clé de modèle en ligne (GEMINI_API_KEY dans .env ; plusieurs clés séparées par des virgules), les questions sont lues avec les seules règles de mots.",
+"دون مفتاح للنموذج عبر الإنترنت (GEMINI_API_KEY في .env؛ عدة مفاتيح مفصولة بفواصل)، تُقرأ الأسئلة بقواعد الكلمات فقط."
+],
 "Without this page: double-click": [
 "Sans cette page : double-cliquez",
 "دون هذه الصفحة: انقر مرتين على"
@@ -28718,6 +28766,14 @@
 "Written by the assistant, in the shape of": [
 "Écrit par l'assistant, sur le modèle de",
 "يكتبه المساعد على شكل"
+],
+"Written by the local model on this computer, because Gemini did not answer: read it before it goes.": [
+"Écrit par le modèle local de cet ordinateur, car Gemini n'a pas répondu : relisez-le avant qu'il parte.",
+"كتبه النموذج المحلي على هذا الحاسوب، لأن Gemini لم يُجب: اقرأه قبل أن يُرسَل."
+],
+"Written by the local model on this computer, because the online writer did not answer: read it carefully and change what you want.": [
+"Écrit par le modèle local de cet ordinateur, car le rédacteur en ligne n'a pas répondu : relisez-le bien et changez ce que vous voulez.",
+"كتبه النموذج المحلي على هذا الحاسوب، لأن الكاتب عبر الإنترنت لم يُجب: اقرأه جيدا وغيّر ما تريد."
 ],
 "Written by you": [
 "Écrit par vous",

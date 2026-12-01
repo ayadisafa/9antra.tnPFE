@@ -285,6 +285,26 @@ def llm_json(system: str, prompt: str, max_tokens: int = 400) -> dict | None:
     return data if isinstance(data, dict) else None
 
 
+def local_chat(messages: list[dict], *, shape: dict | None = None, as_json: bool = False, temperature: float = 0.2,
+               max_tokens: int = 1500, context: int = 4096) -> str | None:
+    """A conversation for the local model, standing in for the cloud model when Gemini does not answer
+    (cloud_model.ask_local): its text, or None. One generation at a time, as for every use of the model here."""
+    from app.database import let_others_write
+
+    let_others_write()
+    try:
+        import ollama
+
+        client = ollama.Client(timeout=LLM_TIMEOUT)
+        with _llm_lock:
+            response = client.chat(model=MODEL, messages=messages, format=shape or ("json" if as_json else None),
+                                   options={"temperature": temperature, "num_ctx": context, "num_predict": max_tokens})
+        return ((response.get("message") or {}).get("content") or "").strip() or None
+    except Exception as exc:
+        logger.warning("Ollama model %r did not answer: %s", MODEL, exc)
+        return None
+
+
 def model_available() -> bool:
     try:
         import ollama

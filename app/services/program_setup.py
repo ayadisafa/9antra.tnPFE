@@ -196,7 +196,7 @@ def second_reading(questions: list[dict]) -> list[bool]:
         return []
     text, keys = _lettered(questions)
     data = cloud_model.json_of(cloud_model.generate([{"role": "user", "parts": [{"text": text}]}], system=CHECK, schema=CHECK_SCHEMA,
-                                                    temperature=0.0, models=cloud_model.READING)) or {}
+                                                    temperature=0.0, models=cloud_model.READING, local=False)) or {}
     said = {}
     for item in data.get("answers") or []:
         if isinstance(item, dict):
@@ -219,8 +219,9 @@ def write_level(db: Session, program: Program, row: ProgramSetup) -> bool:
              + "\nÉcris 12 questions : 4 de niveau 1, 4 de niveau 2, 4 de niveau 3.")
     kept: list[dict] = []
     try:
+        # Gemini only (local=False): a question the local model wrote and checked itself could give a wrong level.
         data = cloud_model.json_of(cloud_model.generate([{"role": "user", "parts": [{"text": asked}]}], system=WRITE,
-                                                        schema=WRITE_SCHEMA, temperature=0.4)) or {}
+                                                        schema=WRITE_SCHEMA, temperature=0.4, local=False)) or {}
         written = [item for item in (fits(entry) for entry in (data.get("questions") or []) if isinstance(entry, dict)) if item]
         sure = [item for item, ok in zip(written, second_reading(written)) if ok]
         for step in (1, 2, 3):

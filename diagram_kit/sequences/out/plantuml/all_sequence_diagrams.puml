@@ -3750,6 +3750,88 @@ H -> M : remember(iphone_heard_at, what it was)
 deactivate H
 @enduml
 
+' ===== Sequence diagram 4.20 =====
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 4.20 - Several Gemini keys, and the local model when Gemini does not answer
+' scenario: Every request to the cloud model tries the centre's Gemini keys in turn. A key from Google AI Studio goes to the Gemini API, a Google Cloud express key (AQ.) to Vertex AI; a key one of them refuses is tried once on the other, and the one that took it is remembered. A key whose free quota is used up rests for that model, a refused key rests a day; a key always travels in a header, and only its first and last letters are ever shown. When no key answers, the same request goes to the local model on this computer, unless it needs the application's lookups or the web, or the caller asks not to (the level check questions). What the local model writes to a candidate always waits for the admin. The admin tests every key from Settings.
+' covers: new:gemini-keys, new:local-model
+autonumber
+actor "Admin" as A
+boundary "Programs › Import a PDF,\nSettings" as W
+control "program\n(api)" as P
+control "settings\n(api)" as S
+control "cloud_model" as CM
+participant "Gemini API /\nVertex AI\n(Google)" as G
+control "email_assistant" as EA
+participant "Local model\n(this computer)" as L
+
+A -> W : a PDF of another layout
+W -> P ++ : POST /programs/upload: process_program_pdf()
+P -> P : catalogue_reader.read(): not the catalogue's layout
+P -> CM : read_with_model(prompt): generate(as_json, CATALOGUE_MODELS)
+loop each model, each key that is not resting
+  CM -> G : _call(key, model): the key in a header, its service first
+  alt it answers
+    G --> CM : the programs
+  else 429: its free quota is used up
+    CM -> CM : _rest(key, model): the next key
+  else refused (401, 403, "API key not valid")
+    CM -> G : the other service, once
+    CM -> CM : _rest(key): a day, every model
+  end
+end
+opt no key answered
+  CM -> EA : ask_local(): local_chat(messages, as_json)
+  EA -> L : the same request, one at a time
+  L --> EA : the programs
+  CM -> CM : last_source() = "local"
+end
+return the programs to check; "Read by the local model on this computer" when it read them
+newpage
+A -> W : Settings › Email assistant › "Test the keys"
+W -> S ++ : POST /settings/cloud-keys/test: test_cloud_keys()
+S -> CM : test_keys(): one short question to each key
+CM -> G : each key on its service; a resting key too
+S -> CM : key_states(): masked(key) and "Answers" / "Refused by Google" / "Free quota used up"
+return "2 of 3 Gemini keys answered."
+note over CM, G : a key is never in an address, a page, an error or a log: only masked(key)
+newpage
+EA -> CM ++ : a candidate's email: generate(tools): the lookups (Gemini only)
+CM -> G : the keys in turn
+return the facts found
+EA -> CM ++ : generate(schema): the answer, written from the facts
+CM -> EA : ask_local() when no key answered
+return the answer; last_source() = "local"
+EA -> EA : cloud_reply.as_found(): "Written by the local model on this computer...": a draft, never sent alone
+note over EA, L : the level check questions (program_setup) ask with local=False: they wait for Gemini
+@enduml
+
 ' ===== Sequence diagram 5.1 =====
 @startuml
 skinparam shadowing false

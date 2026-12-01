@@ -48,7 +48,10 @@ def as_found(found: dict) -> dict:
         blocker = ("Part of the message is not in the application's facts: " + "; ".join(f"“{ask}”" for ask in left[:3])
                    + ". The draft answers the rest and says the team will answer that point.") if left else \
                   "The message was read, but no point of it could be checked against the application's facts."
-    sure = found["ok"] and found["covered"]
+    sure = found["ok"] and found["covered"] and not found.get("local")
+    if found.get("local") and blocker is None:
+        # Gemini did not answer and the local model on this computer wrote it: never sent alone.
+        blocker = "Written by the local model on this computer, because Gemini did not answer: read it before it goes."
     return {"method": "cloud", "answer": found["reply"], "confidence": SURE if sure else PARTLY, "hits": [], "used": [],
             "blocker": blocker, "evidence": 1.0 if sure else PARTLY, "unsupported": found["unsupported"], "programs": [], "files": [],
             "language": found["language"] if found["language"] in ("ar", "tn") else None,

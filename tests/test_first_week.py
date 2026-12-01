@@ -279,7 +279,7 @@ check("I2b the months are written in French by the server (the page's translator
       (">mai 20" in listed, ">janvier 20" in listed, ">May 20" in listed, listed[listed.find('name="start_month"'):listed.find('name="start_month"') + 300]))
 admin.post("/language", data={"lang": "en"})
 from app.services import test_book
-news = next((item for item in test_book.NEWS if item["date"] == "2026-12-01"), None)
+news = next((item for item in test_book.NEWS if any(entry["key"] == "new:first-week-month" for entry in item["items"])), None)
 keys = [item["key"] for item in (news or {}).get("items", [])]
 check("I3 What's new has the three tests", keys == ["new:first-week-month", "new:first-week-add", "new:first-week-start-now"], keys)
 check("I4 ...each in three languages", news is not None and all(all(item["title"][lang] and item["expect"][lang] and all(step[lang] for step in item["steps"])

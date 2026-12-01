@@ -44,8 +44,6 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 env_path = BASE_DIR / ".env"
 load_dotenv(dotenv_path=env_path)
 
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-
 router = APIRouter(prefix="/programs", tags=["Programs"])
 templates = Jinja2Templates(directory="app/templates", context_processors=[notification_context])
 
@@ -213,41 +211,45 @@ def merge_program_records(db: Session, primary: Program, duplicate: Program):
     db.flush()
 
 
-def call_gemini_api_direct(prompt: str, model_name: str) -> str:
-    """Calls the Gemini REST API directly using standard urllib."""
-    if not GEMINI_API_KEY:
-        raise RuntimeError("GEMINI_API_KEY is not configured in .env file.")
+# A catalogue of another layout: the stronger models first (a missing one costs one refusal, then the next).
+CATALOGUE_MODELS = ["gemini-3.5-flash", "gemini-3.1-pro", "gemini-3-pro", "gemini-3-flash", "gemini-2.5-pro", "gemini-2.5-flash",
+                    "gemini-3.5-flash-lite", "gemini-2.5-flash-lite"]
+NOT_READ = ("No program could be read: this PDF does not follow the catalogue's layout, and the local model could not read it. "
+            "Add the programs by hand, or write Gemini keys in .env (GEMINI_API_KEY, separated by commas).")
+NOT_READ_KEYS = ("No program could be read: this PDF does not follow the catalogue's layout, and neither Gemini (every key was "
+                 "tried) nor the local model could read it. Add the programs by hand, or try again later.")
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={GEMINI_API_KEY}"
-    
-    payload = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"responseMimeType": "application/json"}
-    }
-    
-    data = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(
-        url,
-        data=data,
-        headers={"Content-Type": "application/json"},
-        method="POST"
-    )
-    
+
+def read_with_model(prompt: str) -> tuple[list, str | None]:
+    """A catalogue of another layout, read by Gemini (every key in turn, services/cloud_model.py) or, when it does not
+    answer, by the local model: (its programs, "gemini" | "local"), or ([], None). Nothing of a key is ever shown."""
+    from app.services import cloud_model
+
+    asked = [{"role": "user", "parts": [{"text": prompt}]}]
+    if cloud_model.available():
+        content = cloud_model.generate(asked, models=CATALOGUE_MODELS, as_json=True, temperature=0.1)
+    else:
+        content = cloud_model.ask_local(asked, as_json=True, temperature=0.1)
+    found = programs_in(cloud_model.text_of(content))
+    return (found, cloud_model.last_source() or None) if found else ([], None)
+
+
+def programs_in(text: str) -> list[dict]:
+    """The programs in what the model wrote: {"programs": [...]} or a list, inside ``` fences or not."""
+    text = (text or "").strip()
+    if text.startswith("```"):
+        text = text.strip("`").removeprefix("json").strip()
     try:
-        with urllib.request.urlopen(req) as response:
-            res_body = response.read().decode("utf-8")
-            res_json = json.loads(res_body)
-            candidates = res_json.get("candidates", [])
-            if candidates:
-                parts = candidates[0].get("content", {}).get("parts", [])
-                if parts:
-                    return parts[0].get("text", "")
-            return ""
-    except urllib.error.HTTPError as e:
-        error_body = e.read().decode("utf-8")
-        raise RuntimeError(f"Gemini API HTTP {e.code}: {error_body}")
-    except Exception as e:
-        raise RuntimeError(f"Failed to communicate with Gemini API: {str(e)}")
+        data = json.loads(text)
+    except ValueError:
+        found = re.search(r"\{.*\}|\[.*\]", text, re.DOTALL)
+        try:
+            data = json.loads(found.group(0)) if found else None
+        except ValueError:
+            data = None
+    if isinstance(data, dict):
+        data = data.get("programs")
+    return [item for item in data if isinstance(item, dict)] if isinstance(data, list) else []
 
 
 # ==========================================
@@ -554,22 +556,6 @@ async def process_program_pdf(request: Request, file: UploadFile = File(...)):
         {full_extracted_text}
         """
 
-        models_to_try = [
-            "gemini-3.7-flash",
-            "gemini-3.6-flash",
-            "gemini-3.5-flash",
-            "gemini-3.1-pro",
-            "gemini-3-pro",
-            "gemini-3-flash",
-            "gemini-3.5-flash-lite",
-            "gemini-3.1-flash-lite",
-            "gemini-2.5-flash-lite",
-            "gemini-2.5-flash",
-            "gemini-2.5-pro",
-            "gemini-3-deep-think",
-            "gemini-2.5-deep-think"
-        ]
-        
         extracted_programs = []
         last_error = None
         # The catalogue is read on this computer (services/catalogue_reader.py): its pages follow one layout.
@@ -580,36 +566,21 @@ async def process_program_pdf(request: Request, file: UploadFile = File(...)):
         except Exception as err:
             last_error = err
 
-        # Gemini only for a PDF of another layout, and only when a key was written in .env.
-        for model_name in (models_to_try if not extracted_programs and GEMINI_API_KEY else []):
-            try:
-                raw_json_text = call_gemini_api_direct(prompt, model_name=model_name)
-                raw_json_text = raw_json_text.strip()
-                if raw_json_text.startswith("```"):
-                    raw_json_text = raw_json_text.strip("`").replace("json", "", 1).strip()
-                
-                data = json.loads(raw_json_text)
-                if isinstance(data, dict) and "programs" in data:
-                    extracted_programs = data["programs"]
-                elif isinstance(data, list):
-                    extracted_programs = data
-                
-                if extracted_programs:
-                    break
-            except Exception as err:
-                last_error = err
-                continue
-
+        # A PDF of another layout: Gemini, every key in turn, else the local model on this computer (slower: it runs
+        # beside the server, which keeps answering). What went wrong is written in the log, never on the page (a
+        # message of Google's could hold a key).
+        read_by = None
         if not extracted_programs:
+            extracted_programs, read_by = await asyncio.to_thread(read_with_model, prompt)
+        if not extracted_programs:
+            if last_error is not None:
+                __import__("logging").getLogger(__name__).warning("The catalogue reader failed: %s", type(last_error).__name__)
+            from app.services import cloud_model
+
             return templates.TemplateResponse(
                 request=request,
                 name="program_upload.html",
-                context={
-                    "error": (f"No program could be read: {last_error}" if last_error else
-                              "No program could be read: this PDF does not follow the catalogue's layout (a “COURSE PLAN” page per program). "
-                              "Add the programs by hand, or write a Gemini key in .env to try another layout."),
-                    "results": None
-                }
+                context={"error": NOT_READ_KEYS if cloud_model.keys() else NOT_READ, "results": None}
             )
 
         db = SessionLocal()
@@ -658,7 +629,8 @@ async def process_program_pdf(request: Request, file: UploadFile = File(...)):
             name="program_upload.html",
             context={
                 "results": draft_results,
-                "filename": file.filename
+                "filename": file.filename,
+                "read_by": read_by,          # "local": read by the local model, because Gemini did not answer
             }
         )
 

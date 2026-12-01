@@ -234,6 +234,7 @@ def answer(question: str, tools: dict, role: str, *, history: list[dict] | None 
               f"\n\n{written_for.capitalize()} message:\n{asked}" + (f"\n\nWrite the answer in {chosen}." if chosen else ""))
     content = cloud_model.generate([{"role": "user", "parts": [{"text": prompt}]}], system=WRITE[role],
                                    schema=SCHEMA_ADMIN if role == "admin" else SCHEMA, temperature=0.3)
+    local = cloud_model.last_source() == "local"            # Gemini did not answer: the local model wrote it
     found = cloud_model.json_of(content)
     if not found or not isinstance(found.get("reply"), str):
         return None
@@ -244,6 +245,6 @@ def answer(question: str, tools: dict, role: str, *, history: list[dict] | None 
     return {"reply": found["reply"].strip(), "language": found.get("language") or "fr", "route": found.get("route") or "answer",
             "sensitive": found.get("sensitive") or "none", "asks": asks, "ok": checked["ok"], "unsupported": checked["unsupported"],
             "covered": bool(asks) and all(item["verified"] for item in asks), "facts": facts, "used": used,
-            "options": options, "clarify": bool(options), "kind": found.get("kind") or "question",
+            "options": options, "clarify": bool(options), "kind": found.get("kind") or "question", "local": local,
             "quiz_answers": [item for item in found.get("quiz_answers") or [] if isinstance(item, dict)
                              and str(item.get("choice") or "").strip()[:1].upper() in "ABCDEF" and str(item.get("choice") or "").strip()]}

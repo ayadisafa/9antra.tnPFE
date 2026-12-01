@@ -33,7 +33,7 @@ RIGHT = {item["question"]: item["right"] for item in WRITTEN}
 mode = {"write": "good", "search": "good", "calls": []}
 
 
-def fake_generate(contents, *, system=None, tools=None, schema=None, temperature=0.2, models=None):
+def fake_generate(contents, *, system=None, tools=None, schema=None, temperature=0.2, models=None, local=True, as_json=False):
     mode["calls"].append(system)
     if system == program_setup.WRITE:
         if mode["write"] == "bad":

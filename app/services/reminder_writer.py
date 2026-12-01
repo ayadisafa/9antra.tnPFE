@@ -148,5 +148,5 @@ def write(db: Session, topic: str, *, audience: str = "class", repeat: str = "on
         if problem is None:
             subject = " ".join(str(found.get("subject") or "").split())[:200]
             return {"subject": subject, "title": " ".join(str(found.get("title") or subject).split())[:120],
-                    "body": str(found["body"]).strip()[:4000], "how": "cloud"}
+                    "body": str(found["body"]).strip()[:4000], "how": "local" if cloud_model.last_source() == "local" else "cloud"}
     return {"error": _t("What was written had {0}: add it to the topic, or write that part yourself.", _t(problem))}

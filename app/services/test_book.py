@@ -28,6 +28,28 @@ def say(text) -> str:
 # ------------------------------------------------------------------
 
 NEWS = [
+    {"date": "2026-12-01", "title": L("Several Gemini keys, and the local model when Gemini does not answer",
+                                      "Plusieurs clés Gemini, et le modèle local quand Gemini ne répond pas",
+                                      "عدة مفاتيح Gemini، والنموذج المحلي حين لا يُجيب Gemini"),
+     "items": [
+         {"key": "new:gemini-keys", "url": "/settings#cloud-reader", "sends": False,
+          "title": L("Each Gemini key, tested from Settings", "Chaque clé Gemini, testée depuis les Paramètres", "كل مفتاح Gemini، يُختبر من الإعدادات"),
+          "steps": [L("Write your keys in .env on one line, separated by commas: GEMINI_API_KEY=key1, key2, key3. Restart the application, then Settings › Email assistant › Understanding any question › “Test the keys”.",
+                      "Écrivez vos clés dans .env sur une ligne, séparées par des virgules : GEMINI_API_KEY=clé1, clé2, clé3. Redémarrez l'application, puis Paramètres › Assistant des emails › Comprendre toutes les questions › « Tester les clés ».",
+                      "اكتب مفاتيحك في .env على سطر واحد، مفصولة بفواصل: GEMINI_API_KEY=مفتاح1, مفتاح2, مفتاح3. أعد تشغيل التطبيق، ثم الإعدادات › مساعد البريد › فهم كل الأسئلة › «اختبار المفاتيح».")],
+          "expect": L("Each key is listed by its first and last letters only, with what Google said: “It answers” (and where: Gemini API for a key from Google AI Studio, Vertex AI for a Google Cloud key starting with AQ.), “Refused by Google” or “Free quota used up”. The keys are used in turn, and a key is never shown whole anywhere, not even in an error.",
+                      "Chaque clé est listée par ses premières et dernières lettres seulement, avec ce que Google a dit : « Elle répond » (et où : Gemini API pour une clé de Google AI Studio, Vertex AI pour une clé Google Cloud commençant par AQ.), « Refusée par Google » ou « Quota gratuit épuisé ». Les clés servent à tour de rôle, et une clé n'est jamais montrée en entier, nulle part, pas même dans une erreur.",
+                      "يُعرض كل مفتاح بأحرفه الأولى والأخيرة فقط، مع ما قاله Google: «يُجيب» (وأين: Gemini API لمفتاح من Google AI Studio، وVertex AI لمفتاح Google Cloud يبدأ بـ AQ.)، أو «رفضه Google» أو «استُنفدت الحصة المجانية». تُستعمل المفاتيح بالتناوب، ولا يُعرض أي مفتاح كاملا في أي مكان، ولا حتى في رسالة خطأ.")},
+         {"key": "new:local-model", "url": "/programs/upload", "sends": False,
+          "title": L("When Gemini does not answer, the local model takes over", "Quand Gemini ne répond pas, le modèle local prend le relais",
+                     "حين لا يُجيب Gemini، يتولى النموذج المحلي"),
+          "steps": [L("Programs › “Import a PDF”: send a PDF that is not the 9antra catalogue (another centre's brochure, for example).",
+                      "Formations › « Importer un PDF » : envoyez un PDF qui n'est pas le catalogue de 9antra (la brochure d'un autre centre, par exemple).",
+                      "البرامج › «استيراد PDF»: أرسل ملف PDF ليس كتالوج 9antra (كتيّب مركز آخر مثلا).")],
+          "expect": L("Gemini reads it with your keys in turn. If none answers, the local model on this computer reads it (it takes a few minutes) and the page says “Read by the local model on this computer”: check each program before saving. If neither can, one plain sentence says so, with no technical text and no key. An answer the local model writes to a candidate always waits for you as a draft.",
+                      "Gemini le lit avec vos clés à tour de rôle. Si aucune ne répond, le modèle local de cet ordinateur le lit (cela prend quelques minutes) et la page dit « Lu par le modèle local de cet ordinateur » : vérifiez chaque formation avant d'enregistrer. Si aucun ne le peut, une phrase simple le dit, sans texte technique ni clé. Une réponse que le modèle local écrit à un candidat vous attend toujours en brouillon.",
+                      "يقرؤه Gemini بمفاتيحك بالتناوب. وإن لم يُجب أي منها، يقرؤه النموذج المحلي على هذا الحاسوب (يستغرق بضع دقائق) وتقول الصفحة «قرأه النموذج المحلي على هذا الحاسوب»: راجع كل برنامج قبل الحفظ. وإن لم يستطع أيّ منهما، تقول ذلك جملة بسيطة، دون نص تقني ولا مفتاح. وأي جواب يكتبه النموذج المحلي لمترشح ينتظرك دائما كمسودة.")},
+     ]},
     {"date": "2026-12-01", "title": L("Every class starts in the first week of a month",
                                       "Chaque classe démarre la première semaine d'un mois",
                                       "كل قسم يبدأ في الأسبوع الأول من الشهر"),

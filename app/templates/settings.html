@@ -515,11 +515,27 @@ SMTP_PASSWORD=your-app-password</div>
           {% if cloud.on %}
           <span class="opt-title"><i class="bi bi-stars" style="color:#2563eb;"></i> On: any question is understood, then answered only from your records</span>
           <div class="opt-help">Yasmine and this assistant send the question and only the facts it needs (for a candidate, their own trainings) to the cloud model, which writes the answer. Every figure, date, link and phone number is checked against your records, and only an answer that passed every check goes alone. Refunds, cancellations and complaints still come to you.</div>
-          <div class="form-text"><span>Today</span>: <b data-no-i18n>{{ cloud.used }}</b> · <span>keys still usable</span>: <b data-no-i18n>{{ cloud.keys_ready }}/{{ cloud.keys }}</b>. <span>When the free daily quota is used up, the answers wait for you until it comes back the next day.</span></div>
+          <div class="form-text"><span>Today</span>: <b data-no-i18n>{{ cloud.used }}</b> · <span>keys still usable</span>: <b data-no-i18n>{{ cloud.keys_ready }}/{{ cloud.keys }}</b>. <span>Each key is used in turn: when one has used its free quota, the next one takes over.</span></div>
+          <ul class="st-keys">
+            {% for item in cloud.states %}
+            <li><code data-no-i18n>{{ item.key }}</code>
+              {% if item.state == "ok" %}<span class="st-key ok">It answers</span>{% if item.service %} <span class="st-key-where" data-no-i18n>{{ item.service }}</span>{% endif %}
+              {% elif item.state == "refused" %}<span class="st-key off">Refused by Google</span>
+              {% elif item.state == "spent" %}<span class="st-key warn">Free quota used up</span> <span data-no-i18n>{{ item.until.strftime('%d/%m %H:%M') if item.until else '' }}</span>
+              {% else %}<span class="st-key">Not tried yet</span>{% endif %}</li>
+            {% endfor %}
+          </ul>
+          <button class="btn btn-sm btn-outline-secondary rounded-pill" formaction="/settings/cloud-keys/test" formmethod="post" formnovalidate><i class="bi bi-plug me-1"></i>Test the keys</button>
+          <div class="opt-help mt-2">{% if cloud.local %}When Gemini does not answer (every key used up or refused), the local model on this computer takes over where it can, more slowly. What it writes to a candidate always waits for you.{% else %}The local model on this computer does not stand in for Gemini (LOCAL_FALLBACK=off in .env).{% endif %}</div>
           {% else %}
           <span class="opt-title"><i class="bi bi-stars"></i> Off</span>
-          <div class="opt-help">Without a cloud model key (GEMINI_API_KEY in .env), questions are read with word rules only.</div>
+          <div class="opt-help">Without a cloud model key (GEMINI_API_KEY in .env; several keys separated by commas), questions are read with word rules only.</div>
           {% endif %}
+          <style>.st-keys { list-style:none; padding:0; margin:8px 0; display:grid; gap:4px; font-size:.82rem; }
+                 .st-keys li { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+                 .st-key { border-radius:999px; padding:1px 9px; background:#eef0f5; color:#4b5563; font-weight:700; font-size:.74rem; }
+                 .st-key.ok { background:#dcfce7; color:#166534; } .st-key.warn { background:#fef3c7; color:#92400e; } .st-key.off { background:#fee2e2; color:#991b1b; }
+                 .st-key-where { color:#6b7280; font-size:.74rem; }</style>
         </div>
 
         <div class="st-section">The answers you taught</div>

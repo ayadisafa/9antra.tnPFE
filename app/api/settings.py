@@ -132,7 +132,20 @@ def _cloud_state() -> dict:
 
     ready = cloud_model.resting()
     return {"on": cloud_model.available(), "used": cloud_model.used_today(), "keys": len(cloud_model.keys()),
-            "keys_ready": max(ready.values()) if ready else 0}
+            "keys_ready": max(ready.values()) if ready else 0, "states": cloud_model.key_states(), "local": cloud_model.local_on()}
+
+
+@router.post("/cloud-keys/test")
+def test_cloud_keys():
+    """One short question to each Gemini key, so the admin sees which ones work (only their first and last letters
+    are ever shown)."""
+    from app.services import cloud_model
+
+    if not cloud_model.keys():
+        return _back(error="No Gemini key is written in .env (GEMINI_API_KEY, separated by commas).", anchor="#cloud-reader")
+    states = cloud_model.test_keys()
+    working = sum(1 for item in states if item["state"] == "ok")
+    return _back(notice=f"{working} of {len(states)} Gemini keys answered.", anchor="#cloud-reader")
 
 
 def _centre_banks(settings) -> list[dict]:
