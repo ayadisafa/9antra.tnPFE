@@ -26,17 +26,21 @@ from app.services.enrollment_service import (
     START_MIN_ENROLLMENT,
     able_to_take,
     assign_waiting_professors,
+    chosen_start,
     class_members,
     complete_class,
     create_class,
     delete_class,
     enroll_paid_registration,
+    first_week_start,
     move_registration,
     refresh_class_status,
     reopen_class,
     reschedule_sessions,
     send_reminder_now,
     start_class_now,
+    start_month_choices,
+    start_months,
     sync_class_lifecycle,
     sync_members,
     teachers_of,
@@ -114,6 +118,9 @@ def _parameters_context(db: Session, class_group: ClassGroup, now: datetime) -> 
         "created_local": utc_to_local(class_group.created_at),
         "now": now,
         "modes": {"after_days": START_AFTER_DAYS, "min_enrollment": START_MIN_ENROLLMENT, "fixed": START_FIXED_DATE, "next_month": "next_month"},
+        # Every class starts in the first week of a month: the admin chooses a month, not a day.
+        "start_months": start_months(parse_days(class_group.days_of_week), today=now.date()),
+        "chosen_month": f"{class_group.start_date:%Y-%m}" if class_group.start_mode == START_FIXED_DATE and class_group.start_date else "",
     }
 
 
@@ -170,6 +177,9 @@ def move_class_from_calendar(class_id: str, payload: CalendarMove, db: Session =
         start = datetime.fromisoformat(payload.start.replace("Z", "+00:00")).replace(tzinfo=None)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail="Invalid calendar date") from exc
+    if class_group.status == ClassStatus.NOT_STARTED:
+        # Every class starts in the first week of a month: the one of the day it was dropped on (or the coming one).
+        start = datetime.combine(first_week_start(start.date(), parse_days(class_group.days_of_week)), start.time())
     class_group.start_mode = START_FIXED_DATE
     class_group.start_date = start
     class_group.start_time = start.time()
@@ -222,7 +232,7 @@ async def create_class_group(
         new_class = create_class(
             db, program,
             professor=professor,
-            start_date=date.fromisoformat(start_date) if start_date else None,
+            start_date=chosen_start(start_date),  # a month: its first week
             capacity=max_capacity,
             total_weeks=total_weeks,
             days_of_week=days_of_week,
@@ -587,6 +597,7 @@ def save_class_parameters(
     min_students_to_start: int = Form(5),
     min_start_notice_days: int = Form(3),
     fixed_start_date: str = Form(""),
+    start_month: str = Form(""),
     days: list[str] = Form(default=[]),
     start_time: str = Form(""),
     end_time: str = Form(""),
@@ -607,7 +618,7 @@ def save_class_parameters(
     target = "/classes/?tab=classes" if back == "list" else f"/classes/{class_id}"
     try:
         if start_mode == START_FIXED_DATE:
-            class_group.auto_created = False      # a date you chose: the first-week rule never moves it
+            class_group.auto_created = False      # a month you chose: it starts in that month's first week
         result = update_class_parameters(
             db, class_group,
             name=name,
@@ -618,7 +629,7 @@ def save_class_parameters(
             start_delay_days=start_delay_days,
             min_students_to_start=min_students_to_start,
             min_start_notice_days=min_start_notice_days,
-            fixed_start_date=date.fromisoformat(fixed_start_date) if fixed_start_date else None,
+            fixed_start_date=chosen_start(start_month or fixed_start_date),
             days_of_week=days,
             start_time=parse_time(start_time),
             end_time=parse_time(end_time),
@@ -811,7 +822,7 @@ def decide_registration_assignment(
             new_class = create_class(
                 db, program,
                 professor=db.get(Professor, professor_id) if professor_id else None,
-                start_date=date.fromisoformat(start_date) if start_date else None,
+                start_date=chosen_start(start_date),
                 capacity=max_capacity,
                 total_weeks=total_weeks,
                 days_of_week=days_of_week,
@@ -896,6 +907,7 @@ def list_classes(request: Request, db: Session = Depends(get_db)):
         request=request,
         name="classes_dashboard.html",
         context={
+            "start_months": start_month_choices(db),
             "classes": classes,
             "summaries": summaries,
             "looks": {item.id: class_looks.look(item) for item in classes},
@@ -1046,6 +1058,9 @@ def class_detail(class_id: str, request: Request, db: Session = Depends(get_db))
             "created_local": created_local,
             "now": now,
             "modes": {"after_days": START_AFTER_DAYS, "min_enrollment": START_MIN_ENROLLMENT, "fixed": START_FIXED_DATE, "next_month": "next_month"},
+            # Every class starts in the first week of a month: the admin chooses a month, not a day (as in _parameters_context).
+            "start_months": start_months(parse_days(class_group.days_of_week), today=now.date()),
+            "chosen_month": f"{class_group.start_date:%Y-%m}" if class_group.start_mode == START_FIXED_DATE and class_group.start_date else "",
             "notice": request.query_params.get("notice"),
             "error": request.query_params.get("error"),
         }

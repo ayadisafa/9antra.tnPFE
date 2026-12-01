@@ -180,6 +180,8 @@
     <div class="cd-hero-actions d-flex gap-2 flex-wrap">
       {% if status == 'not_started' and summary.needs %}
       <button class="btn btn-light btn-sm px-3" type="button" disabled title="It cannot start yet: {{ summary.needs | join(', ') }}."><i class="bi bi-pause-fill me-1"></i>Cannot start yet</button>
+      {% elif status == 'not_started' and not summary.first_week_now %}
+      <button class="btn btn-light btn-sm px-3" type="button" disabled title="Every class starts in the first week of a month: “Start now” works from the 1st to the 7th."><i class="bi bi-calendar2-week me-1"></i>Start now</button>
       {% elif status == 'not_started' %}
       <form method="post" action="/classes/{{ cls.id }}/start-now" data-confirm="Start {{ cls.name }} now? Its start date becomes today.">
         <button class="btn btn-light btn-sm px-3"><i class="bi bi-play-fill me-1"></i>Start now</button>

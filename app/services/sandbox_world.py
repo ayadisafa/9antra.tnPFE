@@ -156,7 +156,7 @@ def _class(db: Session, program, professor, start, starts_at: time, ends_at: tim
     from app.services import enrollment_service
     from app.services.schedule_utils import format_days
 
-    group = enrollment_service.create_class(db, program, professor=professor, pick_professor=False, start_date=start,
+    group = enrollment_service.create_class(db, program, professor=professor, pick_professor=False, start_date=start, exact=True,
                                             days_of_week=format_days([start.weekday()]), start_time=starts_at, end_time=ends_at)
     if online:
         group.delivery_mode = "online"

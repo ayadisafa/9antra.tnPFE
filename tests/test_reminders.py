@@ -126,8 +126,12 @@ check("“now” goes at the next pass, within a minute", "within a minute" in w
 from app.services import letters
 _letters = letters.send_due
 letters.send_due = lambda *a, **k: 0        # the Monday letter is its own suite's (test_follow_up): this check runs any day
+from app.services import enrollment_service as _es
+_align = _es.align_auto_classes
+_es.align_auto_classes = lambda *a, **k: []  # the first-week pass is its own suite's (test_first_week): it moves the copy's classes on hold
 jobs.reminders_tick()
 letters.send_due = _letters
+_es.align_auto_classes = _align
 check("the job sends what is due and nothing else", len(sent) == before + 1 and sent[-1]["to_email"] == "omar.rm@test.local" and db.query(AdminReminder).filter(AdminReminder.subject == "Une date à retenir").first().status == "scheduled")
 answer = admin.post(f"/reminders/{made.id}/cancel")
 check("cancelling from the page sends nothing", "Nothing more is sent" in where(answer) and len(sent) == before + 1)

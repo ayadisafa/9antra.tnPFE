@@ -404,8 +404,8 @@ def _system_chunks(db: Session) -> list[dict]:
     reminder_days = parse_reminder_days(settings.training_reminder_days)
     reminders = ", ".join(str(day) for day in reminder_days) or "7, 3, 1"
     if settings.class_start_mode == "next_month":
-        start_rule = ("Une nouvelle classe (session) démarre toujours dans la première semaine du mois suivant, le premier jour de séance ; "
-                      "les prix sont mensuels.")
+        start_rule = ("Une nouvelle classe (session) démarre toujours dans la première semaine d'un mois, le premier jour de séance : "
+                      "en général celle du mois suivant, sinon celle du mois choisi par l'équipe ; les prix sont mensuels.")
     elif settings.class_start_mode == "min_enrollment":
         start_rule = (
             f"Une nouvelle classe démarre lorsqu'au moins {settings.min_students_to_start} candidats sont inscrits ; "

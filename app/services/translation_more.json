@@ -4931,6 +4931,10 @@
 "Choisissez la couleur principale, la place du menu, et si le fond bouge. Les boutons, le menu latéral et la page de connexion suivent la couleur.",
 "اختر اللون الرئيسي، مكان القائمة، وهل تتحرك الخلفية. الأزرار والقائمة الجانبية وصفحة الدخول تتبع اللون."
 ],
+"Choose the month the class starts in.": [
+"Choisissez le mois où la classe démarre.",
+"اختر الشهر الذي يبدأ فيه القسم."
+],
 "Choose the person, write once, tick the ways: in the application, email, WhatsApp, SMS.": [
 "Choisissez la personne, écrivez une fois, cochez les moyens : dans l'application, email, WhatsApp, SMS.",
 "اختر الشخص، اكتب مرة واحدة، حدّد الوسائل: في التطبيق، البريد، WhatsApp، SMS."
@@ -7487,6 +7491,18 @@
 "Chaque classe",
 "كل قسم"
 ],
+"Every class starts in the first week of a month, on its first session day there.": [
+"Chaque classe démarre la première semaine d'un mois, à son premier jour de séance.",
+"كل قسم يبدأ في الأسبوع الأول من الشهر، في أول يوم حصة فيه."
+],
+"Every class starts in the first week of a month, on its first session day: the next month's, or the month you choose for one class. Once it has started, only you can add a candidate to it.": [
+"Chaque classe démarre la première semaine d'un mois, à son premier jour de séance : celle du mois suivant, ou celle du mois que vous choisissez pour une classe. Une fois démarrée, vous seul pouvez y ajouter un candidat.",
+"كل قسم يبدأ في الأسبوع الأول من الشهر، في أول يوم حصة فيه: أسبوع الشهر الموالي، أو أسبوع الشهر الذي تختاره لقسم ما. وبعد أن يبدأ، وحدك يمكنك إضافة مترشح إليه."
+],
+"Every class starts in the first week of a month: “Start now” works from the 1st to the 7th.": [
+"Chaque classe démarre la première semaine d'un mois : « Démarrer maintenant » fonctionne du 1er au 7.",
+"كل قسم يبدأ في الأسبوع الأول من الشهر: «ابدأ الآن» يعمل من اليوم 1 إلى اليوم 7."
+],
 "Every day": [
 "Chaque jour",
 "كل يوم"
@@ -8558,6 +8574,10 @@
 "For example: recording of the session on Docker volumes — why containers lose their data, named volumes vs bind mounts, the docker volume commands.": [
 "Par exemple : enregistrement de la séance sur les volumes Docker — pourquoi les conteneurs perdent leurs données, volumes nommés ou bind mounts, les commandes docker volume.",
 "مثلا: تسجيل الحصة حول Docker volumes — لماذا تفقد الحاويات بياناتها، الأحجام المسمّاة أو bind mounts، أوامر docker volume."
+],
+"For one class you can choose another month in its parameters: it still starts in that month's first week.": [
+"Pour une classe, vous pouvez choisir un autre mois dans ses paramètres : elle démarre quand même la première semaine de ce mois.",
+"لقسم واحد يمكنك اختيار شهر آخر في إعداداته: ويبقى يبدأ في الأسبوع الأول من ذلك الشهر."
 ],
 "For professors: their classes, their candidates, the course content and the guide. Never payments or other classes.": [
 "Pour les formateurs : leurs classes, leurs candidats, le contenu du cours et le guide. Jamais les paiements ni les autres classes.",
@@ -10051,6 +10071,10 @@
 "Dans l'email vous choisissez qui le reçoit (un candidat, une classe, une formation ou tout le monde) et vous le lisez avant qu'il parte. Vérifiez que le texte ne contient rien de privé sur d'autres personnes avant de l'envoyer à un client.",
 "في البريد تختار من يستلمه (مترشح، قسم، برنامج أو الجميع) وتقرؤه قبل إرساله. تأكّد أن النص لا يحتوي على شيء خاص بأشخاص آخرين قبل إرساله إلى عميل."
 ],
+"In the first week of a month I choose": [
+"La première semaine d'un mois que je choisis",
+"في الأسبوع الأول من شهر أختاره"
+],
 "In the first week of the next month": [
 "Dans la première semaine du mois suivant",
 "في الأسبوع الأول من الشهر الموالي"
@@ -10459,6 +10483,10 @@
 "Il envoie quelque chose à une personne : utilisez un candidat de test avec votre propre email et téléphone",
 "يرسل شيئا إلى شخص: استعمل مترشح تجربة ببريدك وهاتفك"
 ],
+"It started on": [
+"Elle a démarré le",
+"بدأ يوم"
+],
 "It starts soon: a countdown brings late registrations.": [
 "Ça commence bientôt : un compte à rebours amène les inscriptions de dernière minute.",
 "سيبدأ قريبا: العد التنازلي يجلب تسجيلات اللحظة الأخيرة."
@@ -10474,6 +10502,10 @@
 "It tells you for each person what went, and why not.": [
 "Il vous dit pour chaque personne ce qui est parti, et pourquoi pas.",
 "يخبرك لكل شخص بما أُرسل، ولماذا لم يُرسل."
+],
+"It then starts in the first week of a month, once those days are over.": [
+"Elle démarre alors la première semaine d'un mois, une fois ces jours passés.",
+"ثم يبدأ في الأسبوع الأول من الشهر، بعد انقضاء هذه الأيام."
 ],
 "It waits for you to send it from your phone (WhatsApp is not connected).": [
 "Il attend que vous l'envoyiez depuis votre téléphone (WhatsApp n'est pas connecté).",
@@ -20295,6 +20327,10 @@
 "Le relancer",
 "أعد تشغيله"
 ],
+"Start month": [
+"Mois de démarrage",
+"شهر البدء"
+],
 "Start now": [
 "Démarrer maintenant",
 "ابدأ الآن"
@@ -20378,6 +20414,14 @@
 "Starts in a moment": [
 "Démarre dans un instant",
 "يبدأ بعد لحظة"
+],
+"Starts in the first week of a month": [
+"Commence dans la première semaine d'un mois",
+"يبدأ في الأسبوع الأول من الشهر"
+],
+"Starts in the first week of the month you chose": [
+"Commence dans la première semaine du mois que vous avez choisi",
+"يبدأ في الأسبوع الأول من الشهر الذي اخترته"
 ],
 "Starts in the first week of the next month": [
 "Commence dans la première semaine du mois suivant",
@@ -22238,6 +22282,10 @@
 "The first session day of that week. The other choices below are your exception for this class only.": [
 "Le premier jour de séance de cette semaine. Les autres choix ci-dessous sont votre exception pour cette classe seulement.",
 "أول يوم حصة في ذلك الأسبوع. الخيارات الأخرى أدناه استثناء منك لهذا القسم فقط."
+],
+"The first week of next month": [
+"La première semaine du mois prochain",
+"الأسبوع الأول من الشهر القادم"
 ],
 "The five stars are inside the email and the WhatsApp: one tap gives the rating, a few words and the trainer come after only if they want. Asked on the last session day, with a QR code to show in the room. Who gives 1 to 3 stars is thanked privately and you are asked to call them; who gives 4 or 5 is offered Google and Facebook, their words copied.": [
 "Les cinq étoiles sont dans l'email et le WhatsApp : un geste donne la note, quelques mots et le formateur viennent ensuite, seulement s'ils le veulent. Demandé le jour de la dernière séance, avec un QR code à montrer dans la salle. Qui donne 1 à 3 étoiles est remercié en privé et on vous demande de l'appeler ; qui donne 4 ou 5 se voit proposer Google et Facebook, ses mots copiés.",
@@ -31606,6 +31654,10 @@
 "in the fields you teach": [
 "dans les domaines que vous enseignez",
 "في المجالات التي تدرّسها"
+],
+"in the first week of a month": [
+"la première semaine d'un mois",
+"في الأسبوع الأول من الشهر"
 ],
 "in the future.": [
 "dans le futur.",

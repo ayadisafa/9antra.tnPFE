@@ -1426,7 +1426,7 @@
               {% for professor in dashboard_professors %}<option value="{{ professor.id }}">{{ professor.name }}</option>{% endfor %}
             </select>
           </div>
-          <div class="col-6 ui-field"><label for="cc-start">First session</label><input name="start_date" id="cc-start" type="date" class="form-control"><div class="ui-hint">Empty = your usual start rule</div></div>
+          <div class="col-6 ui-field"><label for="cc-start">Start month</label><select name="start_date" id="cc-start" class="form-select"><option value="">The first week of next month</option>{% for month in start_months %}<option value="{{ month.value }}" data-no-i18n>{{ month.labels.get(ui_lang, month.label) }}</option>{% endfor %}</select><div class="ui-hint">Every class starts in the first week of a month, on its first session day there.</div></div>
           <div class="col-6 ui-field"><label for="cc-capacity">Places</label><input name="max_capacity" id="cc-capacity" type="number" min="1" value="30" class="form-control"></div>
           <div class="col-4 ui-field"><label for="cc-day">Day</label>
             <select name="days_of_week" id="cc-day" class="form-select">

@@ -605,7 +605,10 @@ moved = es.align_auto_classes(db)
 db.expire_all()
 check("a class the application made, mid-month: moved to the first week after", "ABS-AUTO" in moved
       and db.get(ClassGroup, auto_mid.id).start_date.date() == date(2027, 3, 6), db.get(ClassGroup, auto_mid.id).start_date)
-check("a date the admin chose: never moved", "ABS-MINE" not in moved and db.get(ClassGroup, mine_mid.id).start_date.date() == date(2027, 3, 17))
+# Since 2026-12-01 every class starts in the first week of a month, whoever chose its date: never earlier than it was.
+check("a date the admin chose mid-month: moved to the first week after it too", "ABS-MINE" in moved
+      and db.get(ClassGroup, mine_mid.id).start_date.date() == date(2027, 4, 3) and db.get(ClassGroup, mine_mid.id).start_mode == "fixed_date",
+      db.get(ClassGroup, mine_mid.id).start_date)
 check("...and done once", es.align_auto_classes(db) == [])
 
 check.done()

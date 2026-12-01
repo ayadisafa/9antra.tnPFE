@@ -135,7 +135,10 @@ reg = Registration(candidate_id=person.id, program_id=python.id, program_name=py
                    payment_status=PaymentStatus.PAID, status=RegistrationStatus.ASSIGNED, registration_date=datetime.utcnow(), class_group_id=ready.id)
 db.add(reg); db.commit()
 check("a class in order needs nothing", class_summary(ready, local_now())["needs"] == [])
+# "Start now" works from the 1st to the 7th of a month (every class starts in the first week): here it is one of those days.
+es.in_first_week, _first_week = (lambda day: True), es.in_first_week
 answer = client.post(f"/classes/{ready.id}/start-now")
+es.in_first_week = _first_week
 db.expire_all()
 check("and can be started by hand", "Class started" in where(answer) and by_name("RULES-PY-1").status == ClassStatus.ONGOING, where(answer))
 

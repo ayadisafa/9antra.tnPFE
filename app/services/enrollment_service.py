@@ -479,24 +479,79 @@ def find_available_professor(db: Session, program: Program | None, days: list[in
 
 
 def planned_start_after_days(class_group: ClassGroup, now: datetime | None = None) -> datetime:
-    """First session on or after `start_delay_days` days from the class creation."""
+    """The first week of a month on or after `start_delay_days` days from the class creation (every class starts in the
+    first week of a month), on its first session day there."""
     created = utc_to_local(class_group.created_at) or now or local_now()
     target = (created + timedelta(days=class_group.start_delay_days or 0)).date()
-    first_day = first_session_on_or_after(target, parse_days(class_group.days_of_week))
+    first_day = first_week_on_or_after(target, parse_days(class_group.days_of_week))
     return datetime.combine(first_day, class_group.start_time or time(0, 0))
 
 
+# Every class starts in the first week of a month (its first seven days), on its first session day there: prices are
+# for a month. A class already running keeps its dates; every start from 2026-12-01 on follows this, whoever sets it
+# (the rules, the admin's month, "Start now", the calendar, a class on hold that can start again).
 FIRST_WEEK_DAYS = 7
+MONTHS_EN = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+             "November", "December")
+# The months in the page's language (the page's translator leaves "May" alone: it is also an English word).
+MONTHS = {"en": MONTHS_EN,
+          "fr": ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"),
+          "ar": ("جانفي", "فيفري", "مارس", "أفريل", "ماي", "جوان", "جويلية", "أوت", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر")}
+START_NOW_FIRST_WEEK = "Every class starts in the first week of a month: “Start now” works from the 1st to the 7th."
+
+
+def in_first_week(day: date) -> bool:
+    """Whether a day is in the first week of its month: where every class starts."""
+    return day.day <= FIRST_WEEK_DAYS
 
 
 def first_week_on_or_after(day: date, days: list[int]) -> date:
-    """The first session day in the first week of a month, on or after `day` (that month's, else the next one's)."""
-    first = date(day.year, day.month, 1)
-    start = first_session_on_or_after(first, days)
-    if start < day:
-        first = date(day.year + day.month // 12, day.month % 12 + 1, 1)
-        start = first_session_on_or_after(first, days)
-    return start
+    """The first session day on or after `day` that is in the first week of a month (that month's, else the next one's)."""
+    start = first_session_on_or_after(day, days)
+    if start.month == day.month and in_first_week(start):
+        return start
+    return first_session_on_or_after(date(day.year + day.month // 12, day.month % 12 + 1, 1), days)
+
+
+def first_week_start(day: date, days: list[int], today: date | None = None) -> date:
+    """Where a class the admin asks to start on `day` (or in its month) starts: `day` itself when it is a session day in
+    the first week of its month, else that month's first session day; once that day is past, the coming first week."""
+    today = today or local_now().date()
+    if in_first_week(day) and (not days or day.weekday() in days):
+        start = day
+    else:
+        start = first_session_on_or_after(date(day.year, day.month, 1), days)
+    return start if start >= today else first_week_on_or_after(today, days)
+
+
+def start_months(days: list[int], count: int = 12, today: date | None = None) -> list[dict]:
+    """The months a class can still start in, from the coming first week:
+    [{"value": "2027-01", "label": "January 2027", "day": its first session day}]."""
+    day = first_week_on_or_after(today or local_now().date(), days)
+    months = []
+    while len(months) < count:
+        months.append({"value": f"{day:%Y-%m}", "label": f"{MONTHS_EN[day.month - 1]} {day.year}", "day": day,
+                       "labels": {lang: f"{names[day.month - 1]} {day.year}" for lang, names in MONTHS.items()}})
+        day = first_session_on_or_after(date(day.year + day.month // 12, day.month % 12 + 1, 1), days)
+    return months
+
+
+def start_month_choices(db: Session) -> list[dict]:
+    """The months offered when a class is added (its days are not known yet: the usual ones)."""
+    return start_months(parse_days(get_settings(db).default_session_days))
+
+
+def chosen_start(value: str | None) -> date | None:
+    """A start chosen in a form: a month ("2027-01": its first week) or a day ("2027-01-02"). Raises ValueError."""
+    value = (value or "").strip()
+    if not value:
+        return None
+    if re.fullmatch(r"\d{4}-\d{2}", value):
+        value += "-01"
+    try:
+        return date.fromisoformat(value)
+    except ValueError:
+        raise ValueError("Choose the month the class starts in.") from None
 
 
 def planned_start_next_month(class_group: ClassGroup, now: datetime | None = None) -> datetime:
@@ -517,10 +572,18 @@ def create_class(db: Session, program: Program, *, settings=None,
                  start_date: date | None = None, capacity: int | None = None,
                  total_weeks: int | None = None, days_of_week: str | None = None,
                  start_time: time | None = None, end_time: time | None = None,
-                 auto_created: bool = False, rule_date: bool = False) -> ClassGroup:
-    """Create a class using the admin defaults; explicit arguments override them."""
+                 auto_created: bool = False, rule_date: bool = False, exact: bool = False) -> ClassGroup:
+    """Create a class using the admin defaults; explicit arguments override them. It starts in the first week of a month:
+    a date the rules give is never moved earlier; a date the admin gives keeps its month while that month's first week
+    is still ahead (`exact`: the sample centre's classes, dated for its tests)."""
     from app.services.class_service import generate_unique_class_name
 
+    settings = settings or get_settings(db)
+    now = local_now()
+    default_days, default_start, default_end = default_schedule(db, program, settings)
+    days = parse_days(days_of_week) or default_days
+    if start_date and not exact:
+        start_date = first_week_on_or_after(start_date, days) if rule_date else first_week_start(start_date, days, now.date())
     if professor is not None and start_time and end_time:
         other = professor_clash(db, professor.id, parse_days(days_of_week), start_time, end_time, start_date, total_weeks)
         if other is not None:
@@ -530,10 +593,6 @@ def create_class(db: Session, program: Program, *, settings=None,
             f"{professor.name} does not have {program.name} among their specialities. "
             "Add it to their profile first, or choose another professor."
         )
-    settings = settings or get_settings(db)
-    now = local_now()
-    default_days, default_start, default_end = default_schedule(db, program, settings)
-    days = parse_days(days_of_week) or default_days
     if not start_time:
         start_time, end_time = default_start, end_time or default_end
 
@@ -866,10 +925,11 @@ def schedule_by_enrollment(db: Session, class_group: ClassGroup, now: datetime |
     now = now or local_now()
     days = parse_days(class_group.days_of_week)
     target = (now + timedelta(days=class_group.min_start_notice_days or 0)).date()
-    start = datetime.combine(first_session_on_or_after(target, days), class_group.start_time or time(0, 0))
+    # Enough candidates: the first week of a month once the days of notice are over (every class starts in one).
+    start = datetime.combine(first_week_on_or_after(target, days), class_group.start_time or time(0, 0))
     if start <= now:
         start = datetime.combine(
-            first_session_on_or_after(target + timedelta(days=1), days),
+            first_week_on_or_after(target + timedelta(days=1), days),
             class_group.start_time or time(0, 0),
         )
     class_group.start_date = start
@@ -914,6 +974,8 @@ def start_class_now(db: Session, class_group: ClassGroup) -> None:
     if blockers:
         raise ValueError(f"{class_group.name} cannot start: {_listed(blockers)}.")
     now = local_now()
+    if not in_first_week(now.date()):
+        raise ValueError(START_NOW_FIRST_WEEK)
     class_group.start_mode = START_FIXED_DATE
     class_group.start_date = now
     class_group.end_date = None
@@ -1479,6 +1541,9 @@ def update_class_parameters(db: Session, class_group: ClassGroup, *, name: str |
         before = schedule_snapshot()
         previous_mode = class_group.start_mode
         not_started = class_group.status == ClassStatus.NOT_STARTED
+        if start_mode == START_FIXED_DATE and fixed_start_date and not_started:
+            # A class not started yet starts in the first week of the month chosen (the coming one, once it is past).
+            fixed_start_date = first_week_start(fixed_start_date, parse_days(days_of_week), now.date())
 
         if clean_name:
             class_group.name = clean_name
@@ -1573,15 +1638,21 @@ def move_to_next_month_rule(db: Session) -> list[str]:
 
 
 def align_auto_classes(db: Session) -> list[str]:
-    """Every pass: a class the application made (not one whose date the admin chose) that does not start in the first week
-    of a month moves to the first week on or after its date; its candidates are told. Returns their names."""
+    """Every pass: a class not started yet that would start outside the first week of a month moves to the first week on
+    or after its date (never earlier than its candidates were told), whoever chose its date; so does a class on hold whose
+    first week went by (it would start mid-month once it can). Its candidates are told. Returns their names."""
     moved = []
-    for class_group in (db.query(ClassGroup).filter(ClassGroup.status == ClassStatus.NOT_STARTED, ClassGroup.auto_created.is_(True),
+    today = local_now().date()
+    for class_group in (db.query(ClassGroup).filter(ClassGroup.status == ClassStatus.NOT_STARTED,
                                                      ClassGroup.start_date.isnot(None)).all()):
         start = class_group.start_date.date()
-        if start.day <= FIRST_WEEK_DAYS:
+        if start < today and not hold_reasons(class_group, enrolled_count(db, class_group.id)):
+            continue        # its day came and nothing holds it: it is running (its status follows at the next pass)
+        late = start < today and not ((start.year, start.month) == (today.year, today.month) and in_first_week(today))
+        if in_first_week(start) and not late:
             continue
-        target = first_week_on_or_after(start, parse_days(class_group.days_of_week))
+        target = first_week_on_or_after(max(start, today), parse_days(class_group.days_of_week))
+        chosen = class_group.start_mode == START_FIXED_DATE and not class_group.auto_created
         try:
             update_class_parameters(
                 db, class_group, name=class_group.name, professor_id=class_group.professor_id, capacity=class_capacity(class_group),
@@ -1596,7 +1667,8 @@ def align_auto_classes(db: Session) -> list[str]:
                        message=f"{exc} Choose its date or its professor in its parameters.", about="could not move to the first week")
             db.commit()
             continue
-        class_group.start_mode = START_NEXT_MONTH      # its date follows the rule
+        if not chosen:
+            class_group.start_mode = START_NEXT_MONTH  # its date follows the rule (a month the admin chose stays theirs)
         db.commit()
         moved.append(class_group.name)
     return moved

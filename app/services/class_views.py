@@ -10,9 +10,11 @@ from app.models.classgroup import ClassGroup, ClassStatus
 from app.models.registration import Registration, RegistrationStatus
 from app.services.enrollment_service import (
     START_AFTER_DAYS,
+    START_FIXED_DATE,
     START_MIN_ENROLLMENT,
     class_capacity,
     hold_reasons,
+    in_first_week,
 )
 from app.services.schedule_utils import (
     class_end_dt,
@@ -24,6 +26,15 @@ from app.services.schedule_utils import (
 
 
 def start_rule_label(class_group: ClassGroup) -> str:
+    if class_group.status == ClassStatus.NOT_STARTED:
+        # Every class starts in the first week of a month (a class that started keeps the words of its own start).
+        if class_group.start_mode == START_MIN_ENROLLMENT:
+            return f"Starts when {class_group.min_students_to_start} candidates are enrolled, in the first week of a month"
+        if class_group.start_mode == START_FIXED_DATE:
+            return "Starts in the first week of the month you chose"
+        if class_group.start_mode == START_AFTER_DAYS:
+            return "Starts in the first week of a month"
+        return "Starts in the first week of the next month"
     if class_group.start_mode == START_MIN_ENROLLMENT:
         return f"Starts when {class_group.min_students_to_start} candidates are enrolled"
     if class_group.start_mode == START_AFTER_DAYS:
@@ -60,6 +71,7 @@ def class_summary(class_group: ClassGroup, now: datetime) -> dict:
         "countdown": humanize_until(start, now) if start else None,
         "schedule_label": describe_schedule_en(class_group),
         "rule_label": start_rule_label(class_group),
+        "first_week_now": in_first_week(now.date()),       # "Start now" works from the 1st to the 7th
         "status": class_group.status.value,
         "total_weeks": class_group.total_weeks or 12,
         "current_week": class_group.current_week or 0,

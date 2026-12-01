@@ -49,8 +49,8 @@ def plain_words(db: Session, request=None, model_ready: bool | None = None) -> l
     else:
         lines.append(("New classes are made without a professor: you choose one.", "warn"))
     if settings.class_start_mode == "next_month":
-        lines.append(("A new class starts in the first week of the next month, on its first session day; once it has started, "
-                      "only you can add a candidate to it.", "ok"))
+        lines.append(("Every class starts in the first week of a month, on its first session day: the next month's, or the month "
+                      "you choose for one class. Once it has started, only you can add a candidate to it.", "ok"))
     elif settings.class_start_mode == START_MIN_ENROLLMENT:
         lines.append((f"A new class waits until {settings.min_students_to_start} candidates are in it, then starts "
                       f"{settings.min_start_notice_days} days later, on its first session day.", "ok"))

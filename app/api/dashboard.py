@@ -123,6 +123,8 @@ def live_classes(db: Session = Depends(get_db)):
 @router.get("/")
 def dashboard(request: Request, db: Session = Depends(get_db)):
     """What needs the admin first, then where money, classes and candidates stand."""
+    from app.services.enrollment_service import start_month_choices
+
     now_utc, now_local = datetime.utcnow(), local_now()
     advice = advisor.for_dashboard(db)
     return templates.TemplateResponse(
@@ -130,6 +132,7 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
         request=request,
         context={
             "active_page": "dashboard",
+            "start_months": start_month_choices(db),      # "Create a class": a month, its first week
             "now": now_local,
             "advice": advice,
             "advice_summary": advisor.summary(advice),

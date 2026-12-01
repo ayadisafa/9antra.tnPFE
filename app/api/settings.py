@@ -515,7 +515,7 @@ def save_class_settings(
     settings.session_check_on = bool(session_check_on)
     settings.session_check_hours = max(1, min(72, session_check_hours))
     settings.auto_assign_professor = auto_assign_professor
-    settings.class_start_mode = "next_month"          # the rule; another date only for one class, in its parameters
+    settings.class_start_mode = "next_month"          # the rule; another month only for one class (still its first week)
     settings.default_class_start_days = default_class_start_days
     settings.min_students_to_start = min_students_to_start
     settings.min_start_notice_days = min_start_notice_days

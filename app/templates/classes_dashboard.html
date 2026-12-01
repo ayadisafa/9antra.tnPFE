@@ -291,7 +291,7 @@
           <div class="col-md-7 new-class-fields d-none">
             <div class="row g-2">
               <div class="col-6"><select name="professor_id" class="form-select form-select-sm" aria-label="Professor" title="Only the professors who have this program among their specialities"><option value="">Professor: pick automatically</option>{% for professor in professors if professor.id in teachers.get(reg.program_id, []) %}<option value="{{ professor.id }}">{{ professor.name }}</option>{% endfor %}</select></div>
-              <div class="col-6"><input name="start_date" type="date" class="form-control form-control-sm" aria-label="Start date (empty = usual rule)" title="Empty = your usual start rule"></div>
+              <div class="col-6"><select name="start_date" class="form-select form-select-sm" aria-label="Start month" title="Every class starts in the first week of a month, on its first session day there."><option value="">The first week of next month</option>{% for month in start_months %}<option value="{{ month.value }}" data-no-i18n>{{ month.labels.get(ui_lang, month.label) }}</option>{% endfor %}</select></div>
               <div class="col-6"><input name="max_capacity" type="number" min="1" class="form-control form-control-sm" placeholder="Places ({{ settings.default_class_capacity }})"></div>
               <div class="col-6"><input name="total_weeks" type="number" min="1" class="form-control form-control-sm" placeholder="Weeks (from the program)"></div>
             </div>
@@ -339,8 +339,8 @@
             <div class="ui-hint">Only the programs with candidates waiting for a class.</div></div>
           <div class="col-md-6 ui-field"><label for="nc-professor">Professor</label><select name="professor_id" id="nc-professor" class="form-select"><option value="">{{ 'Pick automatically' if settings.auto_assign_professor else 'No professor yet' }}</option>{% for professor in professors %}{% set fits = [] %}{% for program_id, ids in teachers.items() if professor.id in ids %}{{ fits.append(program_id) or '' }}{% endfor %}<option value="{{ professor.id }}" data-programs="{{ fits | join(' ') }}">{{ professor.name }}</option>{% endfor %}</select>
             <div class="ui-hint" id="nc-professor-hint">Only the professors who have this program among their specialities.</div></div>
-          <div class="col-md-6 ui-field"><label for="nc-start">First session</label><input name="start_date" id="nc-start" type="date" class="form-control">
-            <div class="ui-hint">{% if settings.class_start_mode == 'min_enrollment' %}Empty: starts when {{ settings.min_students_to_start }} candidates are enrolled.{% else %}Empty: {{ settings.default_class_start_days }} days from today, on the first session day.{% endif %}</div></div>
+          <div class="col-md-6 ui-field"><label for="nc-start">Start month</label><select name="start_date" id="nc-start" class="form-select"><option value="">The first week of next month</option>{% for month in start_months %}<option value="{{ month.value }}" data-no-i18n>{{ month.labels.get(ui_lang, month.label) }}</option>{% endfor %}</select>
+            <div class="ui-hint">Every class starts in the first week of a month, on its first session day there.</div></div>
           <div class="col-6 col-md-3 ui-field"><label for="nc-capacity">Places</label><input name="max_capacity" id="nc-capacity" type="number" min="1" class="form-control" placeholder="{{ settings.default_class_capacity }}"></div>
           <div class="col-6 col-md-3 ui-field"><label for="nc-weeks">Weeks</label><input name="total_weeks" id="nc-weeks" type="number" min="1" class="form-control" placeholder="From the program"></div>
           <div class="col-md-6 ui-field"><label for="nc-day">Day</label>

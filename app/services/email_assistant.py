@@ -566,11 +566,11 @@ def _schedule_line(db: Session, registration: Registration, english: bool, asked
     trainer = class_group.professor_name or ("not assigned yet" if english else "pas encore désigné")
     if start is None:
         when = (
-            f"the start date is set once the group reaches {class_group.min_students_to_start} participants; "
-            "you will receive it by email"
+            f"the start date is set once the group reaches {class_group.min_students_to_start} participants, in the first "
+            "week of a month; you will receive it by email"
             if english else
             f"la date de démarrage sera fixée dès que le groupe atteint {class_group.min_students_to_start} "
-            "participants ; vous la recevrez par email"
+            "participants, dans la première semaine d'un mois ; vous la recevrez par email"
         )
     else:
         started = class_group.status != ClassStatus.NOT_STARTED

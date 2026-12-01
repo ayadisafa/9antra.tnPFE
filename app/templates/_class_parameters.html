@@ -85,18 +85,31 @@
 
   <div class="cp-group">
     <div class="cp-group-title"><i class="bi bi-flag"></i>When it starts</div>
+    {% if cls.status.value != 'not_started' %}
+    {# It has started: its dates stay its own. Every start from now on is in the first week of a month. #}
+    <div class="cp-started"><i class="bi bi-play-circle" aria-hidden="true"></i><span>It started on</span> <span>{{ summary.start.strftime('%a %d %b %Y') if summary.start else '' }}</span></div>
+    <input type="hidden" name="start_mode" value="{{ cls.start_mode or modes.fixed }}">
+    <input type="hidden" name="fixed_start_date" value="{{ summary.start.strftime('%Y-%m-%d') if summary.start else '' }}">
+    <input type="hidden" name="min_students_to_start" value="{{ cls.min_students_to_start }}">
+    <input type="hidden" name="min_start_notice_days" value="{{ cls.min_start_notice_days }}">
+    {% else %}
+    <div class="cp-hint mb-2">Every class starts in the first week of a month, on its first session day there.</div>
     <label class="cp-rule">
-      <input class="form-check-input" type="radio" name="start_mode" value="{{ modes.fixed }}" {% if cls.start_mode == modes.fixed %}checked{% endif %}>
+      <input class="form-check-input" type="radio" name="start_mode" value="{{ modes.next_month }}" {% if cls.start_mode not in (modes.fixed, modes.min_enrollment) %}checked{% endif %}>
       <span class="cp-rule-body">
-        <span class="cp-rule-title">On a date I choose</span>
-        <span class="cp-rule-fields"><input name="fixed_start_date" type="date" value="{{ summary.start.strftime('%Y-%m-%d') if summary.start else '' }}" class="form-control form-control-sm" aria-label="Start date" style="max-width:190px;"></span>
+        <span class="cp-rule-title">In the first week of the next month <span class="ui-chip ok" style="font-size:.62rem;">The rule</span></span>
       </span>
     </label>
     <label class="cp-rule">
-      <input class="form-check-input" type="radio" name="start_mode" value="{{ modes.next_month }}" {% if cls.start_mode == modes.next_month %}checked{% endif %}>
+      <input class="form-check-input" type="radio" name="start_mode" value="{{ modes.fixed }}" {% if cls.start_mode == modes.fixed %}checked{% endif %}>
       <span class="cp-rule-body">
-        <span class="cp-rule-title">In the first week of the next month <span class="ui-chip ok" style="font-size:.62rem;">The rule</span></span>
-        <span class="cp-rule-fields"><span class="cp-hint d-block">The first session day of that week. The other choices below are your exception for this class only.</span></span>
+        <span class="cp-rule-title">In the first week of a month I choose</span>
+        <span class="cp-rule-fields">
+          <select name="start_month" class="form-select form-select-sm" aria-label="Start month" style="max-width:220px;">
+            {% for month in start_months %}<option value="{{ month.value }}" {{ 'selected' if month.value == chosen_month }} data-no-i18n>{{ month.labels.get(ui_lang, month.label) }}</option>{% endfor %}
+          </select>
+          <span class="cp-hint d-block"><span>First session</span> <span data-month-day data-no-i18n></span></span>
+        </span>
       </span>
     </label>
     <label class="cp-rule">
@@ -106,20 +119,13 @@
         <span class="cp-rule-fields">
           At least <input name="min_students_to_start" type="number" min="1" value="{{ cls.min_students_to_start }}" class="form-control form-control-sm cp-small" aria-label="Minimum candidates"> candidates,
           then <input name="min_start_notice_days" type="number" min="0" max="60" value="{{ cls.min_start_notice_days }}" class="form-control form-control-sm cp-small" aria-label="Days of notice"> days to warn everyone.
+          <span class="cp-hint d-block">It then starts in the first week of a month, once those days are over.</span>
           <span class="cp-hint d-block">{{ summary.enrolled }} enrolled now.</span>
         </span>
       </span>
     </label>
-    <label class="cp-rule">
-      <input class="form-check-input" type="radio" name="start_mode" value="{{ modes.after_days }}" {% if cls.start_mode == modes.after_days %}checked{% endif %}>
-      <span class="cp-rule-body">
-        <span class="cp-rule-title">A number of days after it was created</span>
-        <span class="cp-rule-fields">
-          <input name="start_delay_days" type="number" min="0" max="365" value="{{ cls.start_delay_days }}" class="form-control form-control-sm cp-small" aria-label="Days after creation"> days after creation, on the first session day.
-          <span class="cp-hint d-block" data-delay-preview></span>
-        </span>
-      </span>
-    </label>
+    {% endif %}
+    <input type="hidden" name="start_delay_days" value="{{ cls.start_delay_days if cls.start_delay_days is not none else 10 }}">
   </div>
 
   <div class="cp-group">

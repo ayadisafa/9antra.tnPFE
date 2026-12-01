@@ -1090,7 +1090,7 @@ def detail_rows(db: Session, registration: Registration) -> list[tuple[str, str]
         )
         rows.append((
             "Date de démarrage",
-            f"dès que le groupe atteint {class_group.min_students_to_start} participants "
+            f"dès que le groupe atteint {class_group.min_students_to_start} participants, dans la première semaine d'un mois "
             f"({enrolled} inscrit(s) actuellement) — la date et l'heure exactes vous seront envoyées par email",
         ))
     rows.append(("Horaire", describe_schedule_fr(class_group)))

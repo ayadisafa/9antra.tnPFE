@@ -1,0 +1,78 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow false
+skinparam ArrowColor #374151
+skinparam SequenceLifeLineBorderColor #9CA3AF
+skinparam SequenceLifeLineBackgroundColor #F5F3FF
+skinparam ParticipantBorderColor #6D28D9
+skinparam ParticipantBackgroundColor #EDE9FE
+skinparam ActorBorderColor #6D28D9
+skinparam ActorBackgroundColor #F5F3FF
+skinparam BoundaryBorderColor #6D28D9
+skinparam BoundaryBackgroundColor #F5F3FF
+skinparam ControlBorderColor #6D28D9
+skinparam ControlBackgroundColor #F5F3FF
+skinparam EntityBorderColor #6D28D9
+skinparam EntityBackgroundColor #F5F3FF
+skinparam DatabaseBorderColor #6D28D9
+skinparam DatabaseBackgroundColor #F5F3FF
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+skinparam SequenceGroupBorderColor #6B7280
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceDividerBackgroundColor #EDE9FE
+hide footbox
+title 2.17 - A class starts in the first week of a month
+' scenario: Every class starts in the first week of a month, on its first session day there, whoever sets its start. By the rule it is the first week of the next month. The admin chooses a month, not a day, in a class's parameters or in "Create a class": the class starts on that month's first session day, or in the coming first week once that day has passed. A class waiting for enough candidates starts in the first week after its days of notice. "Start now" works from the 1st to the 7th only. Every pass, a class not started yet whose date is outside a first week, or on hold past its first week, moves to the first week after it, and its candidates are told. A class that has started keeps its dates.
+' covers: new:first-week-month, new:first-week-add, new:first-week-start-now
+autonumber
+actor "Admin" as A
+boundary "Classes pages\n(parameters, Create a class)" as W
+control "classgroup\n(api)" as C
+control "enrollment_service" as S
+entity "ClassGroup" as G
+participant "Scheduler\n(reminders_tick,\neach minute)" as J
+
+A -> W : a class not started: Parameters › When it starts
+W -> C ++ : GET /classes/{id}/parameters-form: class_parameters_form()
+C -> S : start_months(days): the coming months, each with its first session day
+return the rule, "a month I choose", "when enough candidates are enrolled"
+A -> W : chooses a month and saves
+W -> C ++ : POST /classes/{id}/parameters: save_class_parameters(start_month)
+C -> S : chosen_start("2027-01"), then update_class_parameters(...)
+S -> S : first_week_start(day, days): that month's first session day, else the coming first week
+S -> G : start_date; reschedule_sessions()
+S -> S : send_class_update_email_task(): its candidates are told
+return "parameters saved"
+newpage
+A -> W : "Create a class": a program and a start month
+W -> C ++ : POST /classes/create: create_class_group(start_date)
+C -> S : create_class(start_date=chosen_start(...))
+S -> S : first_week_start() for the admin's month; first_week_on_or_after() for a date the rules give
+S -> G : the class, on its first session day
+return the class, with the candidates waiting placed in it
+A -> W : opens a class not started
+alt from the 1st to the 7th: in_first_week(today)
+  A -> W : "Start now"
+  W -> C ++ : POST /classes/{id}/start-now: start_now()
+  C -> S : start_class_now()
+  S -> G : started today
+  return "Class started."
+else after the 7th
+  W -> A : "Start now" greyed: every class starts in the first week of a month
+  note right of C : start_class_now() refuses too
+end
+newpage
+J -> S ++ : align_auto_classes()
+S -> G : the classes not started yet
+loop each one starting outside a first week, or on hold past its first week
+  S -> S : first_week_on_or_after(its date or today)
+  S -> S : update_class_parameters(...): its candidates are told
+end
+S -> S : schedule_by_enrollment(): enough candidates, the first week after the notice
+return the classes moved
+note over S, G : a class that has started keeps its dates
+@enduml
